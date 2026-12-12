@@ -1,6 +1,6 @@
 import { useMobileWallet } from '@wallet-ui/react-native-kit'
 import { useEffect } from 'react'
-import { RefreshControl, ScrollView, Text, View } from 'react-native'
+import { Linking, Pressable, RefreshControl, ScrollView, Text, View } from 'react-native'
 
 import { MarketCard } from '@/features/tailbet/ui/market-card'
 import { CoingeckoCredit, Panel } from '@/features/tailbet/ui/parts'
@@ -45,6 +45,24 @@ export function TailbetFeatureMarkets() {
           </WalletUiConnectButton>
         </Panel>
       )}
+
+      {!account ? (
+        <Panel>
+          <Text className="font-semibold text-neutral-900 dark:text-white">New here? Three taps</Text>
+          <Text className="text-sm text-neutral-600 dark:text-neutral-300">
+            1. Tap Connect Wallet and approve. Seeker has a wallet built in. On other phones install the free Solflare
+            wallet first (in Solflare, turn on Testnet mode and choose Devnet).{'\n'}
+            2. Tap Get play SOL. It is free devnet money, not real money.{'\n'}
+            3. Open any market and tap Survives or Rugs.
+          </Text>
+          <Pressable
+            accessibilityRole="link"
+            onPress={() => void Linking.openURL('https://play.google.com/store/apps/details?id=com.solflare.mobile')}
+          >
+            <Text className="text-sm font-semibold text-purple-500">Get the Solflare wallet</Text>
+          </Pressable>
+        </Panel>
+      ) : null}
 
       {!API_URL ? (
         <Panel>
