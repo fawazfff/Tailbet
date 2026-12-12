@@ -1,5 +1,5 @@
 // Thin CoinGecko client. The API key lives only here (server side). Never ship it in the APK.
-import { cfg } from './config'
+import { cfg } from './config.js'
 
 const NET = 'solana'
 

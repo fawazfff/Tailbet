@@ -1,5 +1,5 @@
-import { connection, escrow } from '../lib/solana'
-import { fail, json } from './_util'
+import { connection, escrow } from '../lib/solana.js'
+import { fail, json } from './_util.js'
 
 export async function GET() {
   try {

@@ -3,7 +3,7 @@
 //   bet     tb1|b|<marketId>|<Y|N>
 //   payout  tb1|p|<marketId>|<Y|N|V>|<finalReserveUsd>
 //   faucet  tb1|f
-import type { Outcome, Side } from './math'
+import type { Outcome, Side } from './math.js'
 
 export interface MarketSpec {
   id: string

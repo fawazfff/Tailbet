@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { encodeBet, encodeMarket, encodePayout, parseMemo, marketId, safeSymbol } from '../lib/memo'
+import { encodeBet, encodeMarket, encodePayout, parseMemo, marketId, safeSymbol } from '../lib/memo.js'
 
 describe('memo format', () => {
   it('round-trips a market', () => {

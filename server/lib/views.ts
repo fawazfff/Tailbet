@@ -1,8 +1,8 @@
-import { cfg } from './config'
-import { poolSnapshot, type PoolSnap } from './coingecko'
-import { computePayouts, pools, quote, type BetLike } from './math'
-import { isOpen } from './engine'
-import type { Market } from './ledger'
+import { cfg } from './config.js'
+import { poolSnapshot, type PoolSnap } from './coingecko.js'
+import { computePayouts, pools, quote, type BetLike } from './math.js'
+import { isOpen } from './engine.js'
+import type { Market } from './ledger.js'
 
 const t = () => Math.floor(Date.now() / 1000)
 const liveCache = new Map<string, { at: number; snap: PoolSnap | null }>()

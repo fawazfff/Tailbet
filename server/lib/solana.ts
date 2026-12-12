@@ -1,6 +1,6 @@
 import { Connection, Keypair, PublicKey, SystemProgram, Transaction, TransactionInstruction } from '@solana/web3.js'
 import bs58 from 'bs58'
-import { cfg, MEMO_PROGRAM } from './config'
+import { cfg, MEMO_PROGRAM } from './config.js'
 
 let conn: Connection | null = null
 export const connection = () => (conn ??= new Connection(cfg.rpc, 'confirmed'))
@@ -32,6 +32,10 @@ export async function sendFromEscrow(
   }
   tx.add(memoIx(memo, e.publicKey))
   const c = connection()
+  const balance = await c.getBalance(e.publicKey, 'confirmed')
+  if (balance < 5_000) {
+    throw new Error(`Escrow wallet ${e.publicKey.toBase58()} has no devnet SOL. Fund it at https://faucet.solana.com`)
+  }
   const { blockhash, lastValidBlockHeight } = await c.getLatestBlockhash('confirmed')
   tx.recentBlockhash = blockhash
   tx.feePayer = e.publicKey

@@ -1,9 +1,9 @@
 // "Share-in": paste or share any Solana token address and get CoinGecko vitals plus the crowd's odds.
 import { PublicKey } from '@solana/web3.js'
-import { tokenVitals } from '../lib/coingecko'
-import { loadLedger } from '../lib/ledger'
-import { pools } from '../lib/math'
-import { fail, json } from './_util'
+import { tokenVitals } from '../lib/coingecko.js'
+import { loadLedger } from '../lib/ledger.js'
+import { pools } from '../lib/math.js'
+import { fail, json } from './_util.js'
 
 export async function GET(request: Request) {
   try {

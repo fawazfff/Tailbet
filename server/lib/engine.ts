@@ -1,10 +1,10 @@
 import { PublicKey } from '@solana/web3.js'
-import { cfg } from './config'
-import { freshPools, poolSnapshot, type PoolSnap } from './coingecko'
-import { computePayouts, decideOutcome, pools, type BetLike } from './math'
-import { encodeFaucet, encodeMarket, encodePayout, marketId } from './memo'
-import { escrow, connection, sendFromEscrow } from './solana'
-import { invalidateLedger, loadLedger, type Market } from './ledger'
+import { cfg } from './config.js'
+import { freshPools, poolSnapshot, type PoolSnap } from './coingecko.js'
+import { computePayouts, decideOutcome, pools, type BetLike } from './math.js'
+import { encodeFaucet, encodeMarket, encodePayout, marketId } from './memo.js'
+import { escrow, connection, sendFromEscrow } from './solana.js'
+import { invalidateLedger, loadLedger, type Market } from './ledger.js'
 
 const now = () => Math.floor(Date.now() / 1000)
 let busy: Promise<unknown> | null = null

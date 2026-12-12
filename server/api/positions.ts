@@ -1,6 +1,6 @@
-import { loadLedger } from '../lib/ledger'
-import { positions } from '../lib/views'
-import { fail, json, nudgeSync } from './_util'
+import { loadLedger } from '../lib/ledger.js'
+import { positions } from '../lib/views.js'
+import { fail, json, nudgeSync } from './_util.js'
 
 export async function GET(request: Request) {
   try {

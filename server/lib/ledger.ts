@@ -1,10 +1,10 @@
 // The ledger IS the chain. We rebuild every market, bet and payout from the escrow wallet's
 // transaction history, so the server needs no database and anyone can audit it on an explorer.
 import type { ParsedTransactionWithMeta } from '@solana/web3.js'
-import { cfg, MEMO_PROGRAM } from './config'
-import { connection, escrow } from './solana'
-import { parseMemo, type MarketSpec } from './memo'
-import type { Outcome, Side } from './math'
+import { cfg, MEMO_PROGRAM } from './config.js'
+import { connection, escrow } from './solana.js'
+import { parseMemo, type MarketSpec } from './memo.js'
+import type { Outcome, Side } from './math.js'
 
 export interface Bet {
   sig: string

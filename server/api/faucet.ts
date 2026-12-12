@@ -1,5 +1,5 @@
-import { faucet } from '../lib/engine'
-import { fail, json } from './_util'
+import { faucet } from '../lib/engine.js'
+import { fail, json } from './_util.js'
 
 export async function POST(request: Request) {
   try {

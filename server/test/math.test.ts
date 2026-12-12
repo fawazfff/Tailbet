@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { computePayouts, decideOutcome, pools, quote } from '../lib/math'
+import { computePayouts, decideOutcome, pools, quote } from '../lib/math.js'
 
 const SEED = 50_000_000
 const bet = (wallet: string, side: 'Y' | 'N', lamports: number, late = false) => ({ wallet, side, lamports, late })

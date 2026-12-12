@@ -1,5 +1,5 @@
 import { waitUntil } from '@vercel/functions'
-import { syncAll } from '../lib/engine'
+import { syncAll } from '../lib/engine.js'
 
 export const json = (data: unknown, status = 200, maxAge = 0) =>
   new Response(JSON.stringify(data), {

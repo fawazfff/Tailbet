@@ -22,10 +22,10 @@ process.env.CLOSE_BUFFER_SEC = '10'
 process.env.SETTLE_DELAY_SEC = '20'
 process.env.COINGECKO_API_KEY ??= 'proxy-injected'
 
-const { createMarkets, resolveDue } = await import('../lib/engine')
-const { loadLedger, invalidateLedger } = await import('../lib/ledger')
-const { memoIx, connection } = await import('../lib/solana')
-const { encodeBet } = await import('../lib/memo')
+const { createMarkets, resolveDue } = await import('../lib/engine.js')
+const { loadLedger, invalidateLedger } = await import('../lib/ledger.js')
+const { memoIx, connection } = await import('../lib/solana.js')
+const { encodeBet } = await import('../lib/memo.js')
 
 const c: Connection = connection()
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms))
