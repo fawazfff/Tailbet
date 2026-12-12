@@ -35,11 +35,11 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Require the backend URL
+      - name: Resolve the backend URL
         run: |
           if [ -z "$EXPO_PUBLIC_API_URL" ]; then
-            echo "::error::Set the API_URL repository variable (Settings > Secrets and variables > Actions > Variables)."
-            exit 1
+            echo "::warning::API_URL repository variable is not set. Building with a placeholder; the app will not load markets until you set API_URL (Settings > Secrets and variables > Actions > Variables) and re-run."
+            echo "EXPO_PUBLIC_API_URL=https://backend-not-configured.invalid" >> "$GITHUB_ENV"
           fi
 
       - uses: actions/setup-node@v4
@@ -83,6 +83,7 @@ jobs:
             Latest Tailbet build from commit ${{ github.sha }}.
             Install on a Seeker or any Android phone, or an emulator with the Fake Wallet.
             Devnet play money only.
+            Backend: ${{ vars.API_URL || 'NOT CONFIGURED (set the API_URL variable and re-run)' }}
           prerelease: true
           make_latest: 'false'
           files: mobile/tailbet.apk
