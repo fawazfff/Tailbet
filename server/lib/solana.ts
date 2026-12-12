@@ -1,0 +1,42 @@
+import { Connection, Keypair, PublicKey, SystemProgram, Transaction, TransactionInstruction } from '@solana/web3.js'
+import bs58 from 'bs58'
+import { cfg, MEMO_PROGRAM } from './config'
+
+let conn: Connection | null = null
+export const connection = () => (conn ??= new Connection(cfg.rpc, 'confirmed'))
+
+let kp: Keypair | null = null
+export function escrow(): Keypair {
+  if (kp) return kp
+  const s = cfg.escrowSecret.trim()
+  if (!s) throw new Error('ESCROW_SECRET_KEY is not set')
+  const bytes = s.startsWith('[') ? Uint8Array.from(JSON.parse(s)) : bs58.decode(s)
+  return (kp = Keypair.fromSecretKey(bytes))
+}
+
+export const memoIx = (text: string, signer: PublicKey) =>
+  new TransactionInstruction({
+    programId: new PublicKey(MEMO_PROGRAM),
+    keys: [{ pubkey: signer, isSigner: true, isWritable: false }],
+    data: Buffer.from(text, 'utf8'),
+  })
+
+export async function sendFromEscrow(
+  memo: string,
+  transfers: { to: string; lamports: number }[] = [],
+): Promise<string> {
+  const e = escrow()
+  const tx = new Transaction()
+  for (const t of transfers) {
+    tx.add(SystemProgram.transfer({ fromPubkey: e.publicKey, toPubkey: new PublicKey(t.to), lamports: t.lamports }))
+  }
+  tx.add(memoIx(memo, e.publicKey))
+  const c = connection()
+  const { blockhash, lastValidBlockHeight } = await c.getLatestBlockhash('confirmed')
+  tx.recentBlockhash = blockhash
+  tx.feePayer = e.publicKey
+  tx.sign(e)
+  const sig = await c.sendRawTransaction(tx.serialize(), { skipPreflight: false, maxRetries: 3 })
+  await c.confirmTransaction({ signature: sig, blockhash, lastValidBlockHeight }, 'confirmed')
+  return sig
+}

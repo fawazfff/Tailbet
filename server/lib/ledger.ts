@@ -1,0 +1,127 @@
+// The ledger IS the chain. We rebuild every market, bet and payout from the escrow wallet's
+// transaction history, so the server needs no database and anyone can audit it on an explorer.
+import type { ParsedTransactionWithMeta } from '@solana/web3.js'
+import { cfg, MEMO_PROGRAM } from './config'
+import { connection, escrow } from './solana'
+import { parseMemo, type MarketSpec } from './memo'
+import type { Outcome, Side } from './math'
+
+export interface Bet {
+  sig: string
+  wallet: string
+  side: Side
+  lamports: number
+  time: number
+  late: boolean
+}
+
+export interface Market extends MarketSpec {
+  createSig: string
+  bets: Bet[]
+  resolution: { outcome: Outcome; finalReserve: number | null; time: number; sig: string } | null
+  /** lamports already paid out per wallet, so a retry never pays twice */
+  paid: Record<string, number>
+}
+
+export interface FaucetEntry {
+  wallet: string
+  time: number
+}
+
+interface TxRec {
+  sig: string
+  time: number
+  signer: string
+  memo: string | null
+  transfers: { from: string; to: string; lamports: number }[]
+}
+
+const cache = new Map<string, TxRec | null>()
+
+function toRec(sig: string, tx: ParsedTransactionWithMeta | null): TxRec | null {
+  if (!tx || tx.meta?.err || !tx.blockTime) return null
+  const keys = tx.transaction.message.accountKeys
+  const signer = keys.find((k) => k.signer)?.pubkey.toBase58()
+  if (!signer) return null
+  let memo: string | null = null
+  const transfers: TxRec['transfers'] = []
+  for (const ix of tx.transaction.message.instructions) {
+    if ('parsed' in ix) {
+      if (ix.programId.toBase58() === MEMO_PROGRAM && typeof ix.parsed === 'string') memo = ix.parsed
+      else if (ix.program === 'system' && ix.parsed?.type === 'transfer') {
+        const i = ix.parsed.info
+        transfers.push({ from: i.source, to: i.destination, lamports: Number(i.lamports) })
+      }
+    }
+  }
+  return { sig, time: tx.blockTime, signer, memo, transfers }
+}
+
+async function fetchRecs(sigs: string[]) {
+  const c = connection()
+  for (let i = 0; i < sigs.length; i += 20) {
+    const chunk = sigs.slice(i, i + 20)
+    const txs = await c.getParsedTransactions(chunk, { commitment: 'confirmed', maxSupportedTransactionVersion: 0 })
+    chunk.forEach((s, j) => cache.set(s, toRec(s, txs[j])))
+  }
+}
+
+export interface Ledger {
+  markets: Market[]
+  faucet: FaucetEntry[]
+  loadedAt: number
+}
+
+let last: Ledger | null = null
+let inflight: Promise<Ledger> | null = null
+
+export function loadLedger(maxAgeMs = 8000): Promise<Ledger> {
+  if (last && Date.now() - last.loadedAt < maxAgeMs) return Promise.resolve(last)
+  return (inflight ??= build().finally(() => (inflight = null)))
+}
+export const invalidateLedger = () => (last = null)
+
+async function build(): Promise<Ledger> {
+  const me = escrow().publicKey
+  const infos = await connection().getSignaturesForAddress(me, { limit: 500 }, 'confirmed')
+  const ok = infos.filter((i) => !i.err).map((i) => i.signature)
+  await fetchRecs(ok.filter((s) => !cache.has(s)))
+  const recs = ok
+    .map((s) => cache.get(s))
+    .filter((r): r is TxRec => !!r)
+    .sort((a, b) => a.time - b.time)
+
+  const escrowAddr = me.toBase58()
+  const markets = new Map<string, Market>()
+  const faucet: FaucetEntry[] = []
+
+  // pass 1: markets (only the escrow itself may create them)
+  for (const r of recs) {
+    const m = r.memo && parseMemo(r.memo)
+    if (m && m.kind === 'market' && r.signer === escrowAddr && !markets.has(m.spec.id)) {
+      markets.set(m.spec.id, { ...m.spec, createSig: r.sig, bets: [], resolution: null, paid: {} })
+    }
+  }
+  // pass 2: bets, payouts, faucet
+  for (const r of recs) {
+    const m = r.memo && parseMemo(r.memo)
+    if (!m) continue
+    if (m.kind === 'bet') {
+      const mk = markets.get(m.marketId)
+      if (!mk) continue
+      const lamports = r.transfers.filter((t) => t.from === r.signer && t.to === escrowAddr).reduce((s, t) => s + t.lamports, 0)
+      if (lamports <= 0) continue
+      const outOfRange = lamports < cfg.minBetLamports || lamports > cfg.maxBetLamports
+      const late = outOfRange || r.time > mk.deadline - cfg.closeBufferSec || r.time < mk.createdAt - 5
+      mk.bets.push({ sig: r.sig, wallet: r.signer, side: m.side, lamports, time: r.time, late })
+    } else if (m.kind === 'payout' && r.signer === escrowAddr) {
+      const mk = markets.get(m.marketId)
+      if (!mk) continue
+      mk.resolution ??= { outcome: m.outcome, finalReserve: m.finalReserve, time: r.time, sig: r.sig }
+      for (const t of r.transfers) if (t.from === escrowAddr) mk.paid[t.to] = (mk.paid[t.to] ?? 0) + t.lamports
+    } else if (m.kind === 'faucet' && r.signer === escrowAddr) {
+      for (const t of r.transfers) if (t.from === escrowAddr) faucet.push({ wallet: t.to, time: r.time })
+    }
+  }
+  return (last = { markets: [...markets.values()].sort((a, b) => b.deadline - a.deadline), faucet, loadedAt: Date.now() })
+}

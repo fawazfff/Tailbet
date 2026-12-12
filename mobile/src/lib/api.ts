@@ -1,0 +1,107 @@
+// Tailbet talks to ONE backend: our own proxy. No CoinGecko key ever ships in this APK.
+export const API_URL = (process.env.EXPO_PUBLIC_API_URL ?? '').replace(/\/$/, '')
+
+export type Side = 'Y' | 'N'
+export type Outcome = Side | 'V'
+
+export interface Pools {
+  yes: number
+  no: number
+  pYes: number
+  pNo: number
+}
+
+export interface MarketView {
+  id: string
+  pool: string
+  baseToken: string
+  symbol: string
+  image: string | null
+  question: string
+  createdAt: number
+  deadline: number
+  closesAt: number
+  status: 'open' | 'closed' | 'resolved'
+  l0: number
+  seed: number
+  pools: Pools
+  bettors: number
+  quoteYes: number
+  quoteNo: number
+  live: {
+    reserveUsd: number | null
+    priceUsd: number | null
+    retention: number | null
+    volumeH1: number
+    buysM15: number
+    sellsM15: number
+    change: { m5: number; h1: number }
+  } | null
+  resolution: { outcome: Outcome; finalReserve: number | null; at: number; sig: string; autopsy: string | null } | null
+  mine: { sig: string; side: Side; lamports: number; late: boolean }[]
+  createSig: string
+}
+
+export interface MarketsResponse {
+  now: number
+  escrow: string
+  limits: { min: number; max: number; closeBufferSec: number }
+  markets: MarketView[]
+}
+
+export interface Position {
+  marketId: string
+  symbol: string
+  deadline: number
+  bets: { sig: string; side: Side; lamports: number; late: boolean }[]
+  staked: number
+  due: number
+  paid: number
+  result: 'pending' | 'won' | 'lost' | 'refunded'
+  outcome: Outcome | null
+  autopsy: string | null
+}
+
+export interface Vitals {
+  address: string
+  name: string
+  symbol: string
+  image: string | null
+  priceUsd: number | null
+  liquidityUsd: number | null
+  fdvUsd: number | null
+  volume24hUsd: number | null
+  gtScore: number | null
+  holders: number | null
+  top10Pct: number | null
+  mintAuthority: string | null
+  freezeAuthority: string | null
+  topPool: string | null
+}
+
+export interface CoinResponse {
+  vitals: Vitals
+  crowd: (Pools & { marketId: string }) | null
+}
+
+async function request<T>(path: string, init?: RequestInit): Promise<T> {
+  if (!API_URL) throw new Error('This build has no backend URL. Set EXPO_PUBLIC_API_URL and rebuild.')
+  const res = await fetch(`${API_URL}${path}`, {
+    ...init,
+    headers: { 'content-type': 'application/json', ...(init?.headers ?? {}) },
+  })
+  const body = await res.json().catch(() => ({}))
+  if (!res.ok) throw new Error((body as { error?: string }).error ?? `Request failed (${res.status})`)
+  return body as T
+}
+
+export const api = {
+  markets: (wallet?: string) => request<MarketsResponse>(`/api/markets${wallet ? `?wallet=${wallet}` : ''}`),
+  positions: (wallet: string) => request<{ positions: Position[] }>(`/api/positions?wallet=${wallet}`),
+  coin: (address: string) => request<CoinResponse>(`/api/coin?address=${address}`),
+  faucet: (wallet: string) =>
+    request<{ sent: number; reason?: string; sig?: string }>('/api/faucet', {
+      method: 'POST',
+      body: JSON.stringify({ wallet }),
+    }),
+}

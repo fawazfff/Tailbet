@@ -1,0 +1,102 @@
+import { cfg } from './config'
+import { poolSnapshot, type PoolSnap } from './coingecko'
+import { computePayouts, pools, quote, type BetLike } from './math'
+import { isOpen } from './engine'
+import type { Market } from './ledger'
+
+const t = () => Math.floor(Date.now() / 1000)
+const liveCache = new Map<string, { at: number; snap: PoolSnap | null }>()
+
+async function live(pool: string): Promise<PoolSnap | null> {
+  const hit = liveCache.get(pool)
+  if (hit && Date.now() - hit.at < 15_000) return hit.snap
+  let snap: PoolSnap | null = null
+  try {
+    snap = await poolSnapshot(pool)
+  } catch {
+    snap = hit?.snap ?? null
+  }
+  liveCache.set(pool, { at: Date.now(), snap })
+  return snap
+}
+
+const toBets = (m: Market): BetLike[] => m.bets.map((b) => ({ wallet: b.wallet, side: b.side, lamports: b.lamports, late: b.late }))
+
+export function autopsy(m: Market): string | null {
+  const r = m.resolution
+  if (!r) return null
+  if (r.outcome === 'V') return 'CoinGecko had no reading for this pool, so every bet was refunded.'
+  const fin = r.finalReserve
+  if (fin === null) return null
+  const pct = m.l0 > 0 ? ((fin - m.l0) / m.l0) * 100 : 0
+  const sign = pct >= 0 ? '+' : ''
+  const head = r.outcome === 'Y' ? 'Survived.' : 'Rugged.'
+  return `${head} Liquidity $${Math.round(m.l0).toLocaleString('en-US')} to $${Math.round(fin).toLocaleString('en-US')} (${sign}${pct.toFixed(0)}%).`
+}
+
+export async function marketView(m: Market, wallet?: string) {
+  const open = isOpen(m)
+  const status = m.resolution ? 'resolved' : open ? 'open' : 'closed'
+  const p = pools(toBets(m), m.seed)
+  const snap = m.resolution ? null : await live(m.pool)
+  const mine = wallet ? m.bets.filter((b) => b.wallet === wallet) : []
+  return {
+    id: m.id,
+    pool: m.pool,
+    baseToken: m.baseToken,
+    symbol: m.symbol,
+    image: snap?.image ?? null,
+    question: `Will ${m.symbol} keep at least ${Math.round(cfg.survivalRatio * 100)}% of its liquidity?`,
+    createdAt: m.createdAt,
+    deadline: m.deadline,
+    closesAt: m.deadline - cfg.closeBufferSec,
+    status,
+    l0: m.l0,
+    seed: m.seed,
+    pools: p,
+    bettors: new Set(m.bets.filter((b) => !b.late).map((b) => b.wallet)).size,
+    quoteYes: quote(toBets(m), m.seed, 'Y', cfg.minBetLamports * 5),
+    quoteNo: quote(toBets(m), m.seed, 'N', cfg.minBetLamports * 5),
+    live: snap
+      ? {
+          reserveUsd: snap.reserveUsd,
+          priceUsd: snap.priceUsd,
+          retention: snap.reserveUsd !== null && m.l0 > 0 ? snap.reserveUsd / m.l0 : null,
+          volumeH1: snap.volumeH1,
+          buysM15: snap.buysM15,
+          sellsM15: snap.sellsM15,
+          change: snap.change,
+        }
+      : null,
+    resolution: m.resolution
+      ? { outcome: m.resolution.outcome, finalReserve: m.resolution.finalReserve, at: m.resolution.time, sig: m.resolution.sig, autopsy: autopsy(m) }
+      : null,
+    mine: mine.map((b) => ({ sig: b.sig, side: b.side, lamports: b.lamports, late: b.late })),
+    createSig: m.createSig,
+  }
+}
+
+export function positions(markets: Market[], wallet: string) {
+  const out: any[] = []
+  for (const m of markets) {
+    const mine = m.bets.filter((b) => b.wallet === wallet)
+    if (!mine.length) continue
+    const due = m.resolution ? computePayouts(toBets(m), m.seed, m.resolution.outcome).get(wallet) ?? 0 : 0
+    const staked = mine.reduce((s, b) => s + b.lamports, 0)
+    let result: 'pending' | 'won' | 'lost' | 'refunded' = 'pending'
+    if (m.resolution) result = m.resolution.outcome === 'V' ? 'refunded' : due > staked ? 'won' : due >= staked && due > 0 ? 'refunded' : 'lost'
+    out.push({
+      marketId: m.id,
+      symbol: m.symbol,
+      deadline: m.deadline,
+      bets: mine.map((b) => ({ sig: b.sig, side: b.side, lamports: b.lamports, late: b.late })),
+      staked,
+      due,
+      paid: m.paid[wallet] ?? 0,
+      result,
+      outcome: m.resolution?.outcome ?? null,
+      autopsy: autopsy(m),
+    })
+  }
+  return out.sort((a, b) => b.deadline - a.deadline)
+}

@@ -1,0 +1,306 @@
+import { useQueryClient } from '@tanstack/react-query'
+import * as Haptics from 'expo-haptics'
+import { useLocalSearchParams } from 'expo-router'
+import { useMobileWallet } from '@wallet-ui/react-native-kit'
+import { useToast } from 'heroui-native/toast'
+import { useEffect, useState } from 'react'
+import { ActivityIndicator, Linking, Pressable, ScrollView, Share, Text, View } from 'react-native'
+
+import { useAppCluster } from '@/features/cluster/data-access/cluster-provider'
+import { scheduleResultReminder } from '@/features/tailbet/data-access/notify'
+import { placeBet } from '@/features/tailbet/data-access/place-bet'
+import { useMarkets } from '@/features/tailbet/data-access/queries'
+import {
+  AMBER,
+  Badge,
+  CoingeckoCredit,
+  GREEN,
+  OddsBar,
+  Panel,
+  RED,
+  Stat,
+  explorerTx,
+  useNow,
+} from '@/features/tailbet/ui/parts'
+import { PlayMoneyBanner } from '@/features/tailbet/ui/play-money-banner'
+import { LAMPORTS_PER_SOL, countdown, pct, sol, usd } from '@/features/tailbet/util/format'
+import { WalletUiConnectButton } from '@/features/wallet/ui/wallet-ui-connect-button'
+import { formatError } from '@/features/wallet/util/format-error'
+import type { Side } from '@/lib/api'
+
+const STAKES = [0.01, 0.05, 0.1, 0.25]
+
+export function TailbetFeatureMarket() {
+  const { id } = useLocalSearchParams<{ id: string }>()
+  const wallet = useMobileWallet()
+  const { account, connect } = wallet
+  const { client, cluster } = useAppCluster()
+  const { data, refetch } = useMarkets(account?.address)
+  const { toast } = useToast()
+  const qc = useQueryClient()
+  const now = useNow()
+  const [stake, setStake] = useState(0.05)
+  const [busy, setBusy] = useState<Side | null>(null)
+
+  const market = data?.markets.find((m) => m.id === id)
+  const left = market ? market.deadline - now : 0
+  const open = !!market && market.status === 'open' && now < market.closesAt
+
+  // A heartbeat in your hand as the deadline closes in. Only works on a phone.
+  useEffect(() => {
+    if (!open || left > 60) return
+    const t = setInterval(
+      () => void Haptics.impactAsync(left < 15 ? Haptics.ImpactFeedbackStyle.Heavy : Haptics.ImpactFeedbackStyle.Light),
+      left < 15 ? 700 : 1400,
+    )
+    return () => clearInterval(t)
+  }, [open, left <= 60, left < 15]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  if (!market) {
+    return (
+      <View className="flex-1 items-center justify-center bg-white p-6 dark:bg-black">
+        <ActivityIndicator />
+        <Text className="mt-3 text-neutral-500">Loading market…</Text>
+      </View>
+    )
+  }
+
+  const stakeLamports = Math.round(stake * LAMPORTS_PER_SOL)
+  const multiple = (side: Side) => {
+    const mine = side === 'Y' ? market.pools.yes : market.pools.no
+    return (market.pools.yes + market.pools.no + stakeLamports) / (mine + stakeLamports)
+  }
+  const retention = market.live?.retention ?? null
+
+  async function bet(side: Side) {
+    if (!account || !data || !market) return
+    setBusy(side)
+    try {
+      await placeBet({
+        account,
+        client,
+        escrow: data.escrow,
+        getTransactionSigner: wallet.getTransactionSigner,
+        marketId: market.id,
+        side,
+        stakeLamports,
+      })
+      void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success)
+      void scheduleResultReminder(market.symbol, market.deadline).catch(() => undefined)
+      toast.show({
+        label: 'Bet placed',
+        description: `${sol(stakeLamports)} on ${side === 'Y' ? 'survives' : 'rugs'}. We will buzz you when it settles.`,
+        variant: 'success',
+      })
+      // the server reads bets from the chain, so give the chain a moment before refreshing
+      setTimeout(() => {
+        void refetch()
+        void qc.invalidateQueries({ queryKey: ['tb-positions'] })
+        void qc.invalidateQueries({ queryKey: ['get-balance'] })
+      }, 2500)
+    } catch (e) {
+      toast.show({ label: 'Bet not placed', description: formatError(e), variant: 'danger' })
+    } finally {
+      setBusy(null)
+    }
+  }
+
+  const resolved = market.resolution
+  const tone = resolved ? (resolved.outcome === 'Y' ? GREEN : resolved.outcome === 'N' ? RED : AMBER) : GREEN
+
+  return (
+    <ScrollView className="flex-1 bg-white dark:bg-black" contentContainerClassName="gap-4 px-4 pb-12 pt-2">
+      <View className="flex-row items-start justify-between gap-3">
+        <View className="flex-1 gap-1">
+          <Text className="text-3xl font-extrabold text-neutral-900 dark:text-white">${market.symbol}</Text>
+          <Text className="text-base text-neutral-600 dark:text-neutral-300">{market.question}</Text>
+        </View>
+        {resolved ? (
+          <Badge
+            color={tone}
+            text={resolved.outcome === 'Y' ? 'SURVIVED' : resolved.outcome === 'N' ? 'RUGGED' : 'VOID'}
+          />
+        ) : open ? (
+          <Badge color={left < 120 ? RED : GREEN} text={countdown(left)} />
+        ) : (
+          <Badge color={AMBER} text="SETTLING" />
+        )}
+      </View>
+
+      <Panel>
+        <OddsBar pYes={market.pools.pYes} height={14} />
+        <View className="flex-row justify-between">
+          <Text className="font-semibold" style={{ color: GREEN }}>
+            Survives {pct(market.pools.pYes)}
+          </Text>
+          <Text className="font-semibold" style={{ color: RED }}>
+            Rugs {pct(market.pools.pNo)}
+          </Text>
+        </View>
+        <Text className="text-xs text-neutral-500 dark:text-neutral-400">
+          Crowd odds. Pool: {sol(market.pools.yes + market.pools.no, 2)} including {sol(market.seed * 2, 2)} of house
+          liquidity. {market.bettors} player{market.bettors === 1 ? '' : 's'}.
+        </Text>
+      </Panel>
+
+      <Panel>
+        <Text className="font-bold text-neutral-900 dark:text-white">Live from CoinGecko</Text>
+        <View className="flex-row flex-wrap gap-y-3">
+          <Stat label="Liquidity at start" value={usd(market.l0)} />
+          <Stat label="Liquidity now" value={usd(market.live?.reserveUsd ?? resolved?.finalReserve)} />
+          <Stat
+            label="Kept"
+            value={pct(retention ?? (resolved?.finalReserve != null ? resolved.finalReserve / market.l0 : null))}
+            tone={retention === null ? undefined : retention >= 0.5 ? 'good' : 'bad'}
+          />
+          <Stat label="Volume 1h" value={usd(market.live?.volumeH1)} />
+          <Stat
+            label="Buys / sells 15m"
+            value={market.live ? `${market.live.buysM15} / ${market.live.sellsM15}` : 'n/a'}
+          />
+          <Stat
+            label="Price 1h"
+            value={market.live ? `${market.live.change.h1.toFixed(0)}%` : 'n/a'}
+            tone={market.live && market.live.change.h1 < -30 ? 'bad' : undefined}
+          />
+        </View>
+        <Text className="text-xs text-neutral-500 dark:text-neutral-400">
+          Rule: the coin survives if its pools keep at least 50% of their starting liquidity at the deadline. CoinGecko
+          is read about a minute after the deadline. If it has no reading, everyone is refunded.
+        </Text>
+      </Panel>
+
+      {resolved ? (
+        <Panel>
+          <Text className="font-bold text-neutral-900 dark:text-white">Autopsy</Text>
+          <Text className="text-base text-neutral-800 dark:text-neutral-200">{resolved.autopsy ?? 'Settled.'}</Text>
+          <View className="flex-row gap-3">
+            <Pressable
+              accessibilityRole="button"
+              className="flex-1 items-center rounded-xl bg-green-500 py-3"
+              onPress={() =>
+                void Share.share({
+                  message: `$${market.symbol}: ${resolved.autopsy ?? 'settled'} Settled on Solana devnet by Tailbet. Data by Coingecko API.`,
+                })
+              }
+            >
+              <Text className="font-bold text-black">Share autopsy</Text>
+            </Pressable>
+            <Pressable
+              accessibilityRole="link"
+              className="flex-1 items-center rounded-xl border border-neutral-300 py-3 dark:border-neutral-700"
+              onPress={() => void Linking.openURL(explorerTx(resolved.sig))}
+            >
+              <Text className="font-semibold text-neutral-900 dark:text-white">View on-chain</Text>
+            </Pressable>
+          </View>
+        </Panel>
+      ) : (
+        <>
+          {account ? <PlayMoneyBanner address={account.address} /> : null}
+          <Panel>
+            <Text className="font-bold text-neutral-900 dark:text-white">Your bet</Text>
+            <View className="flex-row gap-2">
+              {STAKES.map((s) => (
+                <Pressable
+                  key={s}
+                  accessibilityRole="button"
+                  className="flex-1 items-center rounded-xl border py-2.5"
+                  onPress={() => setStake(s)}
+                  style={{
+                    borderColor: stake === s ? GREEN : '#52525B',
+                    backgroundColor: stake === s ? `${GREEN}22` : undefined,
+                  }}
+                >
+                  <Text className="font-semibold text-neutral-900 dark:text-white">{s}</Text>
+                </Pressable>
+              ))}
+            </View>
+            <Text className="text-xs text-neutral-500 dark:text-neutral-400">Stake in devnet SOL.</Text>
+
+            {!account ? (
+              <WalletUiConnectButton connect={connect} size="lg">
+                Connect Wallet to bet
+              </WalletUiConnectButton>
+            ) : cluster.id !== 'solana:devnet' ? (
+              <Text className="text-red-500">Switch to Devnet in Settings to bet.</Text>
+            ) : (
+              <View className="gap-3">
+                <BetButton
+                  busy={busy === 'Y'}
+                  color={GREEN}
+                  disabled={!open || busy !== null}
+                  label="Survives"
+                  sub={`pays ${multiple('Y').toFixed(2)}x if it keeps its liquidity`}
+                  onPress={() => void bet('Y')}
+                />
+                <BetButton
+                  busy={busy === 'N'}
+                  color={RED}
+                  disabled={!open || busy !== null}
+                  label="Rugs"
+                  sub={`pays ${multiple('N').toFixed(2)}x · hedges a bag you hold`}
+                  onPress={() => void bet('N')}
+                />
+                {!open ? (
+                  <Text className="text-center text-sm text-neutral-500">Betting is closed for this market.</Text>
+                ) : null}
+              </View>
+            )}
+          </Panel>
+        </>
+      )}
+
+      {market.mine.length > 0 ? (
+        <Panel>
+          <Text className="font-bold text-neutral-900 dark:text-white">Your bets here</Text>
+          {market.mine.map((b) => (
+            <Pressable key={b.sig} onPress={() => void Linking.openURL(explorerTx(b.sig))}>
+              <Text className="text-sm text-neutral-700 dark:text-neutral-300">
+                {sol(b.lamports)} on {b.side === 'Y' ? 'survives' : 'rugs'}
+                {b.late ? ' (too late, will be refunded)' : ''} · view
+              </Text>
+            </Pressable>
+          ))}
+        </Panel>
+      ) : null}
+
+      <CoingeckoCredit className="pt-2" />
+    </ScrollView>
+  )
+}
+
+function BetButton({
+  busy,
+  color,
+  disabled,
+  label,
+  onPress,
+  sub,
+}: {
+  busy: boolean
+  color: string
+  disabled: boolean
+  label: string
+  onPress: () => void
+  sub: string
+}) {
+  return (
+    <Pressable
+      accessibilityRole="button"
+      className="rounded-2xl px-4 py-4"
+      disabled={disabled}
+      onPress={onPress}
+      style={{ backgroundColor: color, opacity: disabled ? 0.45 : 1 }}
+    >
+      {busy ? (
+        <ActivityIndicator color="#000" />
+      ) : (
+        <>
+          <Text className="text-xl font-extrabold text-black">{label}</Text>
+          <Text className="text-sm font-medium text-black/80">{sub}</Text>
+        </>
+      )}
+    </Pressable>
+  )
+}

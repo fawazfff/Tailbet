@@ -1,0 +1,125 @@
+import { PublicKey } from '@solana/web3.js'
+import { cfg } from './config'
+import { freshPools, poolSnapshot, type PoolSnap } from './coingecko'
+import { computePayouts, decideOutcome, pools, type BetLike } from './math'
+import { encodeFaucet, encodeMarket, encodePayout, marketId } from './memo'
+import { escrow, connection, sendFromEscrow } from './solana'
+import { invalidateLedger, loadLedger, type Market } from './ledger'
+
+const now = () => Math.floor(Date.now() / 1000)
+let busy: Promise<unknown> | null = null
+
+export const isOpen = (m: Market, t = now()) => !m.resolution && t < m.deadline - cfg.closeBufferSec
+export const isDue = (m: Market, t = now()) => !m.resolution && t >= m.deadline + cfg.settleDelaySec
+
+/** Open new flash markets on the freshest pools, up to the cap. */
+export async function createMarkets(): Promise<string[]> {
+  const ledger = await loadLedger(0)
+  const t = now()
+  const open = ledger.markets.filter((m) => isOpen(m, t))
+  const need = cfg.maxOpenMarkets - open.length
+  if (need <= 0) return []
+  const taken = new Set(ledger.markets.filter((m) => !m.resolution || t - m.deadline < 3600).map((m) => m.baseToken))
+  const candidates = (await freshPools(cfg.minLiquidityUsd)).filter(
+    (p: PoolSnap) => p.reserveUsd !== null && p.reserveUsd >= cfg.minLiquidityUsd && p.baseToken && !taken.has(p.baseToken),
+  )
+  const created: string[] = []
+  const seen = new Set<string>()
+  for (const p of candidates) {
+    if (created.length >= need) break
+    if (seen.has(p.baseToken)) continue
+    seen.add(p.baseToken)
+    const minutes = cfg.durations[created.length % cfg.durations.length]
+    const deadline = t + minutes * 60
+    const memo = encodeMarket({
+      pool: p.address,
+      baseToken: p.baseToken,
+      symbol: p.symbol,
+      l0: p.reserveUsd!,
+      createdAt: t,
+      deadline,
+      seed: cfg.seedLamports,
+    })
+    await sendFromEscrow(memo)
+    created.push(marketId(p.address, deadline))
+  }
+  if (created.length) invalidateLedger()
+  return created
+}
+
+/** Settle every market whose deadline has passed and pay the winners from the escrow wallet. */
+export async function resolveDue(): Promise<{ id: string; outcome: string; paid: number }[]> {
+  const ledger = await loadLedger(0)
+  const t = now()
+  const results: { id: string; outcome: string; paid: number }[] = []
+  for (const m of ledger.markets.filter((x) => isDue(x, t) || (x.resolution && owedLeft(x).length > 0))) {
+    let outcome = m.resolution?.outcome
+    let finalReserve = m.resolution?.finalReserve ?? null
+    if (!outcome) {
+      let snap: PoolSnap | null = null
+      try {
+        snap = await poolSnapshot(m.pool)
+      } catch {
+        snap = null
+      }
+      finalReserve = snap?.reserveUsd ?? null
+      if (finalReserve === null) {
+        // no reading: wait for CoinGecko, and void (refund) if it never comes
+        if (t < m.deadline + cfg.voidAfterSec) continue
+        outcome = 'V'
+      } else {
+        outcome = decideOutcome(m.l0, finalReserve, cfg.survivalRatio)
+      }
+    }
+    const bets: BetLike[] = m.bets.map((b) => ({ wallet: b.wallet, side: b.side, lamports: b.lamports, late: b.late }))
+    const due = computePayouts(bets, m.seed, outcome)
+    const todo = [...due].map(([to, lamports]) => ({ to, lamports: lamports - (m.paid[to] ?? 0) })).filter((x) => x.lamports > 0)
+    const memo = encodePayout(m.id, outcome, finalReserve)
+    if (todo.length === 0 && !m.resolution) {
+      await sendFromEscrow(memo) // nobody to pay, but record the result on-chain
+    }
+    for (let i = 0; i < todo.length; i += 10) {
+      await sendFromEscrow(memo, todo.slice(i, i + 10))
+    }
+    results.push({ id: m.id, outcome, paid: todo.reduce((s, x) => s + x.lamports, 0) })
+    invalidateLedger()
+  }
+  return results
+}
+
+function owedLeft(m: Market) {
+  if (!m.resolution) return []
+  const bets: BetLike[] = m.bets.map((b) => ({ wallet: b.wallet, side: b.side, lamports: b.lamports, late: b.late }))
+  return [...computePayouts(bets, m.seed, m.resolution.outcome)].filter(([w, v]) => v - (m.paid[w] ?? 0) > 0)
+}
+
+/** One serialized pass: resolve, then open. Safe to call from many requests at once. */
+export function syncAll() {
+  return (busy ??= (async () => {
+    try {
+      const resolved = await resolveDue()
+      const created = await createMarkets()
+      return { resolved, created }
+    } finally {
+      busy = null
+    }
+  })()) as Promise<{ resolved: Awaited<ReturnType<typeof resolveDue>>; created: string[] }>
+}
+
+/** Free devnet play money for a new wallet. Limited per wallet per day. */
+export async function faucet(wallet: string) {
+  const to = new PublicKey(wallet).toBase58() // throws on garbage
+  const c = connection()
+  const bal = await c.getBalance(new PublicKey(to), 'confirmed')
+  if (bal >= cfg.faucetBelowLamports) return { sent: 0, reason: 'You already have play SOL.' }
+  const ledger = await loadLedger(0)
+  const recent = ledger.faucet.filter((f) => f.wallet === to && now() - f.time < 86400).length
+  if (recent >= cfg.faucetPerDay) return { sent: 0, reason: 'Daily play-SOL limit reached.' }
+  const treasury = await c.getBalance(escrow().publicKey, 'confirmed')
+  if (treasury < cfg.faucetLamports + 20_000_000) return { sent: 0, reason: 'The house is out of play SOL. Try the public devnet faucet.' }
+  const sig = await sendFromEscrow(encodeFaucet(), [{ to, lamports: cfg.faucetLamports }])
+  invalidateLedger()
+  return { sent: cfg.faucetLamports, sig }
+}
+
+export { pools }

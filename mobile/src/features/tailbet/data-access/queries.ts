@@ -1,0 +1,30 @@
+import { useQuery } from '@tanstack/react-query'
+
+import { api } from '@/lib/api'
+
+export function useMarkets(wallet?: string) {
+  return useQuery({
+    queryKey: ['tb-markets', wallet ?? null],
+    queryFn: () => api.markets(wallet),
+    refetchInterval: 8000,
+  })
+}
+
+export function usePositions(wallet?: string) {
+  return useQuery({
+    queryKey: ['tb-positions', wallet ?? null],
+    queryFn: () => api.positions(wallet as string),
+    enabled: !!wallet,
+    refetchInterval: 10000,
+  })
+}
+
+export function useCoin(address?: string) {
+  return useQuery({
+    queryKey: ['tb-coin', address ?? null],
+    queryFn: () => api.coin(address as string),
+    enabled: !!address,
+    retry: false,
+    staleTime: 10_000,
+  })
+}

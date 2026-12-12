@@ -1,0 +1,22 @@
+name: Heartbeat
+
+# Serverless hosts have no background timer, so this pings the backend every 5 minutes.
+# It opens new markets and settles due ones even when nobody has the app open.
+# Needs a repository variable  API_URL  (the deployed server URL). Optional secret  SYNC_SECRET.
+
+on:
+  schedule:
+    - cron: '*/5 * * * *'
+  workflow_dispatch:
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Nudge the market engine
+        env:
+          API_URL: ${{ vars.API_URL }}
+          SYNC_SECRET: ${{ secrets.SYNC_SECRET }}
+        run: |
+          if [ -z "$API_URL" ]; then echo "API_URL variable not set, skipping."; exit 0; fi
+          curl --fail --silent --show-error --max-time 55 "$API_URL/api/sync?key=$SYNC_SECRET"
