@@ -38,7 +38,7 @@ async function fund(kp: Keypair, sol: number) {
   tx.feePayer = escrowKp.publicKey
   tx.sign(escrowKp)
   const sig = await c.sendRawTransaction(tx.serialize())
-  await c.confirmTransaction({ signature: sig, ...bh }, 'confirmed')
+  await (await import('../lib/solana.js')).pollConfirm(c, sig, bh.lastValidBlockHeight)
 }
 
 async function bet(kp: Keypair, id: string, side: 'Y' | 'N', sol: number) {
@@ -51,7 +51,7 @@ async function bet(kp: Keypair, id: string, side: 'Y' | 'N', sol: number) {
   tx.feePayer = kp.publicKey
   tx.sign(kp)
   const sig = await c.sendRawTransaction(tx.serialize())
-  await c.confirmTransaction({ signature: sig, ...bh }, 'confirmed')
+  await (await import('../lib/solana.js')).pollConfirm(c, sig, bh.lastValidBlockHeight)
   return sig
 }
 

@@ -59,9 +59,19 @@ function toRec(sig: string, tx: ParsedTransactionWithMeta | null): TxRec | null 
 
 async function fetchRecs(sigs: string[]) {
   const c = connection()
-  for (let i = 0; i < sigs.length; i += 20) {
-    const chunk = sigs.slice(i, i + 20)
-    const txs = await c.getParsedTransactions(chunk, { commitment: 'confirmed', maxSupportedTransactionVersion: 0 })
+  // Public devnet RPC rate-limits batches, so go in small chunks and back off on 429s.
+  for (let i = 0; i < sigs.length; i += 5) {
+    const chunk = sigs.slice(i, i + 5)
+    let txs
+    for (let attempt = 0; ; attempt++) {
+      try {
+        txs = await c.getParsedTransactions(chunk, { commitment: 'confirmed', maxSupportedTransactionVersion: 0 })
+        break
+      } catch (e) {
+        if (attempt >= 6) throw e
+        await new Promise((r) => setTimeout(r, 700 * 2 ** attempt))
+      }
+    }
     chunk.forEach((s, j) => cache.set(s, toRec(s, txs[j])))
   }
 }

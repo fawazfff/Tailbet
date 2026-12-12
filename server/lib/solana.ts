@@ -41,6 +41,17 @@ export async function sendFromEscrow(
   tx.feePayer = e.publicKey
   tx.sign(e)
   const sig = await c.sendRawTransaction(tx.serialize(), { skipPreflight: false, maxRetries: 3 })
-  await c.confirmTransaction({ signature: sig, blockhash, lastValidBlockHeight }, 'confirmed')
+  await pollConfirm(c, sig, lastValidBlockHeight)
   return sig
+}
+
+/** Confirm by polling (no WebSocket needed, works behind proxies and on serverless). */
+export async function pollConfirm(c: Connection, sig: string, lastValidBlockHeight: number) {
+  for (;;) {
+    const st = (await c.getSignatureStatuses([sig])).value[0]
+    if (st?.err) throw new Error('Transaction failed: ' + JSON.stringify(st.err))
+    if (st && (st.confirmationStatus === 'confirmed' || st.confirmationStatus === 'finalized')) return
+    if ((await c.getBlockHeight('confirmed')) > lastValidBlockHeight) throw new Error('Transaction expired: ' + sig)
+    await new Promise((r) => setTimeout(r, 1500))
+  }
 }
