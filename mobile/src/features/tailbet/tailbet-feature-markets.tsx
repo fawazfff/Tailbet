@@ -22,11 +22,11 @@ export function TailbetFeatureMarkets() {
   return (
     <ScrollView
       className="flex-1 bg-white dark:bg-black"
-      contentContainerClassName="gap-4 px-4 pb-10 pt-2"
+      contentContainerClassName="gap-5 px-5 pb-12 pt-4"
       refreshControl={<RefreshControl onRefresh={() => void refetch()} refreshing={isRefetching} />}
     >
       <View className="gap-1">
-        <Text className="text-3xl font-extrabold text-neutral-900 dark:text-white">Will it survive?</Text>
+        <Text className="text-4xl font-extrabold tracking-tight text-neutral-900 dark:text-white">Will it survive?</Text>
         <Text className="text-base text-neutral-600 dark:text-neutral-300">
           Brand-new Solana coins, live from CoinGecko. Bet whether each one keeps its liquidity. Bet it rugs and you
           hedge your bag.
@@ -77,6 +77,13 @@ export function TailbetFeatureMarkets() {
         <Panel>
           <Text className="font-semibold text-red-500">Could not load markets</Text>
           <Text className="text-sm text-neutral-600 dark:text-neutral-300">{error.message}</Text>
+          <Pressable
+            accessibilityRole="button"
+            className="items-center rounded-2xl bg-green-500 py-3"
+            onPress={() => void refetch()}
+          >
+            <Text className="font-bold text-black">Try again</Text>
+          </Pressable>
         </Panel>
       ) : null}
 
@@ -106,6 +113,7 @@ export function TailbetFeatureMarkets() {
       ))}
 
       <CoingeckoCredit className="pt-2" />
+      <Text className="text-center text-xs text-neutral-500 dark:text-neutral-600">Server: {API_URL.replace(/^https?:\/\//, '') || 'not set'}</Text>
     </ScrollView>
   )
 }

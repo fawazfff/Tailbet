@@ -38,6 +38,35 @@ export function OddsBar({ pYes, height = 10 }: { pYes: number; height?: number }
   )
 }
 
+/** Liquidity kept, with the 50% survival line marked. The one number the whole app is about. */
+export function RetentionGauge({ retention, resolved }: { retention: number | null; resolved?: boolean }) {
+  if (retention === null) return null
+  const shown = Math.max(0, Math.min(1.5, retention))
+  const ok = retention >= 0.5
+  const color = ok ? GREEN : RED
+  return (
+    <View className="gap-2">
+      <View className="flex-row items-end justify-between">
+        <Text className="text-xs font-semibold uppercase tracking-wider text-neutral-500 dark:text-neutral-400">
+          {resolved ? 'Final liquidity kept' : 'Liquidity kept now'}
+        </Text>
+        <Text className="text-3xl font-extrabold" style={{ color, fontVariant: ['tabular-nums'] }}>
+          {Math.round(retention * 100)}%
+        </Text>
+      </View>
+      <View className="h-3 overflow-hidden rounded-full bg-neutral-200 dark:bg-neutral-800">
+        <View style={{ width: `${(shown / 1.5) * 100}%`, height: 12, backgroundColor: color, borderRadius: 6 }} />
+        <View
+          style={{ position: 'absolute', left: `${(0.5 / 1.5) * 100}%`, top: 0, bottom: 0, width: 2, backgroundColor: '#F59E0B' }}
+        />
+      </View>
+      <Text className="text-xs text-neutral-500 dark:text-neutral-400">
+        Below the amber 50% line the coin counts as rugged.
+      </Text>
+    </View>
+  )
+}
+
 export function Stat({ label, value, tone }: { label: string; value: string; tone?: 'good' | 'bad' | 'warn' }) {
   const color = tone === 'good' ? GREEN : tone === 'bad' ? RED : tone === 'warn' ? AMBER : undefined
   return (
@@ -53,7 +82,7 @@ export function Stat({ label, value, tone }: { label: string; value: string; ton
 export function Panel({ children, className = '' }: { children: ReactNode; className?: string }) {
   return (
     <View
-      className={`gap-3 rounded-2xl border border-neutral-200 bg-neutral-50 p-4 dark:border-neutral-800 dark:bg-neutral-900 ${className}`}
+      className={`gap-4 rounded-3xl border border-neutral-200 bg-neutral-50 p-5 dark:border-neutral-800 dark:bg-neutral-900 ${className}`}
     >
       {children}
     </View>

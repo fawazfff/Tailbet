@@ -86,13 +86,32 @@ export interface CoinResponse {
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   if (!API_URL) throw new Error('This build has no backend URL. Set EXPO_PUBLIC_API_URL and rebuild.')
-  const res = await fetch(`${API_URL}${path}`, {
-    ...init,
-    headers: { 'content-type': 'application/json', ...(init?.headers ?? {}) },
-  })
-  const body = await res.json().catch(() => ({}))
-  if (!res.ok) throw new Error((body as { error?: string }).error ?? `Request failed (${res.status})`)
-  return body as T
+  const ctrl = new AbortController()
+  const timer = setTimeout(() => ctrl.abort(), 40_000)
+  try {
+    const res = await fetch(`${API_URL}${path}`, {
+      ...init,
+      signal: ctrl.signal,
+      headers: { 'content-type': 'application/json', ...(init?.headers ?? {}) },
+    })
+    const text = await res.text()
+    let body: unknown = {}
+    try {
+      body = JSON.parse(text)
+    } catch {
+      /* not JSON */
+    }
+    if (!res.ok) {
+      throw new Error((body as { error?: string }).error ?? `Server answered ${res.status} for ${path}`)
+    }
+    return body as T
+  } catch (e) {
+    const host = API_URL.replace(/^https?:\/\//, '')
+    if (e instanceof Error && e.name === 'AbortError') throw new Error(`${host} took too long to answer. Pull down to retry.`)
+    throw new Error(`${e instanceof Error ? e.message : String(e)} (server: ${host})`)
+  } finally {
+    clearTimeout(timer)
+  }
 }
 
 export const api = {
