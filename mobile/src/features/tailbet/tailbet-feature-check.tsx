@@ -2,7 +2,8 @@ import { CameraView, useCameraPermissions } from 'expo-camera'
 import * as Clipboard from 'expo-clipboard'
 import * as Haptics from 'expo-haptics'
 import { useRouter } from 'expo-router'
-import { useState } from 'react'
+import { useShareIntentContext } from 'expo-share-intent'
+import { useEffect, useState } from 'react'
 import { ActivityIndicator, Pressable, ScrollView, Text, TextInput, View } from 'react-native'
 
 import { useCoin } from '@/features/tailbet/data-access/queries'
@@ -38,6 +39,19 @@ export function TailbetFeatureCheck() {
   const [input, setInput] = useState('')
   const [scanning, setScanning] = useState(false)
   const [perm, askPerm] = useCameraPermissions()
+  const { hasShareIntent, shareIntent, resetShareIntent } = useShareIntentContext()
+
+  // A coin shared from Telegram, X or a browser (Share > Tailbet) lands here pre-filled.
+  useEffect(() => {
+    if (!hasShareIntent) return
+    const shared = extractAddress(`${shareIntent.text ?? ''} ${shareIntent.webUrl ?? ''}`)
+    if (shared) {
+      void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success)
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- the shared coin arrives from the OS, an external system
+      setInput(shared)
+    }
+    resetShareIntent()
+  }, [hasShareIntent, shareIntent, resetShareIntent])
   const address = extractAddress(input) ?? undefined
   const { data, isFetching, error } = useCoin(address)
   const flags = data ? redFlags(data.vitals) : []

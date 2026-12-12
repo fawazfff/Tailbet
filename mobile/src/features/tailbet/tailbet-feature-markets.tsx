@@ -1,4 +1,5 @@
 import { useMobileWallet } from '@wallet-ui/react-native-kit'
+import { useEffect } from 'react'
 import { RefreshControl, ScrollView, Text, View } from 'react-native'
 
 import { MarketCard } from '@/features/tailbet/ui/market-card'
@@ -7,10 +8,14 @@ import { PlayMoneyBanner } from '@/features/tailbet/ui/play-money-banner'
 import { useMarkets } from '@/features/tailbet/data-access/queries'
 import { WalletUiConnectButton } from '@/features/wallet/ui/wallet-ui-connect-button'
 import { API_URL } from '@/lib/api'
+import { refreshWidget } from '@/widget/widget-task-handler'
 
 export function TailbetFeatureMarkets() {
   const { account, connect } = useMobileWallet()
   const { data, error, isLoading, refetch, isRefetching } = useMarkets(account?.address)
+  useEffect(() => {
+    if (data) void refreshWidget(data.markets)
+  }, [data])
   const open = data?.markets.filter((m) => m.status !== 'resolved') ?? []
   const done = data?.markets.filter((m) => m.status === 'resolved') ?? []
 

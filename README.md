@@ -28,6 +28,8 @@ second.
 | **Settle and get paid** | After the deadline the backend reads CoinGecko again, decides the outcome, and pays winners from escrow. Every market, bet and payout is a public devnet transaction. |
 | **Check a coin** | Point the camera at a token QR code (or paste an address): CoinGecko vitals (liquidity, holders, top-10 share, mint and freeze authority, GT score), plain-language red flags, and what the crowd thinks. |
 | **Feel it** | Haptic heartbeat as a deadline closes in, a thud on payout, and a local notification when your market settles. |
+| **Home-screen widget** | An Android widget shows the hottest live market: crowd odds, liquidity kept and when it closes. Tap it to jump straight into the market. |
+| **Share-in** | Share a coin from Telegram, X or a browser (Share > Tailbet) and the checker opens with the address filled in. |
 | **Autopsies** | Every settled market writes a one-line cause of death or survival. Share it. |
 | **Seeker** | Shows your `.skr` name and a Seeker Genesis Token badge. |
 
@@ -54,7 +56,7 @@ CoinGecko is the engine, not decoration. Without it there are no markets, no odd
 * **Payments**: stakes are SOL transfers into the escrow wallet; payouts are SOL transfers back out.
 * **On-chain ledger**: a memo instruction in each bet (`tb1|b|<market>|<side>`) makes the bet self-describing. The backend has **no database**: it rebuilds all markets, bets and payouts from the escrow wallet's transaction history (`server/lib/ledger.ts`), so anyone can audit it on an explorer.
 * **Seeker**: `.skr` primary-domain lookup and Seeker Genesis Token verification via the official `@solana-mobile/skr-domain` and `@solana-mobile/skr-genesis-token` packages.
-* **Phone-only hardware**: camera QR scanning (`expo-camera`), haptics (`expo-haptics`), local notifications (`expo-notifications`).
+* **Phone-only hardware**: camera QR scanning (`expo-camera`), haptics (`expo-haptics`), local notifications (`expo-notifications`), an Android home-screen widget (`react-native-android-widget`) and the Android share sheet (`expo-share-intent`).
 
 ## Architecture
 
@@ -71,6 +73,7 @@ Actions ping (`.github/workflows/heartbeat.yml`) keeps it moving when nobody has
 
 ### Honest notes
 
+* The widget refreshes whenever the app has fresh data and about every 30 minutes on its own (an Android limit), so it is a glanceable snapshot, not a live ticker.
 * The escrow is **custodial** (a server-held devnet keypair). That is fine for play money; a mainnet version would need a trustless on-chain program and a legal review.
 * Pools are pari-mutuel with 0.05 SOL of labelled house liquidity on each side so a market is never empty. A bet nobody matches still pays a multiplier against the house.
 * Insiders can bet on coins they know will rug. That is part of how the odds become a signal; stakes are capped (0.01 to 0.5 SOL).

@@ -1,6 +1,7 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import type { AppIdentity } from '@wallet-ui/react-native-kit'
 import { MobileWalletProvider } from '@wallet-ui/react-native-kit'
+import { ShareIntentProvider } from 'expo-share-intent'
 import { HeroUINativeProvider } from 'heroui-native/provider'
 import { View } from 'react-native'
 import { GestureHandlerRootView } from 'react-native-gesture-handler'
@@ -16,15 +17,17 @@ const clusterConfig = createClusterProps()
 
 export function AppProviders({ children }: { children: ReactNode }) {
   return (
-    <GestureHandlerRootView style={{ flex: 1 }}>
-      <HeroUINativeProvider config={{ devInfo: { stylingPrinciples: false } }}>
-        <QueryClientProvider client={queryClient}>
-          <ClusterProvider store={clusterConfig.store}>
-            <AppWalletProviders>{children}</AppWalletProviders>
-          </ClusterProvider>
-        </QueryClientProvider>
-      </HeroUINativeProvider>
-    </GestureHandlerRootView>
+    <ShareIntentProvider>
+      <GestureHandlerRootView style={{ flex: 1 }}>
+        <HeroUINativeProvider config={{ devInfo: { stylingPrinciples: false } }}>
+          <QueryClientProvider client={queryClient}>
+            <ClusterProvider store={clusterConfig.store}>
+              <AppWalletProviders>{children}</AppWalletProviders>
+            </ClusterProvider>
+          </QueryClientProvider>
+        </HeroUINativeProvider>
+      </GestureHandlerRootView>
+    </ShareIntentProvider>
   )
 }
 
