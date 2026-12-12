@@ -4,7 +4,7 @@ name: Build Android APK
 # "apk-latest" GitHub release so judges (and you) can download and install it.
 #
 # One-time setup: in the repo go to Settings > Secrets and variables > Actions > Variables
-# and add  API_URL  = your deployed Tailbet server URL (for example https://tailbet-api.vercel.app).
+# and add  API_URL  = your deployed Tailbet server URL. Without it the build uses https://tailbet.vercel.app.
 
 on:
   push:
@@ -29,7 +29,7 @@ jobs:
       run:
         working-directory: mobile
     env:
-      EXPO_PUBLIC_API_URL: ${{ vars.API_URL }}
+      EXPO_PUBLIC_API_URL: ${{ vars.API_URL || 'https://tailbet.vercel.app' }}
       EXPO_NO_TELEMETRY: '1'
       CI: '1'
     steps:
@@ -83,7 +83,7 @@ jobs:
             Latest Tailbet build from commit ${{ github.sha }}.
             Install on a Seeker or any Android phone, or an emulator with the Fake Wallet.
             Devnet play money only.
-            Backend: ${{ vars.API_URL || 'NOT CONFIGURED (set the API_URL variable and re-run)' }}
+            Backend: ${{ vars.API_URL || 'https://tailbet.vercel.app' }}
           prerelease: true
           make_latest: 'false'
           files: mobile/tailbet.apk
