@@ -125,6 +125,7 @@ export const api = {
   markets: (wallet?: string) => request<MarketsResponse>(`/api/markets${wallet ? `?wallet=${wallet}` : ''}`),
   positions: (wallet: string) => request<{ positions: Position[] }>(`/api/positions?wallet=${wallet}`),
   leaderboard: () => request<{ leaders: Leader[] }>('/api/leaderboard'),
+  chart: (pool: string) => request<{ points: { t: number; c: number }[] }>(`/api/chart?pool=${pool}`),
   coin: (address: string) => request<CoinResponse>(`/api/coin?address=${address}`),
   faucet: (wallet: string) =>
     request<{ sent: number; reason?: string; sig?: string }>('/api/faucet', {

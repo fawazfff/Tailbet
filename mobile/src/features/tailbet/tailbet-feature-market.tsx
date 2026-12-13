@@ -1,7 +1,7 @@
 import { useQueryClient } from '@tanstack/react-query'
 import * as Haptics from 'expo-haptics'
 import { useLocalSearchParams } from 'expo-router'
-import { ConnectPanel } from '@/features/play/connect-panel'
+import * as Clipboard from 'expo-clipboard'
 import { usePlayer } from '@/features/play/use-player'
 import { useToast } from 'heroui-native/toast'
 import { useEffect, useState } from 'react'
@@ -23,6 +23,7 @@ import {
   explorerTx,
   useNow,
 } from '@/features/tailbet/ui/parts'
+import { PriceChart } from '@/features/tailbet/ui/price-chart'
 import { PlayMoneyBanner } from '@/features/tailbet/ui/play-money-banner'
 import { LAMPORTS_PER_SOL, countdown, pct, sol, usd } from '@/features/tailbet/util/format'
 import { formatError } from '@/features/wallet/util/format-error'
@@ -73,9 +74,10 @@ export function TailbetFeatureMarket() {
   const retention = market.live?.retention ?? null
 
   async function bet(side: Side) {
-    if (!account || !data || !market) return
+    if (!data || !market) return
     setBusy(side)
     try {
+      if (!account) await player.startPlaying()
       await player.bet({ client, escrow: data.escrow, marketId: market.id, side, stakeLamports })
       void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success)
       void scheduleResultReminder(market.symbol, market.deadline).catch(() => undefined)
@@ -139,6 +141,42 @@ export function TailbetFeatureMarket() {
       </Panel>
 
       <Panel>
+        <PriceChart pool={market.pool} />
+      </Panel>
+
+      <Panel>
+        <Text className="font-bold text-neutral-900 dark:text-white">Contract address</Text>
+        <Pressable
+          accessibilityRole="button"
+          onPress={() => {
+            void Clipboard.setStringAsync(market.baseToken)
+            toast.show({ label: 'Contract address copied', variant: 'success' })
+          }}
+        >
+          <Text selectable className="text-sm text-neutral-700 dark:text-neutral-300">
+            {market.baseToken}
+          </Text>
+          <Text className="pt-1 text-xs text-neutral-500 dark:text-neutral-400">Tap to copy</Text>
+        </Pressable>
+        <View className="flex-row gap-3">
+          <Pressable
+            accessibilityRole="link"
+            className="min-h-11 flex-1 items-center justify-center rounded-xl border border-neutral-300 dark:border-neutral-700"
+            onPress={() => void Linking.openURL(`https://www.geckoterminal.com/solana/pools/${market.pool}`)}
+          >
+            <Text className="font-semibold text-neutral-900 dark:text-white">Full chart</Text>
+          </Pressable>
+          <Pressable
+            accessibilityRole="link"
+            className="min-h-11 flex-1 items-center justify-center rounded-xl border border-neutral-300 dark:border-neutral-700"
+            onPress={() => void Linking.openURL(`https://solscan.io/token/${market.baseToken}`)}
+          >
+            <Text className="font-semibold text-neutral-900 dark:text-white">Solscan</Text>
+          </Pressable>
+        </View>
+      </Panel>
+
+      <Panel>
         <Text className="font-bold text-neutral-900 dark:text-white">Live from CoinGecko</Text>
         <View className="flex-row flex-wrap gap-y-3">
           <Stat label="Liquidity at start" value={usd(market.l0)} />
@@ -192,7 +230,7 @@ export function TailbetFeatureMarket() {
         </Panel>
       ) : (
         <>
-          {account ? <PlayMoneyBanner address={account} /> : null}
+          {account ? <PlayMoneyBanner address={account} /> : <Text className="text-sm text-neutral-500">Your first bet creates a free play wallet on this phone.</Text>}
           <Panel>
             <Text className="font-bold text-neutral-900 dark:text-white">Your bet</Text>
             <View className="flex-row gap-2">
@@ -213,9 +251,7 @@ export function TailbetFeatureMarket() {
             </View>
             <Text className="text-xs text-neutral-500 dark:text-neutral-400">Stake in devnet SOL.</Text>
 
-            {!account ? (
-              <ConnectPanel title="Pick a wallet to bet" />
-            ) : cluster.id !== 'solana:devnet' ? (
+            {cluster.id !== 'solana:devnet' ? (
               <Text className="text-red-500">Switch to Devnet in Settings to bet.</Text>
             ) : (
               <View className="gap-3">

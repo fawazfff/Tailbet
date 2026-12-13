@@ -61,9 +61,14 @@ export async function sendLocalBet({
 }): Promise<string> {
   const signer = signerOfSeed(seed)
   const { value: latestBlockhash } = await client.rpc.getLatestBlockhash({ commitment: 'confirmed' }).send()
-  const balance = (await client.rpc.getBalance(signer.address, { commitment: 'confirmed' }).send()).value
+  let balance = (await client.rpc.getBalance(signer.address, { commitment: 'confirmed' }).send()).value
+  // a brand-new play wallet may still be waiting for its free play SOL to land
+  for (let i = 0; i < 8 && balance < BigInt(stakeLamports) + 10_000n; i++) {
+    await new Promise((r) => setTimeout(r, 2000))
+    balance = (await client.rpc.getBalance(signer.address, { commitment: 'confirmed' }).send()).value
+  }
   if (balance < BigInt(stakeLamports) + 10_000n) {
-    throw new Error('Not enough play SOL for this stake. Tap "Get play SOL" first.')
+    throw new Error('Not enough play SOL for this stake. Open the Wallet tab and tap Get free SOL.')
   }
   const message = pipe(
     createTransactionMessage({ version: 0 }),

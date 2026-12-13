@@ -5,7 +5,7 @@ import { useCallback, useMemo } from 'react'
 
 import type { SolanaClient } from '@/features/cluster/data-access/create-solana-client'
 import { addressOfSeed, sendLocalBet } from '@/features/play/play-core'
-import { createPlayWallet, forgetPlayWallet, usePlaySeedString } from '@/features/play/play-store'
+import { createPlayWallet, forgetPlayWallet, getPlaySeed, usePlaySeedString } from '@/features/play/play-store'
 import { placeBet } from '@/features/tailbet/data-access/place-bet'
 import { api, type Side } from '@/lib/api'
 
@@ -34,8 +34,9 @@ export function usePlayer() {
       if (mobile.account) {
         return placeBet({ account: mobile.account, getTransactionSigner: mobile.getTransactionSigner, ...args })
       }
-      if (!seed) throw new Error('Connect a wallet or tap Play instantly first.')
-      return sendLocalBet({ seed, ...args })
+      const key = seed ?? getPlaySeed()
+      if (!key) throw new Error('Connect a wallet or tap Play instantly first.')
+      return sendLocalBet({ seed: key, ...args })
     },
     [mobile.account, mobile.getTransactionSigner, seed],
   )

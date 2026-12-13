@@ -138,3 +138,13 @@ export async function tokenVitals(address: string): Promise<Vitals | null> {
     topPool: pools?.data?.[0]?.attributes?.address ?? null,
   }
 }
+
+/** Last hour of one-minute closing prices for a pool, oldest first. */
+export async function poolChart(address: string): Promise<{ t: number; c: number }[]> {
+  const r = await cg<{ data?: { attributes?: { ohlcv_list?: number[][] } } }>(
+    `/onchain/networks/${NET}/pools/${address}/ohlcv/minute`,
+    { aggregate: 1, limit: 60 },
+  )
+  const list = r?.data?.attributes?.ohlcv_list ?? []
+  return list.map((x) => ({ t: x[0], c: x[4] })).sort((a, b) => a.t - b.t)
+}

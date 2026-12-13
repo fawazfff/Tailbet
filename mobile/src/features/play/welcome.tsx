@@ -66,7 +66,12 @@ export function Welcome() {
         >
           <Text style={{ color: c.label, fontSize: 17, fontWeight: '600' }}>Connect Phantom, Solflare or Seeker</Text>
         </PressScale>
-        <PressScale onPress={markWelcomed} label="Look around first" style={{ minHeight: 44, alignItems: 'center', justifyContent: 'center' }}>
+        <PressScale
+          onPress={() => {
+            void startPlaying().catch(() => undefined)
+            markWelcomed()
+          }}
+          label="Look around first" style={{ minHeight: 44, alignItems: 'center', justifyContent: 'center' }}>
           <Text style={{ color: c.accent, fontSize: 16 }}>Look around first</Text>
         </PressScale>
       </Animated.View>
