@@ -28,3 +28,9 @@ export const cfg = {
 }
 
 export const MEMO_PROGRAM = 'MemoSq4gqABAXKb96qnH8TysNcWxMyWCqXgDLGmfcHr'
+/** Every memo program a wallet or library may use. Newer @solana-program/memo builds default to the last one. */
+export const MEMO_PROGRAMS = new Set([
+  'Memo1UhkJRfHyvLMcVucJwxXeuD728EqVDDwQDxFMNo',
+  MEMO_PROGRAM,
+  'Memo4c2pN8afCj432Lb7RMVKi9PbQnnW7ewFFaV3oAH',
+])

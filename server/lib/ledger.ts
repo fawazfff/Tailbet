@@ -1,7 +1,8 @@
 // The ledger IS the chain. We rebuild every market, bet and payout from the escrow wallet's
 // transaction history, so the server needs no database and anyone can audit it on an explorer.
 import type { ParsedTransactionWithMeta } from '@solana/web3.js'
-import { cfg, MEMO_PROGRAM } from './config.js'
+import bs58 from 'bs58'
+import { cfg, MEMO_PROGRAMS } from './config.js'
 import { connection, escrow } from './solana.js'
 import { parseMemo, type MarketSpec } from './memo.js'
 import type { Outcome, Side } from './math.js'
@@ -46,12 +47,12 @@ function toRec(sig: string, tx: ParsedTransactionWithMeta | null): TxRec | null 
   let memo: string | null = null
   const transfers: TxRec['transfers'] = []
   for (const ix of tx.transaction.message.instructions) {
-    if ('parsed' in ix) {
-      if (ix.programId.toBase58() === MEMO_PROGRAM && typeof ix.parsed === 'string') memo = ix.parsed
-      else if (ix.program === 'system' && ix.parsed?.type === 'transfer') {
-        const i = ix.parsed.info
-        transfers.push({ from: i.source, to: i.destination, lamports: Number(i.lamports) })
-      }
+    if (MEMO_PROGRAMS.has(ix.programId.toBase58())) {
+      if ('parsed' in ix && typeof ix.parsed === 'string') memo = ix.parsed
+      else if ('data' in ix) memo = new TextDecoder().decode(bs58.decode(ix.data))
+    } else if ('parsed' in ix && ix.program === 'system' && ix.parsed?.type === 'transfer') {
+      const i = ix.parsed.info
+      transfers.push({ from: i.source, to: i.destination, lamports: Number(i.lamports) })
     }
   }
   return { sig, time: tx.blockTime, signer, memo, transfers }

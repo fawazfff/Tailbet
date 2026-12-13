@@ -15,7 +15,7 @@ import {
   type SignatureBytes,
   type TransactionPartialSigner,
 } from '@solana/kit'
-import { getAddMemoInstruction } from '@solana-program/memo'
+import { LEGACY_MEMO_PROGRAM_ADDRESS_V3, getAddMemoInstruction } from '@solana-program/memo'
 import { getTransferSolInstruction } from '@solana-program/system'
 
 import type { SolanaClient } from '@/features/cluster/data-access/create-solana-client'
@@ -73,7 +73,7 @@ export async function sendLocalBet({
       appendTransactionMessageInstructions(
         [
           getTransferSolInstruction({ source: signer, destination: address(escrow), amount: lamports(BigInt(stakeLamports)) }),
-          getAddMemoInstruction({ memo: `tb1|b|${marketId}|${side}` }),
+          { ...getAddMemoInstruction({ memo: `tb1|b|${marketId}|${side}` }), programAddress: LEGACY_MEMO_PROGRAM_ADDRESS_V3 },
         ],
         m,
       ),
