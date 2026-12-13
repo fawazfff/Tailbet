@@ -72,7 +72,7 @@ jobs:
             echo "android.enablePngCrunchInReleaseBuilds=true"
           } >> gradle.properties
 
-      - name: Build release APK (arm64 only: Seeker and every modern phone)
+      - name: Build release APK (arm64 only, for Seeker and every modern phone)
         working-directory: mobile/android
         run: ./gradlew assembleRelease --no-daemon -PreactNativeArchitectures=arm64-v8a
 
