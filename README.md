@@ -25,14 +25,16 @@ second.
 
 | | |
 |---|---|
-| **Markets** | Flash markets (15 and 60 minutes) auto-created from CoinGecko's newest Solana pools with real liquidity. Live liquidity retention, volume, buys vs sells, crowd odds and payout multipliers on every card. |
-| **Bet** | Connect with Mobile Wallet Adapter (or Seeker's built-in wallet), pick a stake, tap *Survives* or *Rugs*. One signed transaction moves your stake to escrow and records your bet on-chain. |
-| **Settle and get paid** | After the deadline the backend reads CoinGecko again, decides the outcome, and pays winners from escrow. Every market, bet and payout is a public devnet transaction. |
-| **Check a coin** | Point the camera at a token QR code (or paste an address): CoinGecko vitals (liquidity, holders, top-10 share, mint and freeze authority, GT score), plain-language red flags, and what the crowd thinks. |
-| **Feel it** | Haptic heartbeat as a deadline closes in, a thud on payout, and a local notification when your market settles. |
-| **Share-in** | Share a coin from Telegram, X or a browser (Share > Tailbet) and the checker opens with the address filled in. |
-| **Autopsies** | Every settled market writes a one-line cause of death or survival. Share it. |
-| **Seeker** | Shows your `.skr` name and a Seeker Genesis Token badge. |
+| **Play in one tap** | No wallet needed: tap *Play instantly* and the app makes a devnet play wallet on the phone and funds it. Or connect Phantom, Solflare or Seeker through Mobile Wallet Adapter. |
+| **Markets** | 15-minute flash markets auto-created from CoinGecko's newest Solana pools with real liquidity. Live liquidity kept, crowd odds, payouts, countdown and a coin picture or generated avatar on every card. Star a coin to watch it. |
+| **Coin page** | One-hour price chart, contract address (copy, GeckoTerminal, Solscan), and a plain-words **risk check** from CoinGecko token data (top-10 holders, mint and freeze authority, liquidity, GT score). |
+| **Bet** | Pick a stake, tap *Survives* or *Rugs*, confirm. One transaction moves your stake to escrow and records the bet on-chain. |
+| **Settle and get paid** | After the deadline the server reads CoinGecko again, decides the outcome, and pays winners from escrow automatically. Every market, bet and payout is a public devnet transaction. |
+| **Profile** | Avatar, username, balance, profit and loss, win rate, what you are waiting on, bet history and a live leaderboard. Shows your `.skr` name and Seeker Genesis badge. |
+| **Alerts** | A notification with the amount when your bet settles, and a warning when a coin you starred starts dumping. |
+| **Share a win** | One tap makes a picture of your win (with "Data by Coingecko API") for X or anywhere. |
+| **Check a coin** | Paste an address, scan a QR code, or share a coin from X or Telegram into Tailbet. |
+| **Feel it** | Haptic heartbeat as a deadline closes in, springy glass-style UI that follows the phone's dark or light setting. |
 
 ## How CoinGecko API is used
 
@@ -45,6 +47,7 @@ CoinGecko is the engine, not decoration. Without it there are no markets, no odd
 | Vitals on any coin: price, total liquidity, FDV, 24h volume | `GET /onchain/networks/solana/tokens/{address}` |
 | Security and holders: GT score, holder count, top-10 share, mint and freeze authority | `GET /onchain/networks/solana/tokens/{address}/info` |
 | Best pool for a token | `GET /onchain/networks/solana/tokens/{address}/pools` |
+| One-hour price chart | `GET /onchain/networks/solana/pools/{address}/ohlcv/minute` |
 
 * **Creating markets:** `server/lib/engine.ts` (`createMarkets`)
 * **Settling markets:** `server/lib/engine.ts` (`resolveDue`). A pool "survives" if `reserve_in_usd` is at least 50% of its starting value. If CoinGecko has no reading, the market is voided and everyone is refunded.

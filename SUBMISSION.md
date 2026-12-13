@@ -31,7 +31,7 @@ Every bet is one transaction signed through Mobile Wallet Adapter: a SOL transfe
 market and side. Payouts are SOL transfers back to winners. The backend has no database: it rebuilds all markets, bets
 and payouts from the escrow wallet's on-chain history, so the ledger is auditable on any explorer. The app also reads
 the player's `.skr` name and Seeker Genesis Token. Phone-only features: camera QR scanning, haptics, local
-notifications and the Android share sheet. Runs on devnet with play money.
+notifications, image sharing and the Android share sheet. Runs on devnet with play money.
 
 **Team members' X handles**
 [@yourhandle]
@@ -45,12 +45,12 @@ sandboxes, which cost us time.
 ## Demo video outline (3 minutes)
 
 1. 0:00 Open the app: tap Play instantly, show the live market list. "A bet on whether a new coin survives the hour."
-2. 0:20 Open the app, connect the wallet, tap Get play SOL (devnet play money).
-3. 0:45 Market card: odds, liquidity kept, countdown. Open it and show the CoinGecko numbers.
-4. 1:15 Place a bet. Show the wallet signature screen, then the success haptic and toast.
+2. 0:20 Wallet tab: show the play wallet, balance and profile. Mention you can also connect Phantom or Seeker.
+3. 0:45 Open a market: price chart, contract address, risk check, liquidity kept. All CoinGecko data.
+4. 1:15 Place a bet: confirm sheet, success haptic, receipt that says Waiting.
 5. 1:40 Share a coin from Telegram or X into Tailbet, or scan a QR code: vitals, red flags, crowd odds.
-6. 2:10 A settled market: the payout lands, show the autopsy card and "View on-chain".
-7. 2:40 My bets and the Seeker badge. Close on "Data by Coingecko API".
+6. 2:10 A settled market: result notification with the amount, autopsy, "View on-chain", and tap Share your win.
+7. 2:40 Profile: profit and loss, leaderboard, Seeker badge. Close on "Data by Coingecko API".
 
 Tip: for step 6, settle a 15-minute market in advance, or use the "Just settled" list. Do not stage or fake a result.
 
