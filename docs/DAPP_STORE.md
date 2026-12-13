@@ -11,7 +11,7 @@ Tailbet is close to submittable. What is done and what is left.
 
 ## Left to do
 
-1. **Stable release key.** Generate a keystore once (`keytool -genkey -v -keystore tailbet-release.jks -alias tailbet -keyalg RSA -keysize 2048 -validity 10000`), keep it private, add it as GitHub Actions secrets, and sign the release build with it. The dApp Store ties updates to this key, so never lose it.
+1. **Stable release key (wired up).** CI signs the release APK with our own key when these GitHub Actions secrets exist: `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD` (see `.github/scripts/sign_release.py`). Without them it falls back to the debug key. Keep a private backup of the keystore: the dApp Store ties updates to it, so never lose it, and never commit it.
 2. **Version code.** Set `expo.android.versionCode` and bump it for every store release.
 3. **Publisher and app NFTs** with the Solana dApp Store CLI (`npx @solana-mobile/dapp-store-cli`), then `config.yaml` below.
 4. **Listing assets**: 512x512 icon (`mobile/assets/images/icon.png` is 1024x1024), a 1200x600 banner and 4 phone screenshots.
