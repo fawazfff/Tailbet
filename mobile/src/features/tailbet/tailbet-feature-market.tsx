@@ -224,7 +224,7 @@ export function TailbetFeatureMarket() {
                   color={GREEN}
                   disabled={!open || busy !== null}
                   label="Survives"
-                  sub={`pays ${multiple('Y').toFixed(2)}x if it keeps its liquidity`}
+                  sub={market.bettors > 0 ? `pays ${multiple('Y').toFixed(2)}x if it keeps its liquidity` : 'if it keeps its liquidity'}
                   onPress={() => void bet('Y')}
                 />
                 <BetButton
@@ -232,7 +232,7 @@ export function TailbetFeatureMarket() {
                   color={RED}
                   disabled={!open || busy !== null}
                   label="Rugs"
-                  sub={`pays ${multiple('N').toFixed(2)}x · hedges a bag you hold`}
+                  sub={market.bettors > 0 ? `pays ${multiple('N').toFixed(2)}x, hedges a bag you hold` : 'hedges a bag you hold'}
                   onPress={() => void bet('N')}
                 />
                 {!open ? (

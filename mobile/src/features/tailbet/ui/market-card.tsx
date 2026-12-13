@@ -16,7 +16,7 @@ function SideButton({ label, quote, color, ink, onPress }: { label: string; quot
       style={{ flex: 1, minHeight: 52, borderRadius: 14, borderCurve: 'continuous', backgroundColor: `${color}26`, alignItems: 'center', justifyContent: 'center' }}
     >
       <Text style={{ color: ink, fontWeight: '700', fontSize: 15 }}>{label}</Text>
-      <Text style={{ color: ink, fontSize: 13, fontVariant: ['tabular-nums'] }}>pays {quote.toFixed(2)}x</Text>
+      {quote > 0 ? <Text style={{ color: ink, fontSize: 13, fontVariant: ['tabular-nums'] }}>pays {quote.toFixed(2)}x</Text> : null}
     </PressScale>
   )
 }
@@ -70,8 +70,8 @@ export function MarketCard({ market, index = 0 }: { market: MarketView; index?: 
 
         {resolved ? null : (
           <View className="flex-row gap-3">
-            <SideButton label="Survives" quote={market.quoteYes} color={GREEN} ink={c.green} onPress={go} />
-            <SideButton label="Rugs" quote={market.quoteNo} color={RED} ink={c.red} onPress={go} />
+            <SideButton label="Survives" quote={market.bettors > 0 ? market.quoteYes : 0} color={GREEN} ink={c.green} onPress={go} />
+            <SideButton label="Rugs" quote={market.bettors > 0 ? market.quoteNo : 0} color={RED} ink={c.red} onPress={go} />
           </View>
         )}
         {market.mine.length > 0 ? (
