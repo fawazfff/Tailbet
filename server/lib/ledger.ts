@@ -72,7 +72,11 @@ async function fetchRecs(sigs: string[]) {
         await new Promise((r) => setTimeout(r, 700 * 2 ** attempt))
       }
     }
-    chunk.forEach((s, j) => cache.set(s, toRec(s, txs[j])))
+    // A signature can be listed before its transaction body is readable. Do not remember that miss,
+    // or a bet placed a moment ago would stay invisible until the server restarts.
+    chunk.forEach((s, j) => {
+      if (txs[j]) cache.set(s, toRec(s, txs[j]))
+    })
   }
 }
 
