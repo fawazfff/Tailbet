@@ -1,78 +1,85 @@
 import { useRouter } from 'expo-router'
-import { Pressable, Text, View } from 'react-native'
+import { Text, View } from 'react-native'
+import Animated, { FadeInDown, LinearTransition } from 'react-native-reanimated'
 
 import type { MarketView } from '@/lib/api'
 import { countdown, pct, usd } from '@/features/tailbet/util/format'
-import { AMBER, Badge, CoinAvatar, GREEN, OddsBar, Panel, RED, RetentionGauge, useNow } from '@/features/tailbet/ui/parts'
+import { AMBER, Badge, CoinAvatar, GREEN, RED, RetentionGauge, useNow } from '@/features/tailbet/ui/parts'
+import { PressScale } from '@/features/tailbet/ui/motion'
+import { useColors } from '@/features/tailbet/ui/theme'
 
-export function MarketCard({ market }: { market: MarketView }) {
+function SideButton({ label, quote, color, ink, onPress }: { label: string; quote: number; color: string; ink: string; onPress: () => void }) {
+  return (
+    <PressScale
+      onPress={onPress}
+      label={`${label} pays ${quote.toFixed(2)} times`}
+      style={{ flex: 1, minHeight: 52, borderRadius: 14, borderCurve: 'continuous', backgroundColor: `${color}26`, alignItems: 'center', justifyContent: 'center' }}
+    >
+      <Text style={{ color: ink, fontWeight: '700', fontSize: 15 }}>{label}</Text>
+      <Text style={{ color: ink, fontSize: 13, fontVariant: ['tabular-nums'] }}>pays {quote.toFixed(2)}x</Text>
+    </PressScale>
+  )
+}
+
+export function MarketCard({ market, index = 0 }: { market: MarketView; index?: number }) {
   const router = useRouter()
+  const c = useColors()
   const now = useNow()
   const left = market.deadline - now
   const open = market.status === 'open' && now < market.closesAt
   const retention = market.live?.retention ?? null
-    const resolved = market.resolution
+  const resolved = market.resolution
+  const go = () => router.push(`/market/${market.id}` as never)
 
   return (
-    <Pressable accessibilityRole="button" onPress={() => router.push(`/market/${market.id}` as never)}>
-      <Panel>
+    <Animated.View entering={FadeInDown.delay(Math.min(index, 8) * 40).duration(260)} layout={LinearTransition.springify().damping(30)}>
+      <PressScale
+        onPress={go}
+        to={0.985}
+        style={{ backgroundColor: c.card, borderRadius: 22, borderCurve: 'continuous', padding: 16, gap: 14 }}
+      >
         <View className="flex-row items-center gap-3">
           <CoinAvatar uri={market.image} symbol={market.symbol} />
           <View className="flex-1">
-            <Text className="text-lg font-bold text-neutral-900 dark:text-white">${market.symbol}</Text>
-            <Text className="text-xs text-neutral-500 dark:text-neutral-400">
-              {usd(market.l0)} liquidity at launch
-            </Text>
+            <Text style={{ color: c.label, fontSize: 17, fontWeight: '700' }}>${market.symbol}</Text>
+            <Text style={{ color: c.secondary, fontSize: 13 }}>Keeps half its liquidity?</Text>
           </View>
           {resolved ? (
             <Badge
               color={resolved.outcome === 'Y' ? GREEN : resolved.outcome === 'N' ? RED : AMBER}
-              text={resolved.outcome === 'Y' ? 'SURVIVED' : resolved.outcome === 'N' ? 'RUGGED' : 'VOID'}
+              text={resolved.outcome === 'Y' ? 'Survived' : resolved.outcome === 'N' ? 'Rugged' : 'Void'}
             />
-          ) : open ? (
-            <Badge color={left < 120 ? RED : GREEN} text={countdown(left)} />
           ) : (
-            <Badge color={AMBER} text="SETTLING" />
+            <View style={{ alignItems: 'flex-end' }}>
+              <Text style={{ color: c.label, fontSize: 28, fontWeight: '700', fontVariant: ['tabular-nums'], letterSpacing: -0.5 }}>
+                {pct(market.pools.pYes)}
+              </Text>
+              <Text style={{ color: c.secondary, fontSize: 12 }}>{open ? `survives, ${countdown(left)}` : 'settling'}</Text>
+            </View>
           )}
         </View>
 
-        <RetentionGauge retention={resolved ? (resolved.finalReserve ?? 0) / Math.max(1, market.l0) : retention} resolved={!!resolved} />
+        <RetentionGauge
+          retention={resolved ? (resolved.finalReserve ?? 0) / Math.max(1, market.l0) : retention}
+          resolved={!!resolved}
+        />
+        <Text style={{ color: c.secondary, fontSize: 13 }}>
+          {resolved?.autopsy ??
+            (retention === null ? 'Waiting for a fresh CoinGecko reading' : `${usd(market.live?.reserveUsd)} liquidity now, ${usd(market.l0)} at launch`)}
+        </Text>
 
-        {resolved?.autopsy ? (
-          <Text className="text-sm text-neutral-700 dark:text-neutral-300">{resolved.autopsy}</Text>
-        ) : retention === null ? (
-          <Text className="text-sm text-neutral-500 dark:text-neutral-400">Waiting for a fresh CoinGecko reading…</Text>
-        ) : (
-          <Text className="text-sm text-neutral-500 dark:text-neutral-400">
-            {usd(market.live?.reserveUsd)} now, started at {usd(market.l0)}
-          </Text>
+        {resolved ? null : (
+          <View className="flex-row gap-3">
+            <SideButton label="Survives" quote={market.quoteYes} color={GREEN} ink={c.green} onPress={go} />
+            <SideButton label="Rugs" quote={market.quoteNo} color={RED} ink={c.red} onPress={go} />
+          </View>
         )}
-
-        <OddsBar pYes={market.pools.pYes} height={8} />
-        <View className="flex-row gap-3">
-          <View className="flex-1 items-center rounded-2xl py-3" style={{ backgroundColor: `${GREEN}1F` }}>
-            <Text className="text-xs font-semibold" style={{ color: GREEN }}>
-              SURVIVES {pct(market.pools.pYes)}
-            </Text>
-            <Text className="text-lg font-extrabold" style={{ color: GREEN, fontVariant: ['tabular-nums'] }}>
-              {market.quoteYes.toFixed(2)}x
-            </Text>
-          </View>
-          <View className="flex-1 items-center rounded-2xl py-3" style={{ backgroundColor: `${RED}1F` }}>
-            <Text className="text-xs font-semibold" style={{ color: RED }}>
-              RUGS {pct(market.pools.pNo)}
-            </Text>
-            <Text className="text-lg font-extrabold" style={{ color: RED, fontVariant: ['tabular-nums'] }}>
-              {market.quoteNo.toFixed(2)}x
-            </Text>
-          </View>
-        </View>
         {market.mine.length > 0 ? (
-          <Text className="text-xs font-semibold text-neutral-500 dark:text-neutral-400">
+          <Text style={{ color: c.accent, fontSize: 13, fontWeight: '600' }}>
             You have {market.mine.length} bet{market.mine.length > 1 ? 's' : ''} here
           </Text>
         ) : null}
-      </Panel>
-    </Pressable>
+      </PressScale>
+    </Animated.View>
   )
 }

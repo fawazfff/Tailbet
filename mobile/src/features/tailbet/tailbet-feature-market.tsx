@@ -101,7 +101,7 @@ export function TailbetFeatureMarket() {
   const tone = resolved ? (resolved.outcome === 'Y' ? GREEN : resolved.outcome === 'N' ? RED : AMBER) : GREEN
 
   return (
-    <ScrollView className="flex-1 bg-white dark:bg-black" contentContainerClassName="gap-4 px-4 pb-12 pt-2">
+    <ScrollView className="flex-1 bg-[#F2F2F7] dark:bg-black" contentContainerClassName="gap-4 px-4 pb-28 pt-2">
       <View className="flex-row items-start justify-between gap-3">
         <View className="flex-1 gap-1">
           <View className="flex-row items-center gap-3">

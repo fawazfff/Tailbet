@@ -1,18 +1,30 @@
 import '../global.css'
 
 import Ionicons from '@expo/vector-icons/Ionicons'
+import { BlurView } from 'expo-blur'
 import { Tabs } from 'expo-router/js-tabs'
+import { StyleSheet } from 'react-native'
 import type { ComponentProps } from 'react'
 
 import { AppProviders } from '@/features/core/data-access/app-providers'
+import { usePlayer } from '@/features/play/use-player'
+import { Welcome } from '@/features/play/welcome'
+import { useWelcomed } from '@/features/play/welcome-store'
 import { useTheme } from '@/features/shell/data-access/use-theme'
+import { useColors } from '@/features/tailbet/ui/theme'
 
 export default function Layout() {
   return (
     <AppProviders>
-      <AppTabs />
+      <Gate />
     </AppProviders>
   )
+}
+
+function Gate() {
+  const welcomed = useWelcomed()
+  const { address } = usePlayer()
+  return welcomed || address ? <AppTabs /> : <Welcome />
 }
 
 type IconName = ComponentProps<typeof Ionicons>['name']
@@ -24,12 +36,13 @@ function icon(on: IconName, off: IconName) {
 }
 
 function AppTabs() {
-  const { backgroundColor, isDark, mutedColor, navigationHeaderOptions } = useTheme()
+  const { isDark, navigationHeaderOptions } = useTheme()
+  const c = useColors()
   const header = {
     headerShown: true,
     headerShadowVisible: false,
-    headerStyle: navigationHeaderOptions.headerStyle,
-    headerTintColor: navigationHeaderOptions.headerTintColor,
+    headerStyle: { backgroundColor: c.bg },
+    headerTintColor: c.label,
     headerTitleStyle: navigationHeaderOptions.headerTitleStyle,
   }
 
@@ -37,11 +50,21 @@ function AppTabs() {
     <Tabs
       screenOptions={{
         headerShown: false,
-        sceneStyle: { backgroundColor },
-        tabBarActiveTintColor: '#22C55E',
+        sceneStyle: { backgroundColor: c.bg },
+        tabBarActiveTintColor: c.accent,
         tabBarHideOnKeyboard: true,
-        tabBarInactiveTintColor: mutedColor,
-        tabBarStyle: { backgroundColor, borderTopColor: isDark ? '#1F2937' : '#E5E7EB' },
+        tabBarInactiveTintColor: c.secondary,
+        tabBarLabelStyle: { fontSize: 11, fontWeight: '600' },
+        tabBarStyle: { position: 'absolute', backgroundColor: 'transparent', borderTopWidth: 0, elevation: 0 },
+        // Liquid-glass-style bar: content scrolls under it and shows through the blur.
+        tabBarBackground: () => (
+          <BlurView
+            experimentalBlurMethod="dimezisBlurView"
+            intensity={70}
+            style={StyleSheet.absoluteFill}
+            tint={isDark ? 'systemChromeMaterialDark' : 'systemChromeMaterialLight'}
+          />
+        ),
       }}
     >
       <Tabs.Screen name="(markets)" options={{ tabBarIcon: icon('pulse', 'pulse-outline'), title: 'Markets' }} />
@@ -49,12 +72,9 @@ function AppTabs() {
         name="positions"
         options={{ ...header, tabBarIcon: icon('receipt', 'receipt-outline'), title: 'My bets' }}
       />
-      <Tabs.Screen
-        name="check"
-        options={{ ...header, tabBarIcon: icon('scan', 'scan-outline'), title: 'Check a coin' }}
-      />
       <Tabs.Screen name="(wallet)" options={{ tabBarIcon: icon('wallet', 'wallet-outline'), title: 'Wallet' }} />
-      <Tabs.Screen name="settings" options={{ tabBarIcon: icon('settings', 'settings-outline'), title: 'Settings' }} />
+      <Tabs.Screen name="check" options={{ ...header, href: null, title: 'Check a coin' }} />
+      <Tabs.Screen name="settings" options={{ href: null, title: 'Settings' }} />
       <Tabs.Screen name="tools" options={{ href: null }} />
     </Tabs>
   )

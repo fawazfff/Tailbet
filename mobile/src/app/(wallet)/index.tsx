@@ -1,5 +1,5 @@
-import { WalletFeatureEntry } from '@/features/wallet/wallet-feature-entry'
+import { WalletHome } from '@/features/play/wallet-home'
 
 export default function Wallet() {
-  return <WalletFeatureEntry />
+  return <WalletHome />
 }

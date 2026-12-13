@@ -69,8 +69,8 @@ export function TailbetFeatureCheck() {
 
   return (
     <ScrollView
-      className="flex-1 bg-white dark:bg-black"
-      contentContainerClassName="gap-4 px-4 pb-10 pt-2"
+      className="flex-1 bg-[#F2F2F7] dark:bg-black"
+      contentContainerClassName="gap-4 px-4 pb-28 pt-2"
       keyboardShouldPersistTaps="handled"
     >
       <View className="gap-1">

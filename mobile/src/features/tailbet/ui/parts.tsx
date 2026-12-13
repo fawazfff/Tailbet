@@ -1,9 +1,10 @@
 import { useEffect, useState, type ReactNode } from 'react'
+import { useColors } from '@/features/tailbet/ui/theme'
 import { Image, Linking, Pressable, Text, View } from 'react-native'
 
-export const GREEN = '#22C55E'
-export const RED = '#EF4444'
-export const AMBER = '#F59E0B'
+export const GREEN = '#30B856'
+export const RED = '#F0524A'
+export const AMBER = '#E8A100'
 
 /** Ticks once a second so countdowns stay live. */
 export function useNow(intervalMs = 1000) {
@@ -80,9 +81,11 @@ export function Stat({ label, value, tone }: { label: string; value: string; ton
 }
 
 export function Panel({ children, className = '' }: { children: ReactNode; className?: string }) {
+  const c = useColors()
   return (
     <View
-      className={`gap-4 rounded-3xl border border-neutral-200 bg-neutral-50 p-5 dark:border-neutral-800 dark:bg-neutral-900 ${className}`}
+      className={`gap-3 p-4 ${className}`}
+      style={{ backgroundColor: c.card, borderRadius: 22, borderCurve: 'continuous' }}
     >
       {children}
     </View>
@@ -90,9 +93,11 @@ export function Panel({ children, className = '' }: { children: ReactNode; class
 }
 
 export function Badge({ text, color }: { text: string; color: string }) {
+  const c = useColors()
+  const ink = color === GREEN ? c.green : color === RED ? c.red : color === AMBER ? c.secondary : color
   return (
-    <View className="rounded-full px-2.5 py-1" style={{ backgroundColor: `${color}22` }}>
-      <Text className="text-xs font-semibold" style={{ color }}>
+    <View className="rounded-full px-2.5 py-1" style={{ backgroundColor: `${color}26` }}>
+      <Text className="text-xs font-semibold" style={{ color: ink, fontVariant: ['tabular-nums'] }}>
         {text}
       </Text>
     </View>

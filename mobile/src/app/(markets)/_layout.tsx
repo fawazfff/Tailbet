@@ -10,12 +10,7 @@ export default function MarketsLayout() {
     <Stack screenOptions={{ gestureEnabled: true, ...navigationHeaderOptions }}>
       <Stack.Screen
         name="index"
-        options={{
-          headerTitle: () => (
-            <ShellUiHeaderTitle foregroundColor={foregroundColor} icon="pulse" tintColor={tintColor} title="Tailbet" />
-          ),
-          title: 'Tailbet',
-        }}
+        options={{ headerShown: false }}
       />
       <Stack.Screen name="market/[id]" options={{ title: 'Market' }} />
     </Stack>

@@ -44,7 +44,7 @@ export function TailbetFeaturePositions() {
 
   if (!address) {
     return (
-      <ScrollView className="flex-1 bg-white dark:bg-black" contentContainerClassName="p-4">
+      <ScrollView className="flex-1 bg-[#F2F2F7] dark:bg-black" contentContainerClassName="p-4">
         <ConnectPanel title="See your bets" />
       </ScrollView>
     )
@@ -57,8 +57,8 @@ export function TailbetFeaturePositions() {
 
   return (
     <ScrollView
-      className="flex-1 bg-white dark:bg-black"
-      contentContainerClassName="gap-4 px-4 pb-10 pt-2"
+      className="flex-1 bg-[#F2F2F7] dark:bg-black"
+      contentContainerClassName="gap-4 px-4 pb-28 pt-2"
       refreshControl={<RefreshControl onRefresh={() => void refetch()} refreshing={isRefetching} />}
     >
       <SeekerLine address={address} />
