@@ -14,6 +14,18 @@ built from 1 December 2026; it is a new project.
 
 > Devnet play money only. Nothing in Tailbet has real monetary value.
 
+**Install:** [download the APK](https://github.com/fawazfff/Tailbet/releases/download/apk-latest/tailbet.apk) (about 27 MB, Android, 64-bit ARM: Seeker and any modern phone).
+
+<p align="center">
+  <img src="docs/screenshots/markets.png" width="23%" alt="Live markets with chance of surviving, liquidity kept and payouts">
+  <img src="docs/screenshots/settled.png" width="23%" alt="Settled markets with CoinGecko liquidity result">
+  <img src="docs/screenshots/my-bets.png" width="23%" alt="My bets with wins and paid amounts">
+  <img src="docs/screenshots/wallet.png" width="23%" alt="Profile with balance, profit and loss and history">
+</p>
+
+*Markets (live odds and liquidity from CoinGecko), settled results, my bets with automatic payouts, and the profile with
+profit and loss. Screenshots are from a real phone on devnet.*
+
 ## Why it exists
 
 Most Solana memecoins die within hours, and nobody can see that coming from a price chart. The *crowd's money* is a
