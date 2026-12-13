@@ -62,6 +62,13 @@ export interface Position {
   autopsy: string | null
 }
 
+export interface Leader {
+  wallet: string
+  net: number
+  wins: number
+  losses: number
+}
+
 export interface Vitals {
   address: string
   name: string
@@ -117,6 +124,7 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
 export const api = {
   markets: (wallet?: string) => request<MarketsResponse>(`/api/markets${wallet ? `?wallet=${wallet}` : ''}`),
   positions: (wallet: string) => request<{ positions: Position[] }>(`/api/positions?wallet=${wallet}`),
+  leaderboard: () => request<{ leaders: Leader[] }>('/api/leaderboard'),
   coin: (address: string) => request<CoinResponse>(`/api/coin?address=${address}`),
   faucet: (wallet: string) =>
     request<{ sent: number; reason?: string; sig?: string }>('/api/faucet', {

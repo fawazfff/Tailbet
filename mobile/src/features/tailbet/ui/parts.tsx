@@ -108,12 +108,44 @@ export function explorerTx(sig: string) {
   return `https://explorer.solana.com/tx/${sig}?cluster=devnet`
 }
 
-const HUES = ['#2563EB', '#7C3AED', '#0891B2', '#DB2777', '#EA580C', '#16A34A', '#4F46E5']
+function hash(str: string) {
+  let h = 2166136261
+  for (let i = 0; i < str.length; i++) h = Math.imul(h ^ str.charCodeAt(i), 16777619)
+  return h >>> 0
+}
 
-/** Token picture, or a coloured letter when CoinGecko has none or it fails to load. */
+/** A unique 5x5 mirrored pattern per name, so no coin or player ever looks like a blank placeholder. */
+export function Identicon({ seed, size = 44 }: { seed: string; size?: number }) {
+  const h = hash(seed)
+  const hue = h % 360
+  const fg = `hsl(${hue}, 70%, 62%)`
+  const bg = `hsl(${hue}, 45%, 22%)`
+  const cell = size / 6
+  const cells: boolean[] = []
+  let bits = hash(seed + 'x') ^ h
+  for (let i = 0; i < 15; i++) {
+    cells.push(((bits >> (i % 30)) & 1) === 1)
+    if (i % 7 === 6) bits = Math.imul(bits, 1103515245) + 12345
+  }
+  return (
+    <View style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: bg, overflow: 'hidden', justifyContent: 'center', alignItems: 'center' }}>
+      <View style={{ width: cell * 5, height: cell * 5 }}>
+        {Array.from({ length: 5 }, (_, y) => (
+          <View key={y} style={{ flexDirection: 'row' }}>
+            {Array.from({ length: 5 }, (_, x) => {
+              const col = x < 3 ? x : 4 - x
+              return <View key={x} style={{ width: cell, height: cell, backgroundColor: cells[y * 3 + col] ? fg : 'transparent' }} />
+            })}
+          </View>
+        ))}
+      </View>
+    </View>
+  )
+}
+
+/** Token picture from CoinGecko when it has one, otherwise a generated pattern. */
 export function CoinAvatar({ uri, symbol, size = 44 }: { uri?: string | null; symbol: string; size?: number }) {
   const [failed, setFailed] = useState(false)
-  const hue = HUES[[...symbol].reduce((a, c) => a + c.charCodeAt(0), 0) % HUES.length]
   if (uri && !failed) {
     return (
       <Image
@@ -123,9 +155,5 @@ export function CoinAvatar({ uri, symbol, size = 44 }: { uri?: string | null; sy
       />
     )
   }
-  return (
-    <View style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: hue, alignItems: 'center', justifyContent: 'center' }}>
-      <Text style={{ color: '#fff', fontWeight: '800', fontSize: size * 0.42 }}>{symbol.slice(0, 1).toUpperCase()}</Text>
-    </View>
-  )
+  return <Identicon seed={symbol} size={size} />
 }

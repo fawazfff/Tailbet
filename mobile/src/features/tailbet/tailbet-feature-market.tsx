@@ -44,7 +44,7 @@ export function TailbetFeatureMarket() {
 
   const market = data?.markets.find((m) => m.id === id)
   const left = market ? market.deadline - now : 0
-  const open = !!market && market.status === 'open' && now < market.closesAt
+  const open = !!market && market.status === 'open' && now < market.closesAt - 20
 
   // A heartbeat in your hand as the deadline closes in. Only works on a phone.
   useEffect(() => {

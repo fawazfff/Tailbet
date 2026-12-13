@@ -1,6 +1,6 @@
 import Ionicons from '@expo/vector-icons/Ionicons'
-import { useRouter } from 'expo-router'
-import { useState } from 'react'
+import { useFocusEffect, useRouter } from 'expo-router'
+import { useCallback, useState } from 'react'
 import { RefreshControl, ScrollView, Text, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
@@ -30,6 +30,11 @@ export function TailbetFeatureMarkets() {
   const insets = useSafeAreaInsets()
   const { address } = usePlayer()
   const { data, error, isLoading, refetch, isRefetching } = useMarkets(address)
+  useFocusEffect(
+    useCallback(() => {
+      void refetch()
+    }, [refetch]),
+  )
   const [tab, setTab] = useState<'live' | 'settled'>('live')
   const open = data?.markets.filter((m) => m.status !== 'resolved') ?? []
   const done = data?.markets.filter((m) => m.status === 'resolved') ?? []

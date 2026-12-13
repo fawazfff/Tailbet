@@ -101,3 +101,25 @@ export function positions(markets: Market[], wallet: string) {
   }
   return out.sort((a, b) => b.deadline - a.deadline)
 }
+
+/** Top players by play-money profit on settled markets. Refunds count as zero. */
+export function leaderboard(markets: Market[], limit = 20) {
+  const by = new Map<string, { wallet: string; net: number; wins: number; losses: number }>()
+  for (const m of markets) {
+    if (!m.resolution) continue
+    const due = computePayouts(toBets(m), m.seed, m.resolution.outcome, m.prior)
+    const staked = new Map<string, number>()
+    for (const b of m.bets) if (!b.late) staked.set(b.wallet, (staked.get(b.wallet) ?? 0) + b.lamports)
+    for (const [wallet, s] of staked) {
+      const d = due.get(wallet) ?? 0
+      const row = by.get(wallet) ?? { wallet, net: 0, wins: 0, losses: 0 }
+      if (m.resolution.outcome !== 'V') {
+        row.net += d - s
+        if (d > s) row.wins++
+        else if (d < s) row.losses++
+      }
+      by.set(wallet, row)
+    }
+  }
+  return [...by.values()].sort((a, b) => b.net - a.net).slice(0, limit)
+}

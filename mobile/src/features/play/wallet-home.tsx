@@ -3,17 +3,21 @@ import * as Clipboard from 'expo-clipboard'
 import { useRouter } from 'expo-router'
 import { useToast } from 'heroui-native/toast'
 import { useState } from 'react'
-import { ActivityIndicator, Alert, ScrollView, Text, View } from 'react-native'
+import { ActivityIndicator, Alert, Linking, ScrollView, Text, TextInput, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
 import { usePlayer } from '@/features/play/use-player'
+import { setUsername, useUsername } from '@/features/play/profile-store'
+import { useLeaderboard, usePositions } from '@/features/tailbet/data-access/queries'
 import { PressScale } from '@/features/tailbet/ui/motion'
-import { CoingeckoCredit } from '@/features/tailbet/ui/parts'
+import { CoingeckoCredit, Identicon, explorerTx } from '@/features/tailbet/ui/parts'
 import { useColors } from '@/features/tailbet/ui/theme'
 import { sol } from '@/features/tailbet/util/format'
 import { useGetBalance } from '@/features/wallet/data-access/use-get-balance'
 import { WalletUiConnectButton } from '@/features/wallet/ui/wallet-ui-connect-button'
 import { api } from '@/lib/api'
+
+const short = (a: string) => `${a.slice(0, 4)}...${a.slice(-4)}`
 
 function Row({ icon, title, onPress }: { icon: React.ComponentProps<typeof Ionicons>['name']; title: string; onPress: () => void }) {
   const c = useColors()
@@ -26,6 +30,11 @@ function Row({ icon, title, onPress }: { icon: React.ComponentProps<typeof Ionic
   )
 }
 
+function Section({ title }: { title: string }) {
+  const c = useColors()
+  return <Text style={{ color: c.secondary, fontSize: 13, fontWeight: '600', marginTop: 6, marginLeft: 4 }}>{title.toUpperCase()}</Text>
+}
+
 export function WalletHome() {
   const c = useColors()
   const router = useRouter()
@@ -33,9 +42,21 @@ export function WalletHome() {
   const { toast } = useToast()
   const { address, kind, connect, startPlaying, forgetPlayWallet } = usePlayer()
   const { data, refetch } = useGetBalance(address as never)
+  const { data: pos } = usePositions(address)
+  const { data: lead } = useLeaderboard()
+  const name = useUsername()
   const [busy, setBusy] = useState(false)
   const balance = data ? Number(data.value) : null
   const card = { backgroundColor: c.card, borderRadius: 22, borderCurve: 'continuous' as const }
+
+  const positions = pos?.positions ?? []
+  const settled = positions.filter((p) => p.result !== 'pending')
+  const waiting = positions.filter((p) => p.result === 'pending')
+  const wins = settled.filter((p) => p.result === 'won').length
+  const losses = settled.filter((p) => p.result === 'lost').length
+  const net = settled.reduce((s, p) => s + (p.result === 'refunded' ? 0 : p.due - p.staked), 0)
+  const rate = wins + losses > 0 ? Math.round((wins / (wins + losses)) * 100) : null
+  const stakedWaiting = waiting.reduce((s, p) => s + p.staked, 0)
 
   async function topUp() {
     if (!address) return
@@ -55,6 +76,13 @@ export function WalletHome() {
     }
   }
 
+  async function openFaucet() {
+    if (!address) return
+    await Clipboard.setStringAsync(address)
+    toast.show({ label: 'Address copied', description: 'Paste it on the faucet page and pick Devnet.', variant: 'success' })
+    void Linking.openURL('https://faucet.solana.com')
+  }
+
   async function copy() {
     if (!address) return
     await Clipboard.setStringAsync(address)
@@ -68,34 +96,77 @@ export function WalletHome() {
     ])
   }
 
+  const stat = (label: string, value: string, color?: string) => (
+    <View style={{ flex: 1, gap: 2 }}>
+      <Text style={{ color: c.secondary, fontSize: 12 }}>{label}</Text>
+      <Text style={{ color: color ?? c.label, fontSize: 20, fontWeight: '700', fontVariant: ['tabular-nums'] }}>{value}</Text>
+    </View>
+  )
+
   return (
     <ScrollView
       style={{ flex: 1, backgroundColor: c.bg }}
-      contentContainerStyle={{ gap: 14, paddingHorizontal: 16, paddingTop: insets.top + 12, paddingBottom: 120 }}
+      contentContainerStyle={{ gap: 12, paddingHorizontal: 16, paddingTop: insets.top + 12, paddingBottom: 120 }}
     >
-      <Text style={{ color: c.label, fontSize: 34, fontWeight: '800', letterSpacing: -0.8 }}>Wallet</Text>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
+        <Identicon seed={address ?? 'tailbet'} size={64} />
+        <View style={{ flex: 1 }}>
+          <TextInput
+            defaultValue={name}
+            onEndEditing={(e) => setUsername(e.nativeEvent.text)}
+            placeholder="Pick a username"
+            placeholderTextColor={c.secondary}
+            maxLength={20}
+            style={{ color: c.label, fontSize: 26, fontWeight: '800', letterSpacing: -0.5, minHeight: 44, padding: 0 }}
+          />
+          {address ? (
+            <PressScale onPress={() => void copy()} style={{ minHeight: 32, justifyContent: 'center' }}>
+              <Text style={{ color: c.secondary, fontSize: 14 }}>
+                {kind === 'play' ? 'Play wallet' : 'Connected'} {short(address)}, tap to copy
+              </Text>
+            </PressScale>
+          ) : null}
+        </View>
+      </View>
 
       {address ? (
-        <View style={{ ...card, padding: 20, gap: 6 }}>
-          <Text style={{ color: c.secondary, fontSize: 14 }}>
-            {kind === 'play' ? 'Play wallet on this phone' : 'Connected wallet'} on devnet
-          </Text>
-          <Text style={{ color: c.label, fontSize: 44, fontWeight: '700', letterSpacing: -1, fontVariant: ['tabular-nums'] }}>
-            {balance === null ? '...' : sol(balance, 3)}
-          </Text>
-          <PressScale onPress={() => void copy()} style={{ minHeight: 44, justifyContent: 'center' }}>
-            <Text style={{ color: c.secondary, fontSize: 14 }}>
-              {address.slice(0, 6)}...{address.slice(-6)}  (tap to copy)
+        <>
+          <View style={{ ...card, padding: 18, gap: 4 }}>
+            <Text style={{ color: c.secondary, fontSize: 14 }}>Balance on devnet</Text>
+            <Text style={{ color: c.label, fontSize: 42, fontWeight: '700', letterSpacing: -1, fontVariant: ['tabular-nums'] }}>
+              {balance === null ? '...' : sol(balance, 3)}
             </Text>
-          </PressScale>
-          <PressScale
-            onPress={() => void topUp()}
-            disabled={busy}
-            style={{ minHeight: 48, borderRadius: 14, borderCurve: 'continuous', backgroundColor: c.accent, alignItems: 'center', justifyContent: 'center' }}
-          >
-            {busy ? <ActivityIndicator color={c.onAccent} /> : <Text style={{ color: c.onAccent, fontWeight: '700', fontSize: 16 }}>Get free play SOL</Text>}
-          </PressScale>
-        </View>
+            <View style={{ flexDirection: 'row', gap: 10, marginTop: 8 }}>
+              <PressScale
+                onPress={() => void openFaucet()}
+                label="Get free SOL on the Solana faucet"
+                style={{ flex: 1, minHeight: 48, borderRadius: 14, borderCurve: 'continuous', backgroundColor: c.accent, alignItems: 'center', justifyContent: 'center' }}
+              >
+                <Text style={{ color: c.onAccent, fontWeight: '700', fontSize: 15 }}>Get free SOL</Text>
+              </PressScale>
+              <PressScale
+                onPress={() => void topUp()}
+                disabled={busy}
+                label="Instant top up"
+                style={{ flex: 1, minHeight: 48, borderRadius: 14, borderCurve: 'continuous', backgroundColor: c.fill, alignItems: 'center', justifyContent: 'center' }}
+              >
+                {busy ? <ActivityIndicator color={c.label} /> : <Text style={{ color: c.label, fontWeight: '600', fontSize: 15 }}>Instant top up</Text>}
+              </PressScale>
+            </View>
+          </View>
+
+          <View style={{ ...card, padding: 18, gap: 14 }}>
+            <View style={{ flexDirection: 'row' }}>
+              {stat('Profit / loss', `${net >= 0 ? '+' : ''}${(net / 1e9).toFixed(3)}`, net > 0 ? c.green : net < 0 ? c.red : c.label)}
+              {stat('Win rate', rate === null ? 'n/a' : `${rate}%`)}
+            </View>
+            <View style={{ flexDirection: 'row' }}>
+              {stat('Wins', String(wins), c.green)}
+              {stat('Losses', String(losses), losses ? c.red : c.label)}
+              {stat('Waiting', waiting.length ? `${waiting.length} (${(stakedWaiting / 1e9).toFixed(2)})` : '0')}
+            </View>
+          </View>
+        </>
       ) : (
         <View style={{ ...card, padding: 20, gap: 12 }}>
           <Text style={{ color: c.label, fontSize: 20, fontWeight: '700' }}>No wallet yet</Text>
@@ -117,8 +188,64 @@ export function WalletHome() {
         </View>
       ) : null}
 
+      {positions.length > 0 ? (
+        <>
+          <Section title="History" />
+          <View style={{ ...card, overflow: 'hidden' }}>
+            {positions.slice(0, 12).map((p, i) => {
+              const color = p.result === 'won' ? c.green : p.result === 'lost' ? c.red : c.secondary
+              const label =
+                p.result === 'pending'
+                  ? 'Waiting'
+                  : p.result === 'won'
+                    ? `Won +${((p.due - p.staked) / 1e9).toFixed(3)}`
+                    : p.result === 'lost'
+                      ? `Lost ${(p.staked / 1e9).toFixed(3)}`
+                      : 'Refunded'
+              return (
+                <PressScale
+                  key={p.marketId}
+                  to={0.99}
+                  onPress={() => void Linking.openURL(explorerTx(p.bets[0].sig))}
+                  style={{ flexDirection: 'row', alignItems: 'center', minHeight: 52, paddingHorizontal: 16, borderTopWidth: i ? 0.5 : 0, borderTopColor: c.sep }}
+                >
+                  <Text style={{ color: c.label, fontSize: 16, flex: 1 }}>${p.symbol}</Text>
+                  <Text style={{ color, fontWeight: '600', fontVariant: ['tabular-nums'] }}>{label}</Text>
+                </PressScale>
+              )
+            })}
+          </View>
+        </>
+      ) : null}
+
+      <Section title="Leaderboard" />
       <View style={{ ...card, overflow: 'hidden' }}>
-        <Row icon="time-outline" title="Activity" onPress={() => router.push('/activity' as never)} />
+        {(lead?.leaders ?? []).length === 0 ? (
+          <Text style={{ color: c.secondary, padding: 16 }}>No settled bets yet. Be the first on the board.</Text>
+        ) : (
+          lead!.leaders.slice(0, 10).map((l, i) => {
+            const me = l.wallet === address
+            return (
+              <View
+                key={l.wallet}
+                style={{ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 56, paddingHorizontal: 16, borderTopWidth: i ? 0.5 : 0, borderTopColor: c.sep }}
+              >
+                <Text style={{ color: c.secondary, width: 22, fontVariant: ['tabular-nums'] }}>{i + 1}</Text>
+                <Identicon seed={l.wallet} size={32} />
+                <Text style={{ color: me ? c.accent : c.label, fontSize: 16, flex: 1, fontWeight: me ? '700' : '400' }}>
+                  {me ? (name || 'You') : short(l.wallet)}
+                </Text>
+                <Text style={{ color: l.net >= 0 ? c.green : c.red, fontWeight: '600', fontVariant: ['tabular-nums'] }}>
+                  {l.net >= 0 ? '+' : ''}
+                  {(l.net / 1e9).toFixed(2)}
+                </Text>
+              </View>
+            )
+          })
+        )}
+      </View>
+
+      <View style={{ ...card, overflow: 'hidden', marginTop: 6 }}>
         <Row icon="settings-outline" title="Settings" onPress={() => router.push('/settings' as never)} />
         {kind === 'play' ? <Row icon="trash-outline" title="Reset play wallet" onPress={reset} /> : null}
       </View>

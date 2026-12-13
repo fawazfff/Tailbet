@@ -1,8 +1,8 @@
 import * as Haptics from 'expo-haptics'
-import { useRouter } from 'expo-router'
+import { useFocusEffect, useRouter } from 'expo-router'
 import { ConnectPanel } from '@/features/play/connect-panel'
 import { usePlayer } from '@/features/play/use-player'
-import { useEffect, useMemo, useRef } from 'react'
+import { useCallback, useEffect, useMemo, useRef } from 'react'
 import { Pressable, RefreshControl, ScrollView, Share, Text, View } from 'react-native'
 
 import { usePositions } from '@/features/tailbet/data-access/queries'
@@ -28,6 +28,11 @@ export function TailbetFeaturePositions() {
   const { address } = usePlayer()
   const router = useRouter()
   const { data, refetch, isRefetching, error } = usePositions(address)
+  useFocusEffect(
+    useCallback(() => {
+      void refetch()
+    }, [refetch]),
+  )
   const positions = useMemo(() => data?.positions ?? [], [data])
   const celebrated = useRef(new Set<string>())
 

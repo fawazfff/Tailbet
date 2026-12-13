@@ -3,7 +3,9 @@ import '../global.css'
 import Ionicons from '@expo/vector-icons/Ionicons'
 import { BlurView } from 'expo-blur'
 import { Tabs } from 'expo-router/js-tabs'
-import { StyleSheet } from 'react-native'
+import { focusManager } from '@tanstack/react-query'
+import { useEffect } from 'react'
+import { AppState, StyleSheet } from 'react-native'
 import type { ComponentProps } from 'react'
 
 import { AppProviders } from '@/features/core/data-access/app-providers'
@@ -22,6 +24,10 @@ export default function Layout() {
 }
 
 function Gate() {
+  useEffect(() => {
+    const sub = AppState.addEventListener('change', (st) => focusManager.setFocused(st === 'active'))
+    return () => sub.remove()
+  }, [])
   const welcomed = useWelcomed()
   const { address } = usePlayer()
   return welcomed || address ? <AppTabs /> : <Welcome />
@@ -74,7 +80,6 @@ function AppTabs() {
       />
       <Tabs.Screen name="(wallet)" options={{ tabBarIcon: icon('wallet', 'wallet-outline'), title: 'Wallet' }} />
       <Tabs.Screen name="check" options={{ ...header, href: null, title: 'Check a coin' }} />
-      <Tabs.Screen name="settings" options={{ href: null, title: 'Settings' }} />
       <Tabs.Screen name="tools" options={{ href: null }} />
     </Tabs>
   )

@@ -10,7 +10,7 @@ export const cfg = {
   minBetLamports: 10_000_000, // 0.01 SOL
   maxBetLamports: 500_000_000, // 0.5 SOL
   /** Market lengths in minutes. */
-  durations: (process.env.DURATIONS ?? '15,60').split(',').map(Number),
+  durations: (process.env.DURATIONS ?? '15').split(',').map(Number),
   maxOpenMarkets: Number(process.env.MAX_OPEN_MARKETS ?? 6),
   /** Pools must hold at least this much liquidity (USD) to get a market. */
   minLiquidityUsd: Number(process.env.MIN_LIQUIDITY_USD ?? 3000),

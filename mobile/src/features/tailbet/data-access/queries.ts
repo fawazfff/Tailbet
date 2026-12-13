@@ -28,3 +28,7 @@ export function useCoin(address?: string) {
     staleTime: 10_000,
   })
 }
+
+export function useLeaderboard() {
+  return useQuery({ queryKey: ['tb-leaders'], queryFn: () => api.leaderboard(), refetchInterval: 15000 })
+}

@@ -26,7 +26,7 @@ export function MarketCard({ market, index = 0 }: { market: MarketView; index?: 
   const c = useColors()
   const now = useNow()
   const left = market.deadline - now
-  const open = market.status === 'open' && now < market.closesAt
+  const open = market.status === 'open' && now < market.closesAt - 20
   const retention = market.live?.retention ?? null
   const resolved = market.resolution
   const go = () => router.push(`/market/${market.id}` as never)
