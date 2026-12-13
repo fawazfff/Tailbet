@@ -74,6 +74,7 @@
               "name": "TailbetWidget",
               "label": "Tailbet",
               "description": "The hottest live market: will the coin survive?",
+              "previewImage": "./assets/widget-preview.png",
               "minWidth": "180dp",
               "minHeight": "110dp",
               "targetCellWidth": 3,
