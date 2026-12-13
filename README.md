@@ -14,7 +14,21 @@ built from 1 December 2026; it is a new project.
 
 > Devnet play money only. Nothing in Tailbet has real monetary value.
 
-**Install:** [download the APK](https://github.com/fawazfff/Tailbet/releases/download/apk-latest/tailbet.apk) (about 27 MB, Android, 64-bit ARM: Seeker and any modern phone).
+## For judges: try it in 2 minutes
+
+| | |
+|---|---|
+| **1. Download the APK** | **[tailbet.apk](https://github.com/fawazfff/Tailbet/releases/download/apk-latest/tailbet.apk)** (about 27 MB, Android 64-bit ARM: Seeker and any modern phone). Allow "install unknown apps" if Android asks. |
+| **2. Open it** | Welcome screen, then a 3-card intro. The app runs on **Solana devnet** with play money. |
+| **3. Connect and sign with Mobile Wallet Adapter** | Tap **Connect Phantom, Solflare or Seeker**, approve, then open any live market, tap **Survives** or **Rugs**, **Confirm bet** and approve in your wallet. Using the Fake Wallet from the template? It works the same: switch it to devnet. |
+| **No wallet handy?** | Tap **Play instantly**. The app makes a devnet play wallet on the phone and funds it, so you can bet in one tap. Same bet transaction, signed on-device. |
+| **4. See CoinGecko at work** | Open a market: one-hour price chart, contract address, risk check, live liquidity kept. Markets settle by themselves 15 minutes after they open, 1 to 2 minutes after the deadline. |
+| **5. Get paid** | Winners are paid automatically from the escrow wallet. Check **My bets** or the **Wallet** tab for the result, and tap **Share your win**. |
+| **Backend** | https://tailbet.vercel.app (health: `/api/health`, markets: `/api/markets`). The CoinGecko key lives only on that server, never in the APK or this repo. |
+
+Every market, bet and payout is a public devnet transaction from the escrow wallet
+[`H1Gc7wdRa7yeWeSLpcjSZ6XpfTej3WMFY3QnyF2DsfpS`](https://explorer.solana.com/address/H1Gc7wdRa7yeWeSLpcjSZ6XpfTej3WMFY3QnyF2DsfpS?cluster=devnet),
+so you can audit all of it on an explorer.
 
 <p align="center">
   <img src="docs/screenshots/markets.png" width="23%" alt="Live markets with chance of surviving, liquidity kept and payouts">
@@ -77,6 +91,15 @@ CoinGecko is the engine, not decoration. Without it there are no markets, no odd
 * **On-chain ledger**: a memo instruction in each bet (`tb1|b|<market>|<side>`) makes the bet self-describing. The backend has **no database**: it rebuilds all markets, bets and payouts from the escrow wallet's transaction history (`server/lib/ledger.ts`), so anyone can audit it on an explorer.
 * **Seeker**: `.skr` primary-domain lookup and Seeker Genesis Token verification via the official `@solana-mobile/skr-domain` and `@solana-mobile/skr-genesis-token` packages.
 * **Phone-only hardware**: camera QR scanning (`expo-camera`), haptics (`expo-haptics`), local notifications (`expo-notifications`) and the Android share sheet (`expo-share-intent`).
+
+## Build it yourself
+
+```bash
+cd mobile && npm ci --legacy-peer-deps && cp .env.example .env   # set EXPO_PUBLIC_API_URL
+npx expo prebuild --platform android && cd android && ./gradlew assembleRelease
+```
+
+The server (`server/`) is a set of Vercel functions. Set `COINGECKO_API_KEY`, `ESCROW_SECRET_KEY` (a throwaway devnet key) and `SOLANA_RPC_URL`, then `npm run smoke` runs a full market, bet, settle and payout cycle on devnet. CI builds the APK on every push (`.github/workflows/android.yml`) and pings the market engine every 5 minutes (`heartbeat.yml`).
 
 ## Architecture
 
@@ -151,3 +174,9 @@ server/   Vercel API: CoinGecko proxy, market engine, devnet escrow, ledger
 
 Data by [Coingecko API](https://www.coingecko.com/en/api). Wallet, `.skr` and Seeker Genesis Token support by
 [Solana Mobile](https://docs.solanamobile.com).
+
+## Roadmap
+
+* **dApp Store**: submission checklist and listing copy are in [`docs/DAPP_STORE.md`](docs/DAPP_STORE.md). The APK still needs a stable release signing key.
+* **Push notifications**: results and drop alerts are local notifications today (they fire while the app runs). Server push needs a Firebase project.
+* **Mainnet**: needs a trustless on-chain escrow program instead of the custodial devnet escrow.
