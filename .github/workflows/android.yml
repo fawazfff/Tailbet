@@ -62,9 +62,19 @@ jobs:
       - name: Generate the native Android project
         run: npx expo prebuild --platform android --no-install --clean
 
-      - name: Build release APK (arm64 for Seeker and phones, x86_64 for emulators)
+      - name: Shrink the APK (R8 code shrinking, resource shrinking, compressed native libs)
         working-directory: mobile/android
-        run: ./gradlew assembleRelease --no-daemon -PreactNativeArchitectures=arm64-v8a,x86_64
+        run: |
+          {
+            echo "android.enableMinifyInReleaseBuilds=true"
+            echo "android.enableShrinkResourcesInReleaseBuilds=true"
+            echo "expo.useLegacyPackaging=true"
+            echo "android.enablePngCrunchInReleaseBuilds=true"
+          } >> gradle.properties
+
+      - name: Build release APK (arm64 only: Seeker and every modern phone)
+        working-directory: mobile/android
+        run: ./gradlew assembleRelease --no-daemon -PreactNativeArchitectures=arm64-v8a
 
       - name: Name the APK
         run: cp android/app/build/outputs/apk/release/app-release.apk tailbet.apk
