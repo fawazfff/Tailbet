@@ -23,6 +23,10 @@ built from 1 December 2026; it is a new project.
   <img src="docs/screenshots/wallet.png" width="23%" alt="Profile with balance, profit and loss and history">
 </p>
 
+<p align="center">
+  <img src="docs/screenshots/market-win.png" width="23%" alt="A won bet with the autopsy and the Share your win card">
+</p>
+
 *Markets (live odds and liquidity from CoinGecko), settled results, my bets with automatic payouts, and the profile with
 profit and loss. Screenshots are from a real phone on devnet.*
 

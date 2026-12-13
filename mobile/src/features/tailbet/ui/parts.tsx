@@ -48,8 +48,8 @@ export function RetentionGauge({ retention, resolved }: { retention: number | nu
   return (
     <View className="gap-2">
       <View className="flex-row items-end justify-between">
-        <Text className="text-xs font-semibold uppercase tracking-wider text-neutral-500 dark:text-neutral-400">
-          {resolved ? 'Final liquidity kept' : 'Liquidity kept now'}
+        <Text className="text-xs font-semibold text-neutral-500 dark:text-neutral-400">
+          {resolved ? 'Final liquidity kept' : 'Liquidity kept now (rugged below the line)'}
         </Text>
         <Text className="text-3xl font-extrabold" style={{ color, fontVariant: ['tabular-nums'] }}>
           {Math.round(retention * 100)}%
@@ -61,9 +61,6 @@ export function RetentionGauge({ retention, resolved }: { retention: number | nu
           style={{ position: 'absolute', left: `${(0.5 / 1.5) * 100}%`, top: 0, bottom: 0, width: 2, backgroundColor: '#F59E0B' }}
         />
       </View>
-      <Text className="text-xs text-neutral-500 dark:text-neutral-400">
-        Below the amber 50% line the coin counts as rugged.
-      </Text>
     </View>
   )
 }

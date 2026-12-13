@@ -1,30 +1,22 @@
 import * as Haptics from 'expo-haptics'
 import { useFocusEffect, useRouter } from 'expo-router'
+import { useCallback, useEffect, useMemo, useRef } from 'react'
+import { RefreshControl, ScrollView, Text, View } from 'react-native'
+import Animated, { FadeInDown } from 'react-native-reanimated'
+import { useSafeAreaInsets } from 'react-native-safe-area-context'
+
 import { ConnectPanel } from '@/features/play/connect-panel'
 import { usePlayer } from '@/features/play/use-player'
-import { useCallback, useEffect, useMemo, useRef } from 'react'
-import { Pressable, RefreshControl, ScrollView, Share, Text, View } from 'react-native'
-
 import { usePositions } from '@/features/tailbet/data-access/queries'
-import { AMBER, Badge, CoingeckoCredit, GREEN, Panel, RED, Stat } from '@/features/tailbet/ui/parts'
+import { PressScale } from '@/features/tailbet/ui/motion'
+import { CoingeckoCredit } from '@/features/tailbet/ui/parts'
+import { useColors } from '@/features/tailbet/ui/theme'
 import { sol } from '@/features/tailbet/util/format'
-import { useGetPrimarySkrDomain } from '@/features/wallet/data-access/use-get-primary-skr-domain'
-import { useHasSeekerGenesisToken } from '@/features/wallet/data-access/use-has-seeker-genesis-token'
 import type { Position } from '@/lib/api'
 
-function SeekerLine({ address }: { address: Parameters<typeof useGetPrimarySkrDomain>[0] }) {
-  const { data: skr } = useGetPrimarySkrDomain(address)
-  const { data: genesis } = useHasSeekerGenesisToken(address)
-  if (!skr && !genesis) return null
-  return (
-    <View className="flex-row items-center gap-2">
-      {skr ? <Text className="font-semibold text-neutral-900 dark:text-white">{skr}</Text> : null}
-      {genesis ? <Badge color={GREEN} text="SEEKER GENESIS HOLDER" /> : null}
-    </View>
-  )
-}
-
 export function TailbetFeaturePositions() {
+  const c = useColors()
+  const insets = useSafeAreaInsets()
   const { address } = usePlayer()
   const router = useRouter()
   const { data, refetch, isRefetching, error } = usePositions(address)
@@ -42,103 +34,78 @@ export function TailbetFeaturePositions() {
       if (p.result === 'won' && p.paid > 0 && !celebrated.current.has(p.marketId)) {
         celebrated.current.add(p.marketId)
         void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success)
-        void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy)
       }
     }
   }, [positions])
 
-  if (!address) {
-    return (
-      <ScrollView className="flex-1 bg-[#F2F2F7] dark:bg-black" contentContainerClassName="p-4">
-        <ConnectPanel title="See your bets" />
-      </ScrollView>
-    )
-  }
-
+  const waiting = positions.filter((p) => p.result === 'pending')
   const settled = positions.filter((p) => p.result !== 'pending')
-  const wins = settled.filter((p) => p.result === 'won').length
-  const losses = settled.filter((p) => p.result === 'lost').length
-  const net = settled.reduce((s, p) => s + (p.result === 'refunded' ? 0 : p.due - p.staked), 0)
 
   return (
     <ScrollView
-      className="flex-1 bg-[#F2F2F7] dark:bg-black"
-      contentContainerClassName="gap-4 px-4 pb-28 pt-2"
+      style={{ flex: 1, backgroundColor: c.bg }}
+      contentContainerStyle={{ gap: 12, paddingHorizontal: 16, paddingTop: insets.top + 12, paddingBottom: 120 }}
       refreshControl={<RefreshControl onRefresh={() => void refetch()} refreshing={isRefetching} />}
     >
-      <SeekerLine address={address} />
-      <Panel>
-        <Text className="font-bold text-neutral-900 dark:text-white">Your record</Text>
-        <View className="flex-row gap-3">
-          <Stat label="Wins" tone="good" value={String(wins)} />
-          <Stat label="Losses" tone={losses ? 'bad' : undefined} value={String(losses)} />
-          <Stat
-            label="Net (play SOL)"
-            tone={net >= 0 ? 'good' : 'bad'}
-            value={`${net >= 0 ? '+' : ''}${(net / 1e9).toFixed(3)}`}
-          />
-        </View>
-      </Panel>
+      <Text style={{ color: c.label, fontSize: 34, fontWeight: '800', letterSpacing: -0.8 }}>My bets</Text>
 
-      {error ? <Text className="text-red-500">{error.message}</Text> : null}
-      {positions.length === 0 ? (
-        <Panel>
-          <Text className="font-semibold text-neutral-900 dark:text-white">No bets yet</Text>
-          <Text className="text-sm text-neutral-600 dark:text-neutral-300">
-            Open a market and back survives or rugs.
-          </Text>
-        </Panel>
+      {!address ? <ConnectPanel title="See your bets" /> : null}
+      {error ? <Text style={{ color: c.red }}>{error.message}</Text> : null}
+
+      {address && positions.length === 0 ? (
+        <Text style={{ color: c.secondary, paddingVertical: 24 }}>
+          No bets yet. Open a market on the Markets tab and back Survives or Rugs.
+        </Text>
       ) : null}
 
-      {positions.map((p) => (
-        <PositionCard key={p.marketId} p={p} onOpen={() => router.push(`/market/${p.marketId}` as never)} />
+      {waiting.length > 0 ? <Text style={{ color: c.secondary, fontWeight: '600' }}>Waiting for the result</Text> : null}
+      {waiting.map((p, i) => (
+        <PositionCard key={p.marketId} p={p} index={i} onOpen={() => router.push(`/market/${p.marketId}` as never)} />
+      ))}
+      {settled.length > 0 ? <Text style={{ color: c.secondary, fontWeight: '600' }}>Settled</Text> : null}
+      {settled.map((p, i) => (
+        <PositionCard key={p.marketId} p={p} index={i} onOpen={() => router.push(`/market/${p.marketId}` as never)} />
       ))}
       <CoingeckoCredit className="pt-2" />
     </ScrollView>
   )
 }
 
-function PositionCard({ p, onOpen }: { p: Position; onOpen: () => void }) {
-  const color = p.result === 'won' ? GREEN : p.result === 'lost' ? RED : p.result === 'refunded' ? AMBER : '#71717A'
-  const label = p.result === 'pending' ? 'WAITING' : p.result.toUpperCase()
+function PositionCard({ p, index, onOpen }: { p: Position; index: number; onOpen: () => void }) {
+  const c = useColors()
+  const color = p.result === 'won' ? c.green : p.result === 'lost' ? c.red : c.secondary
+  const headline =
+    p.result === 'pending'
+      ? 'Waiting for the result'
+      : p.result === 'won'
+        ? `Won +${sol(p.due - p.staked)}`
+        : p.result === 'refunded'
+          ? `Refunded ${sol(p.due)}`
+          : `Lost ${sol(p.staked)}`
   return (
-    <Pressable accessibilityRole="button" onPress={onOpen}>
-      <Panel>
-        <View className="flex-row items-center justify-between">
-          <Text className="text-lg font-bold text-neutral-900 dark:text-white">${p.symbol}</Text>
-          <Badge color={color} text={label} />
+    <Animated.View entering={FadeInDown.delay(Math.min(index, 8) * 40).duration(260)}>
+      <PressScale
+        onPress={onOpen}
+        to={0.985}
+        style={{ backgroundColor: c.card, borderRadius: 22, borderCurve: 'continuous', padding: 16, gap: 6 }}
+      >
+        <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+          <Text style={{ color: c.label, fontSize: 18, fontWeight: '700' }}>${p.symbol}</Text>
+          <Text style={{ color, fontWeight: '700', fontVariant: ['tabular-nums'] }}>{headline}</Text>
         </View>
         {p.bets.map((b) => (
-          <Text key={b.sig} className="text-sm text-neutral-700 dark:text-neutral-300">
+          <Text key={b.sig} style={{ color: c.secondary, fontSize: 14 }}>
             {sol(b.lamports)} on {b.side === 'Y' ? 'survives' : 'rugs'}
-            {b.late ? ' (late, refunded)' : ''}
+            {b.late ? ' (too late, refunded)' : ''}
           </Text>
         ))}
-        {p.result !== 'pending' ? (
-          <Text className="text-sm font-semibold" style={{ color }}>
-            {p.result === 'won'
-              ? `Won ${sol(p.due)} (paid ${sol(p.paid)})`
-              : p.result === 'refunded'
-                ? `Refunded ${sol(p.due)}`
-                : `Lost ${sol(p.staked)}`}
+        {p.result === 'won' ? (
+          <Text style={{ color: c.secondary, fontSize: 13 }}>
+            {p.paid >= p.due ? `Paid to your wallet: ${sol(p.paid)}` : 'Payout on its way'}
           </Text>
         ) : null}
-        {p.autopsy ? <Text className="text-xs text-neutral-500 dark:text-neutral-400">{p.autopsy}</Text> : null}
-        {p.result === 'won' ? (
-          <Pressable
-            accessibilityRole="button"
-            onPress={() =>
-              void Share.share({
-                message: `Called it on $${p.symbol}. ${p.autopsy ?? ''} Tailbet on Solana. Data by Coingecko API.`,
-              })
-            }
-          >
-            <Text className="text-sm font-semibold" style={{ color: GREEN }}>
-              Share the win
-            </Text>
-          </Pressable>
-        ) : null}
-      </Panel>
-    </Pressable>
+        {p.autopsy ? <Text style={{ color: c.secondary, fontSize: 13 }}>{p.autopsy}</Text> : null}
+      </PressScale>
+    </Animated.View>
   )
 }

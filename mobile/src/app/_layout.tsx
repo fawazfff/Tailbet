@@ -5,7 +5,7 @@ import { BlurView } from 'expo-blur'
 import { Tabs } from 'expo-router/js-tabs'
 import { focusManager } from '@tanstack/react-query'
 import { useEffect } from 'react'
-import { AppState, StyleSheet } from 'react-native'
+import { AppState, StyleSheet, View } from 'react-native'
 import type { ComponentProps } from 'react'
 
 import { AppProviders } from '@/features/core/data-access/app-providers'
@@ -70,12 +70,15 @@ function AppTabs() {
         tabBarStyle: { position: 'absolute', backgroundColor: 'transparent', borderTopWidth: 0, elevation: 0 },
         // Liquid-glass-style bar: content scrolls under it and shows through the blur.
         tabBarBackground: () => (
-          <BlurView
-            experimentalBlurMethod="dimezisBlurView"
-            intensity={70}
-            style={StyleSheet.absoluteFill}
-            tint={isDark ? 'systemChromeMaterialDark' : 'systemChromeMaterialLight'}
-          />
+          <View style={StyleSheet.absoluteFill}>
+            <BlurView
+              experimentalBlurMethod="dimezisBlurView"
+              intensity={90}
+              style={StyleSheet.absoluteFill}
+              tint={isDark ? 'systemChromeMaterialDark' : 'systemChromeMaterialLight'}
+            />
+            <View style={[StyleSheet.absoluteFill, { backgroundColor: c.bg, opacity: 0.82 }]} />
+          </View>
         ),
       }}
     >
