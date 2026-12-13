@@ -34,8 +34,8 @@ export function TailbetWidget({ market }: { market: MarketView | null }) {
         }}
       >
         <TextWidget style={{ fontSize: 12, color: GREEN, fontWeight: 'bold' }} text="TAILBET" />
-        <TextWidget style={{ fontSize: 16, color: '#FFFFFF', fontWeight: 'bold' }} text="No live markets yet" />
-        <TextWidget style={{ fontSize: 11, color: MUTED }} text="Tap to open. Data by Coingecko API" />
+        <TextWidget style={{ fontSize: 16, color: '#FFFFFF', fontWeight: 'bold' }} text="Loading markets…" />
+        <TextWidget style={{ fontSize: 11, color: MUTED }} text="Tap to open Tailbet. Data by Coingecko API" />
       </FlexWidget>
     )
   }
