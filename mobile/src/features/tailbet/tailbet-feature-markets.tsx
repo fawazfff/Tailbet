@@ -82,6 +82,8 @@ export function TailbetFeatureMarkets() {
         ))}
       </View>
 
+      <CoingeckoCredit className="self-start" />
+
       {!API_URL ? <Text style={{ color: c.red }}>No backend configured in this build.</Text> : null}
       {error ? (
         <View style={{ backgroundColor: c.card, borderRadius: 22, borderCurve: 'continuous', padding: 16, gap: 8 }}>
