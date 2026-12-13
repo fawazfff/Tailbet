@@ -62,12 +62,10 @@ jobs:
       - name: Generate the native Android project
         run: npx expo prebuild --platform android --no-install --clean
 
-      - name: Shrink the APK (R8 code shrinking, resource shrinking, compressed native libs)
+      - name: Compress native libs in the APK
         working-directory: mobile/android
         run: |
           {
-            echo "android.enableMinifyInReleaseBuilds=true"
-            echo "android.enableShrinkResourcesInReleaseBuilds=true"
             echo "expo.useLegacyPackaging=true"
             echo "android.enablePngCrunchInReleaseBuilds=true"
           } >> gradle.properties
