@@ -38,7 +38,7 @@ export function PlayMoneyBanner({ address }: { address: Address }) {
           void qc.invalidateQueries({ queryKey: ['get-balance'] })
         }, 2500)
       } else {
-        toast.show({ label: 'No play SOL sent', description: r.reason ?? 'Try again later.', variant: 'warning' })
+        toast.show({ label: 'You are topped up', description: r.reason ?? 'Try again later.', variant: 'default' })
       }
     } catch (e) {
       toast.show({
@@ -66,8 +66,8 @@ export function PlayMoneyBanner({ address }: { address: Address }) {
     <Panel>
       <View className="flex-row items-center justify-between gap-3">
         <View className="flex-1">
-          <Text className="text-xs font-semibold uppercase tracking-wider text-neutral-500 dark:text-neutral-400">
-            Devnet play money · no real value
+          <Text className="text-xs font-semibold text-neutral-500 dark:text-neutral-400">
+            Play money, no real value
           </Text>
           <Text className="text-xl font-bold text-neutral-900 dark:text-white">
             {balance === null ? '…' : sol(balance, 3)}
@@ -80,7 +80,7 @@ export function PlayMoneyBanner({ address }: { address: Address }) {
           onPress={() => void topUp()}
           style={{ opacity: busy ? 0.6 : low ? 1 : 0.85 }}
         >
-          {busy ? <ActivityIndicator color="#000" /> : <Text className="font-bold text-black">Get play SOL</Text>}
+          {busy ? <ActivityIndicator color="#000" /> : <Text className="font-bold text-black">Top up</Text>}
         </Pressable>
       </View>
     </Panel>

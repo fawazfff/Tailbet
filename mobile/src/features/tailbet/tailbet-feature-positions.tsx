@@ -1,6 +1,7 @@
 import * as Haptics from 'expo-haptics'
 import { useRouter } from 'expo-router'
-import { useMobileWallet } from '@wallet-ui/react-native-kit'
+import { ConnectPanel } from '@/features/play/connect-panel'
+import { usePlayer } from '@/features/play/use-player'
 import { useEffect, useMemo, useRef } from 'react'
 import { Pressable, RefreshControl, ScrollView, Share, Text, View } from 'react-native'
 
@@ -9,7 +10,6 @@ import { AMBER, Badge, CoingeckoCredit, GREEN, Panel, RED, Stat } from '@/featur
 import { sol } from '@/features/tailbet/util/format'
 import { useGetPrimarySkrDomain } from '@/features/wallet/data-access/use-get-primary-skr-domain'
 import { useHasSeekerGenesisToken } from '@/features/wallet/data-access/use-has-seeker-genesis-token'
-import { WalletUiConnectButton } from '@/features/wallet/ui/wallet-ui-connect-button'
 import type { Position } from '@/lib/api'
 
 function SeekerLine({ address }: { address: Parameters<typeof useGetPrimarySkrDomain>[0] }) {
@@ -25,9 +25,9 @@ function SeekerLine({ address }: { address: Parameters<typeof useGetPrimarySkrDo
 }
 
 export function TailbetFeaturePositions() {
-  const { account, connect } = useMobileWallet()
+  const { address } = usePlayer()
   const router = useRouter()
-  const { data, refetch, isRefetching, error } = usePositions(account?.address)
+  const { data, refetch, isRefetching, error } = usePositions(address)
   const positions = useMemo(() => data?.positions ?? [], [data])
   const celebrated = useRef(new Set<string>())
 
@@ -42,17 +42,11 @@ export function TailbetFeaturePositions() {
     }
   }, [positions])
 
-  if (!account) {
+  if (!address) {
     return (
-      <View className="flex-1 justify-center gap-4 bg-white p-6 dark:bg-black">
-        <Text className="text-2xl font-bold text-neutral-900 dark:text-white">Your bets</Text>
-        <Text className="text-neutral-600 dark:text-neutral-300">
-          Connect your wallet to see your bets and payouts.
-        </Text>
-        <WalletUiConnectButton connect={connect} size="lg">
-          Connect Wallet
-        </WalletUiConnectButton>
-      </View>
+      <ScrollView className="flex-1 bg-white dark:bg-black" contentContainerClassName="p-4">
+        <ConnectPanel title="See your bets" />
+      </ScrollView>
     )
   }
 
@@ -67,7 +61,7 @@ export function TailbetFeaturePositions() {
       contentContainerClassName="gap-4 px-4 pb-10 pt-2"
       refreshControl={<RefreshControl onRefresh={() => void refetch()} refreshing={isRefetching} />}
     >
-      <SeekerLine address={account.address} />
+      <SeekerLine address={address} />
       <Panel>
         <Text className="font-bold text-neutral-900 dark:text-white">Your record</Text>
         <View className="flex-row gap-3">
@@ -101,7 +95,7 @@ export function TailbetFeaturePositions() {
 
 function PositionCard({ p, onOpen }: { p: Position; onOpen: () => void }) {
   const color = p.result === 'won' ? GREEN : p.result === 'lost' ? RED : p.result === 'refunded' ? AMBER : '#71717A'
-  const label = p.result === 'pending' ? 'LIVE' : p.result.toUpperCase()
+  const label = p.result === 'pending' ? 'WAITING' : p.result.toUpperCase()
   return (
     <Pressable accessibilityRole="button" onPress={onOpen}>
       <Panel>

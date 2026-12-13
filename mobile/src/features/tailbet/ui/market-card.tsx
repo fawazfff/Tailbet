@@ -1,9 +1,9 @@
 import { useRouter } from 'expo-router'
-import { Image, Pressable, Text, View } from 'react-native'
+import { Pressable, Text, View } from 'react-native'
 
 import type { MarketView } from '@/lib/api'
 import { countdown, pct, usd } from '@/features/tailbet/util/format'
-import { AMBER, Badge, GREEN, OddsBar, Panel, RED, RetentionGauge, useNow } from '@/features/tailbet/ui/parts'
+import { AMBER, Badge, CoinAvatar, GREEN, OddsBar, Panel, RED, RetentionGauge, useNow } from '@/features/tailbet/ui/parts'
 
 export function MarketCard({ market }: { market: MarketView }) {
   const router = useRouter()
@@ -17,19 +17,11 @@ export function MarketCard({ market }: { market: MarketView }) {
     <Pressable accessibilityRole="button" onPress={() => router.push(`/market/${market.id}` as never)}>
       <Panel>
         <View className="flex-row items-center gap-3">
-          {market.image ? (
-            <Image source={{ uri: market.image }} style={{ width: 40, height: 40, borderRadius: 20 }} />
-          ) : (
-            <View className="h-10 w-10 items-center justify-center rounded-full bg-neutral-200 dark:bg-neutral-800">
-              <Text className="text-lg font-bold text-neutral-700 dark:text-neutral-200">
-                {market.symbol.slice(0, 1)}
-              </Text>
-            </View>
-          )}
+          <CoinAvatar uri={market.image} symbol={market.symbol} />
           <View className="flex-1">
             <Text className="text-lg font-bold text-neutral-900 dark:text-white">${market.symbol}</Text>
             <Text className="text-xs text-neutral-500 dark:text-neutral-400">
-              Started with {usd(market.l0)} liquidity
+              {usd(market.l0)} liquidity at launch
             </Text>
           </View>
           {resolved ? (

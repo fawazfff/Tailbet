@@ -1,19 +1,20 @@
 import { useQueryClient } from '@tanstack/react-query'
 import * as Haptics from 'expo-haptics'
 import { useLocalSearchParams } from 'expo-router'
-import { useMobileWallet } from '@wallet-ui/react-native-kit'
+import { ConnectPanel } from '@/features/play/connect-panel'
+import { usePlayer } from '@/features/play/use-player'
 import { useToast } from 'heroui-native/toast'
 import { useEffect, useState } from 'react'
 import { ActivityIndicator, Linking, Pressable, ScrollView, Share, Text, View } from 'react-native'
 
 import { useAppCluster } from '@/features/cluster/data-access/cluster-provider'
 import { scheduleResultReminder } from '@/features/tailbet/data-access/notify'
-import { placeBet } from '@/features/tailbet/data-access/place-bet'
 import { useMarkets } from '@/features/tailbet/data-access/queries'
 import {
   AMBER,
   Badge,
   CoingeckoCredit,
+  CoinAvatar,
   GREEN,
   OddsBar,
   Panel,
@@ -24,7 +25,6 @@ import {
 } from '@/features/tailbet/ui/parts'
 import { PlayMoneyBanner } from '@/features/tailbet/ui/play-money-banner'
 import { LAMPORTS_PER_SOL, countdown, pct, sol, usd } from '@/features/tailbet/util/format'
-import { WalletUiConnectButton } from '@/features/wallet/ui/wallet-ui-connect-button'
 import { formatError } from '@/features/wallet/util/format-error'
 import type { Side } from '@/lib/api'
 
@@ -32,10 +32,10 @@ const STAKES = [0.01, 0.05, 0.1, 0.25]
 
 export function TailbetFeatureMarket() {
   const { id } = useLocalSearchParams<{ id: string }>()
-  const wallet = useMobileWallet()
-  const { account, connect } = wallet
+  const player = usePlayer()
+  const account = player.address
   const { client, cluster } = useAppCluster()
-  const { data, refetch } = useMarkets(account?.address)
+  const { data, refetch } = useMarkets(account)
   const { toast } = useToast()
   const qc = useQueryClient()
   const now = useNow()
@@ -76,15 +76,7 @@ export function TailbetFeatureMarket() {
     if (!account || !data || !market) return
     setBusy(side)
     try {
-      await placeBet({
-        account,
-        client,
-        escrow: data.escrow,
-        getTransactionSigner: wallet.getTransactionSigner,
-        marketId: market.id,
-        side,
-        stakeLamports,
-      })
+      await player.bet({ client, escrow: data.escrow, marketId: market.id, side, stakeLamports })
       void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success)
       void scheduleResultReminder(market.symbol, market.deadline).catch(() => undefined)
       toast.show({
@@ -112,7 +104,10 @@ export function TailbetFeatureMarket() {
     <ScrollView className="flex-1 bg-white dark:bg-black" contentContainerClassName="gap-4 px-4 pb-12 pt-2">
       <View className="flex-row items-start justify-between gap-3">
         <View className="flex-1 gap-1">
-          <Text className="text-3xl font-extrabold text-neutral-900 dark:text-white">${market.symbol}</Text>
+          <View className="flex-row items-center gap-3">
+            <CoinAvatar uri={market.image} symbol={market.symbol} size={48} />
+            <Text className="text-3xl font-extrabold text-neutral-900 dark:text-white">${market.symbol}</Text>
+          </View>
           <Text className="text-base text-neutral-600 dark:text-neutral-300">{market.question}</Text>
         </View>
         {resolved ? (
@@ -197,7 +192,7 @@ export function TailbetFeatureMarket() {
         </Panel>
       ) : (
         <>
-          {account ? <PlayMoneyBanner address={account.address} /> : null}
+          {account ? <PlayMoneyBanner address={account} /> : null}
           <Panel>
             <Text className="font-bold text-neutral-900 dark:text-white">Your bet</Text>
             <View className="flex-row gap-2">
@@ -219,9 +214,7 @@ export function TailbetFeatureMarket() {
             <Text className="text-xs text-neutral-500 dark:text-neutral-400">Stake in devnet SOL.</Text>
 
             {!account ? (
-              <WalletUiConnectButton connect={connect} size="lg">
-                Connect Wallet to bet
-              </WalletUiConnectButton>
+              <ConnectPanel title="Pick a wallet to bet" />
             ) : cluster.id !== 'solana:devnet' ? (
               <Text className="text-red-500">Switch to Devnet in Settings to bet.</Text>
             ) : (

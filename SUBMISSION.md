@@ -31,7 +31,7 @@ Every bet is one transaction signed through Mobile Wallet Adapter: a SOL transfe
 market and side. Payouts are SOL transfers back to winners. The backend has no database: it rebuilds all markets, bets
 and payouts from the escrow wallet's on-chain history, so the ledger is auditable on any explorer. The app also reads
 the player's `.skr` name and Seeker Genesis Token. Phone-only features: camera QR scanning, haptics, local
-notifications, an Android home-screen widget and the Android share sheet. Runs on devnet with play money.
+notifications and the Android share sheet. Runs on devnet with play money.
 
 **Team members' X handles**
 [@yourhandle]
@@ -44,7 +44,7 @@ sandboxes, which cost us time.
 
 ## Demo video outline (3 minutes)
 
-1. 0:00 Home screen with the Tailbet widget showing the hottest market. "A bet on whether a new coin survives the hour."
+1. 0:00 Open the app: tap Play instantly, show the live market list. "A bet on whether a new coin survives the hour."
 2. 0:20 Open the app, connect the wallet, tap Get play SOL (devnet play money).
 3. 0:45 Market card: odds, liquidity kept, countdown. Open it and show the CoinGecko numbers.
 4. 1:15 Place a bet. Show the wallet signature screen, then the success haptic and toast.

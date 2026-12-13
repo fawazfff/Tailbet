@@ -6,7 +6,7 @@ export function useMarkets(wallet?: string) {
   return useQuery({
     queryKey: ['tb-markets', wallet ?? null],
     queryFn: () => api.markets(wallet),
-    refetchInterval: 8000,
+    refetchInterval: 4000,
   })
 }
 
@@ -15,7 +15,7 @@ export function usePositions(wallet?: string) {
     queryKey: ['tb-positions', wallet ?? null],
     queryFn: () => api.positions(wallet as string),
     enabled: !!wallet,
-    refetchInterval: 10000,
+    refetchInterval: 5000,
   })
 }
 

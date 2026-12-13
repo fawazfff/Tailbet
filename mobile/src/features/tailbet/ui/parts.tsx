@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactNode } from 'react'
-import { Linking, Pressable, Text, View } from 'react-native'
+import { Image, Linking, Pressable, Text, View } from 'react-native'
 
 export const GREEN = '#22C55E'
 export const RED = '#EF4444'
@@ -101,4 +101,26 @@ export function Badge({ text, color }: { text: string; color: string }) {
 
 export function explorerTx(sig: string) {
   return `https://explorer.solana.com/tx/${sig}?cluster=devnet`
+}
+
+const HUES = ['#2563EB', '#7C3AED', '#0891B2', '#DB2777', '#EA580C', '#16A34A', '#4F46E5']
+
+/** Token picture, or a coloured letter when CoinGecko has none or it fails to load. */
+export function CoinAvatar({ uri, symbol, size = 44 }: { uri?: string | null; symbol: string; size?: number }) {
+  const [failed, setFailed] = useState(false)
+  const hue = HUES[[...symbol].reduce((a, c) => a + c.charCodeAt(0), 0) % HUES.length]
+  if (uri && !failed) {
+    return (
+      <Image
+        source={{ uri }}
+        onError={() => setFailed(true)}
+        style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: '#27272A' }}
+      />
+    )
+  }
+  return (
+    <View style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: hue, alignItems: 'center', justifyContent: 'center' }}>
+      <Text style={{ color: '#fff', fontWeight: '800', fontSize: size * 0.42 }}>{symbol.slice(0, 1).toUpperCase()}</Text>
+    </View>
+  )
 }
