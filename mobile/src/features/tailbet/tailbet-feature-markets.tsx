@@ -4,6 +4,7 @@ import { Linking, Pressable, RefreshControl, ScrollView, Text, View } from 'reac
 
 import { MarketCard } from '@/features/tailbet/ui/market-card'
 import { CoingeckoCredit, Panel } from '@/features/tailbet/ui/parts'
+import { PhoneFeatures } from '@/features/tailbet/ui/phone-features'
 import { PlayMoneyBanner } from '@/features/tailbet/ui/play-money-banner'
 import { useMarkets } from '@/features/tailbet/data-access/queries'
 import { WalletUiConnectButton } from '@/features/wallet/ui/wallet-ui-connect-button'
@@ -63,6 +64,8 @@ export function TailbetFeatureMarkets() {
           </Pressable>
         </Panel>
       ) : null}
+
+      <PhoneFeatures />
 
       {!API_URL ? (
         <Panel>

@@ -3,28 +3,219 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Tailbet: bet on whether a new Solana coin survives</title>
+<title>Tailbet. Will it still be there in an hour?</title>
+<meta name="description" content="Bet on whether a brand-new Solana coin keeps its liquidity. Android app for Seeker and any Android phone. Devnet play money. Data by CoinGecko API.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;900&family=Instrument+Sans:ital,wght@0,400;0,500;0,600;1,400&family=Spline+Sans+Mono:wght@400;600&display=swap" rel="stylesheet">
 <style>
-  body{margin:0;background:#0b0d12;color:#e8eaf0;font:16px/1.5 system-ui,sans-serif;display:grid;place-items:center;min-height:100vh;padding:24px}
-  main{max-width:560px}
-  h1{font-size:2.2rem;margin:0 0 8px}
-  p{color:#aab0c0}
-  a.btn{display:inline-block;background:#9945ff;color:#fff;text-decoration:none;padding:12px 18px;border-radius:12px;margin:6px 8px 6px 0;font-weight:600}
-  a.alt{background:#1b1f2a}
-  code{background:#1b1f2a;padding:2px 6px;border-radius:6px}
-  small{color:#7d8498}
+  :root{
+    --paper:#e6e3dc;
+    --ink:#16181d;
+    --board:#10131a;
+    --board-line:#252a36;
+    --chalk:#f1eee6;
+    --dim:#8b91a1;
+    --survive:#3ddbb0;
+    --rug:#ff6b4a;
+    --wait:#e9c46a;
+    --maxw:1120px;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;background:var(--paper);color:var(--ink);font:400 18px/1.55 "Instrument Sans",system-ui,sans-serif}
+  a{color:inherit}
+  .wrap{max-width:var(--maxw);margin:0 auto;padding:0 24px}
+
+  header{display:flex;align-items:center;justify-content:space-between;padding:20px 0}
+  .logo{font:900 28px/1 "Big Shoulders Display",sans-serif;letter-spacing:.01em;text-decoration:none}
+  header nav a{margin-left:24px;font-size:16px;text-decoration:none;border-bottom:1px solid transparent}
+  header nav a:hover{border-bottom-color:var(--ink)}
+
+  .hero{display:grid;grid-template-columns:1fr 1.08fr;gap:56px;align-items:center;padding:40px 0 72px}
+  h1{font:900 clamp(52px,8vw,104px)/.9 "Big Shoulders Display",sans-serif;margin:0 0 24px;letter-spacing:-.005em}
+  .lede{font-size:20px;max-width:30em;margin:0 0 32px}
+  .cta{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+  .btn{display:inline-block;background:var(--ink);color:var(--chalk);padding:16px 26px;border-radius:6px;text-decoration:none;font-weight:600;font-size:18px}
+  .btn:hover{background:#000}
+  .btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--ink)}
+  .fine{font-size:15px;color:#4a4d57;margin-top:16px;max-width:34em}
+
+  /* the live board */
+  .board{background:var(--board);color:var(--chalk);border-radius:10px;padding:8px 0;box-shadow:0 1px 0 #fff3 inset,0 24px 40px -24px #0008}
+  .board-head,.row{display:grid;grid-template-columns:1.25fr .8fr .9fr;gap:12px;padding:14px 22px;align-items:center}
+  .board-head{color:var(--dim);font:400 13px/1 "Spline Sans Mono",monospace;border-bottom:1px solid var(--board-line)}
+  .row{border-bottom:1px solid var(--board-line);font:600 17px/1.2 "Spline Sans Mono",monospace}
+  .row:last-child{border-bottom:0}
+  .sym{display:flex;align-items:center;gap:10px;min-width:0}
+  .sym span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .sym img,.sym i{width:26px;height:26px;border-radius:50%;flex:none;background:var(--board-line)}
+  .kept{display:flex;align-items:center;gap:10px}
+  .bar{position:relative;flex:1;height:6px;background:var(--board-line);border-radius:3px}
+  .bar b{position:absolute;left:0;top:0;bottom:0;border-radius:3px}
+  .bar u{position:absolute;left:33.3%;top:-3px;bottom:-3px;width:2px;background:var(--wait)}
+  .state{justify-self:end;font-size:14px;padding:5px 10px;border-radius:4px;white-space:nowrap}
+  .st-live{color:var(--survive);background:#3ddbb016}
+  .st-rug{color:var(--rug);background:#ff6b4a1c}
+  .st-ok{color:var(--survive);background:#3ddbb016}
+  .st-wait{color:var(--wait);background:#e9c46a18}
+  .board-foot{padding:12px 22px 6px;color:var(--dim);font:400 13px/1.4 "Spline Sans Mono",monospace;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+  .board-foot a{color:var(--chalk)}
+  .skeleton{padding:44px 22px;text-align:center;color:var(--dim);font:400 15px "Spline Sans Mono",monospace}
+
+  section{padding:64px 0;border-top:1.5px solid var(--ink)}
+  h2{font:900 clamp(36px,5vw,60px)/.95 "Big Shoulders Display",sans-serif;margin:0 0 32px;max-width:14em}
+
+  /* settlement is a real sequence, so it is a numbered list */
+  ol.steps{list-style:none;counter-reset:s;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:40px}
+  ol.steps li{counter-increment:s;padding-top:18px;border-top:4px solid var(--ink)}
+  ol.steps li::before{content:counter(s);font:900 48px/1 "Big Shoulders Display",sans-serif;display:block;margin-bottom:10px}
+  ol.steps h3{margin:0 0 6px;font-size:22px}
+  ol.steps p{margin:0}
+
+  .phone{display:grid;grid-template-columns:1fr 1fr;gap:48px}
+  .phone h3{margin:0 0 6px;font-size:22px}
+  .phone p{margin:0 0 28px;max-width:26em}
+  .note{background:var(--ink);color:var(--chalk);border-radius:10px;padding:32px;font-size:18px}
+  .note p{margin:0 0 14px}
+  .note p:last-child{margin:0}
+
+  footer{border-top:1.5px solid var(--ink);padding:28px 0 56px;font-size:15px;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+  footer a{margin-right:20px}
+
+  @media (max-width:860px){
+    .hero{grid-template-columns:1fr;gap:40px;padding-top:16px}
+    ol.steps{grid-template-columns:1fr;gap:28px}
+    .phone{grid-template-columns:1fr;gap:0}
+    .board-head,.row{grid-template-columns:1.2fr .9fr auto;padding:13px 16px}
+    header nav a:not(.keep){display:none}
+  }
+  @media (prefers-reduced-motion:no-preference){
+    .row.fresh{animation:tick .5s ease-out}
+    @keyframes tick{from{background:#ffffff14}to{background:transparent}}
+  }
 </style>
 </head>
 <body>
-<main>
-  <h1>Tailbet</h1>
-  <p>Will this brand-new Solana coin keep at least half of its liquidity by the deadline? Bet on it with devnet play money, or bet that it rugs to hedge your bag. CoinGecko finds, prices and settles every market.</p>
-  <p>This address is the Tailbet backend. The app is an Android APK that runs on Solana Mobile and any Android phone.</p>
-  <a class="btn" href="https://github.com/fawazfff/Tailbet/releases/download/apk-latest/tailbet.apk">Download APK</a>
-  <a class="btn alt" href="https://github.com/fawazfff/Tailbet">Source code</a>
-  <a class="btn alt" href="/api/health">API health</a>
-  <a class="btn alt" href="/api/markets">Live markets (JSON)</a>
-  <p><small>Devnet only, no real money. Data by CoinGecko API.</small></p>
-</main>
+<div class="wrap">
+  <header>
+    <a class="logo" href="/">TAILBET</a>
+    <nav>
+      <a href="#how">How it settles</a>
+      <a href="#phone">On your phone</a>
+      <a href="https://github.com/fawazfff/Tailbet">Code</a>
+      <a class="keep" href="https://github.com/fawazfff/Tailbet/releases/download/apk-latest/tailbet.apk"><strong>Get the app</strong></a>
+    </nav>
+  </header>
+
+  <div class="hero">
+    <div>
+      <h1>Will it still be there in an hour?</h1>
+      <p class="lede">New Solana coins launch every few minutes and plenty vanish just as fast. Tailbet turns that into a market. Back the coin to keep half its liquidity, or bet it rugs and cover your own bag.</p>
+      <div class="cta">
+        <a class="btn" href="https://github.com/fawazfff/Tailbet/releases/download/apk-latest/tailbet.apk">Download for Android</a>
+        <a class="btn ghost" href="#how">See how a market settles</a>
+      </div>
+      <p class="fine">Runs on Seeker and any Android phone. Everything is on Solana devnet with free play money, so nothing here can cost you a cent.</p>
+    </div>
+
+    <div>
+      <div class="board" aria-live="polite">
+        <div class="board-head"><span>COIN</span><span>LIQUIDITY KEPT</span><span style="justify-self:end">STATUS</span></div>
+        <div id="rows"><div class="skeleton">Reading the board…</div></div>
+        <div class="board-foot"><span id="stamp">Live from the Tailbet server</span><span>Data by <a href="https://www.coingecko.com/en/api">CoinGecko API</a></span></div>
+      </div>
+    </div>
+  </div>
+
+  <section id="how">
+    <h2>A coin is judged by the numbers, not by us.</h2>
+    <ol class="steps">
+      <li><h3>CoinGecko finds the coin</h3><p>The newest Solana pools with real liquidity become markets. The starting liquidity is recorded on the day the market opens.</p></li>
+      <li><h3>You pick a side</h3><p>Survives or Rugs. The more people back one side, the better the other side pays. One signature in your wallet and the bet is on-chain.</p></li>
+      <li><h3>CoinGecko settles it</h3><p>At the deadline the server reads the pool again. Kept at least half, Survives wins. Below that, Rugs wins. Payouts go straight back to wallets.</p></li>
+    </ol>
+  </section>
+
+  <section id="phone">
+    <h2>Built for a phone, not squeezed onto one.</h2>
+    <div class="phone">
+      <div>
+        <h3>A widget for the hottest market</h3>
+        <p>Pin it to your home screen and watch a coin's liquidity without opening anything.</p>
+        <h3>Share a coin straight in</h3>
+        <p>See a token on X or Telegram? Share it to Tailbet and get its red flags and the crowd's odds in seconds.</p>
+        <h3>Scan a QR code</h3>
+        <p>Point the camera at a token address and check it on the spot.</p>
+      </div>
+      <div class="note">
+        <p><strong>Signs with your own wallet.</strong> Tailbet uses Solana Mobile's Mobile Wallet Adapter, so keys never leave your wallet. On a Seeker it picks up your .skr name and Genesis Token too.</p>
+        <p><strong>Honest about what it is.</strong> Play money on devnet, a hackathon build. The escrow wallet is held by the server and every bet and payout can be audited on the Solana explorer.</p>
+        <p>Made for the Superteam Earn Long Tail: Seeker Mobile Apps with CoinGecko Data bounty.</p>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div>
+      <a href="https://github.com/fawazfff/Tailbet">Source on GitHub</a>
+      <a href="/api/health">Server status</a>
+      <a href="/api/markets">Markets as JSON</a>
+    </div>
+    <div>Data by <a href="https://www.coingecko.com/en/api" style="margin:0">CoinGecko API</a></div>
+  </footer>
+</div>
+
+<script>
+(function(){
+  var rows = document.getElementById('rows');
+  var stamp = document.getElementById('stamp');
+  var seen = {};
+  function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+  function left(sec){
+    if(sec<=0) return 'settling';
+    var m=Math.floor(sec/60), s=sec%60;
+    return m>=60 ? Math.floor(m/60)+'h '+(m%60)+'m' : m+'m '+String(s).padStart(2,'0')+'s';
+  }
+  function pick(markets){
+    var live = markets.filter(function(m){return m.status!=='resolved'});
+    var done = markets.filter(function(m){return m.status==='resolved'});
+    return live.slice(0,4).concat(done.slice(0,2));
+  }
+  function row(m, now){
+    var r = m.resolution, kept, cls, label;
+    if(r){
+      kept = m.l0 ? (r.finalReserve||0)/m.l0 : 0;
+      cls = r.outcome==='Y' ? 'st-ok' : r.outcome==='N' ? 'st-rug' : 'st-wait';
+      label = r.outcome==='Y' ? 'SURVIVED' : r.outcome==='N' ? 'RUGGED' : 'VOID';
+    } else {
+      kept = m.live && m.live.retention!=null ? m.live.retention : null;
+      var t = m.deadline-now;
+      cls = t<=0 ? 'st-wait' : 'st-live';
+      label = left(t);
+    }
+    var pct = kept==null ? '—' : Math.round(kept*100)+'%';
+    var w = kept==null ? 0 : Math.max(2,Math.min(100,(kept/1.5)*100));
+    var color = kept!=null && kept<.5 ? 'var(--rug)' : 'var(--survive)';
+    var img = m.image ? '<img alt="" src="'+esc(m.image)+'">' : '<i></i>';
+    var fresh = seen[m.id]===undefined ? '' : (seen[m.id]!==pct ? ' fresh' : '');
+    seen[m.id]=pct;
+    return '<div class="row'+fresh+'"><div class="sym">'+img+'<span>$'+esc(m.symbol)+'</span></div>'+
+      '<div class="kept"><span>'+pct+'</span><div class="bar"><b style="width:'+w+'%;background:'+color+'"></b><u></u></div></div>'+
+      '<span class="state '+cls+'">'+label+'</span></div>';
+  }
+  function load(){
+    fetch('/api/markets').then(function(r){return r.json()}).then(function(d){
+      var list = pick(d.markets||[]);
+      if(!list.length){ rows.innerHTML='<div class="skeleton">No markets open right now. New ones appear as coins launch.</div>'; return }
+      rows.innerHTML = list.map(function(m){return row(m,d.now)}).join('');
+      stamp.textContent = 'Updated '+new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit',second:'2-digit'});
+    }).catch(function(){
+      rows.innerHTML='<div class="skeleton">The board is warming up. Refresh in a moment.</div>';
+    });
+  }
+  load(); setInterval(load, 20000);
+})();
+</script>
 </body>
 </html>
