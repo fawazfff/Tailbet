@@ -66,6 +66,7 @@ jobs:
         working-directory: mobile/android
         run: |
           {
+            echo ""
             echo "expo.useLegacyPackaging=true"
             echo "android.enablePngCrunchInReleaseBuilds=true"
           } >> gradle.properties
