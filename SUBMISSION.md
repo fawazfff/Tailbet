@@ -12,7 +12,7 @@ https://github.com/fawazfff/Tailbet/releases/download/apk-latest/tailbet.apk
 (Check the release exists and that you set the `API_URL` variable before the last build.)
 
 **Demo video (up to 3 minutes, viewable by anyone with the link)**
-[YouTube / Loom / X link]
+https://x.com/fawaztechyt_/status/2132081727245779170
 
 **Project name and one-line pitch**
 Tailbet: bet on whether a brand-new Solana coin survives the hour, and hedge your bag by betting it rugs.
@@ -34,7 +34,7 @@ the player's `.skr` name and Seeker Genesis Token. Phone-only features: camera Q
 notifications, image sharing and the Android share sheet. Runs on devnet with play money.
 
 **Team members' X handles**
-[@yourhandle]
+@fawaztechyt_
 
 **Any feedback on building with Coingecko API? (optional)**
 The megafilter endpoint made "newest pools with real liquidity" a single call, which is what the whole product is built
@@ -57,3 +57,5 @@ Tip: for step 6, settle a 15-minute market in advance, or use the "Just settled"
 ## Build in public
 
 Post progress on X and tag @solanamobile, @coingecko_api and @superteam.
+
+Launch post with the demo video: https://x.com/fawaztechyt_/status/2132081727245779170

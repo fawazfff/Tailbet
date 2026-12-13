@@ -12,6 +12,8 @@ data settles the market and pays the winners automatically.
 Built for the **Long Tail** hackathon (CoinGecko API x Superteam), Seeker Mobile Apps track. Everything in this repo was
 built from 1 December 2026; it is a new project.
 
+**▶ [Watch the 2-minute demo video](https://x.com/fawaztechyt_/status/2132081727245779170)** · Built by [@fawaztechyt_](https://x.com/fawaztechyt_)
+
 > Devnet play money only. Nothing in Tailbet has real monetary value.
 
 ## For judges: try it in 2 minutes
