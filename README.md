@@ -1,3 +1,5 @@
+<p align="center"><img src="docs/icon.png" width="120" alt="Tailbet app icon"></p>
+
 # Tailbet
 
 **Bet on whether a brand-new Solana coin survives the hour. Hold it? Bet against it and you're hedged.**
