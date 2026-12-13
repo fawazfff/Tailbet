@@ -10,6 +10,8 @@ import type { ComponentProps } from 'react'
 
 import { AppProviders } from '@/features/core/data-access/app-providers'
 import { usePlayer } from '@/features/play/use-player'
+import { Tour, useToured } from '@/features/play/tour'
+import { useAlerts } from '@/features/tailbet/data-access/alerts'
 import { Welcome } from '@/features/play/welcome'
 import { useWelcomed } from '@/features/play/welcome-store'
 import { useTheme } from '@/features/shell/data-access/use-theme'
@@ -30,7 +32,11 @@ function Gate() {
   }, [])
   const welcomed = useWelcomed()
   const { address } = usePlayer()
-  return welcomed || address ? <AppTabs /> : <Welcome />
+  const toured = useToured()
+  useAlerts(address)
+  if (!(welcomed || address)) return <Welcome />
+  if (!toured) return <Tour />
+  return <AppTabs />
 }
 
 type IconName = ComponentProps<typeof Ionicons>['name']

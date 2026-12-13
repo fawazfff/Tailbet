@@ -4,6 +4,7 @@ import { useCallback, useState } from 'react'
 import { RefreshControl, ScrollView, Text, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
+import { useWatchlist } from '@/features/tailbet/data-access/watchlist'
 import { usePlayer } from '@/features/play/use-player'
 import { useMarkets } from '@/features/tailbet/data-access/queries'
 import { MarketCard } from '@/features/tailbet/ui/market-card'
@@ -35,10 +36,12 @@ export function TailbetFeatureMarkets() {
       void refetch()
     }, [refetch]),
   )
-  const [tab, setTab] = useState<'live' | 'settled'>('live')
+  const [tab, setTab] = useState<'live' | 'starred' | 'settled'>('live')
   const open = data?.markets.filter((m) => m.status !== 'resolved') ?? []
   const done = data?.markets.filter((m) => m.status === 'resolved') ?? []
-  const list = tab === 'live' ? open : done
+  const watch = useWatchlist()
+  const starred = (data?.markets ?? []).filter((m) => watch.includes(m.baseToken))
+  const list = tab === 'live' ? open : tab === 'starred' ? starred : done
 
   return (
     <ScrollView
@@ -64,7 +67,7 @@ export function TailbetFeatureMarkets() {
       </PressScale>
 
       <View className="flex-row" style={{ backgroundColor: c.fill, borderRadius: 12, borderCurve: 'continuous', padding: 3 }}>
-        {(['live', 'settled'] as const).map((t) => (
+        {(['live', 'starred', 'settled'] as const).map((t) => (
           <PressScale
             key={t}
             onPress={() => setTab(t)}
@@ -73,7 +76,7 @@ export function TailbetFeatureMarkets() {
             style={{ flex: 1, minHeight: 36, alignItems: 'center', justifyContent: 'center', borderRadius: 10, borderCurve: 'continuous', backgroundColor: tab === t ? c.card : 'transparent' }}
           >
             <Text style={{ color: tab === t ? c.label : c.secondary, fontWeight: '600' }}>
-              {t === 'live' ? `Live (${open.length})` : `Settled (${done.length})`}
+              {t === 'live' ? `Live (${open.length})` : t === 'starred' ? `Starred (${starred.length})` : `Settled (${done.length})`}
             </Text>
           </PressScale>
         ))}
@@ -97,7 +100,7 @@ export function TailbetFeatureMarkets() {
 
       {data && list.length === 0 && !isLoading ? (
         <Text style={{ color: c.secondary, textAlign: 'center', paddingVertical: 32 }}>
-          {tab === 'live' ? 'No open markets right now. A new one opens every few minutes.' : 'Nothing settled yet.'}
+          {tab === 'live' ? 'No open markets right now. A new one opens every few minutes.' : tab === 'starred' ? 'Tap the star on a coin to watch it. You get an alert if it starts dumping.' : 'Nothing settled yet.'}
         </Text>
       ) : null}
 

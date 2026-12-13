@@ -9,7 +9,7 @@ import { ActivityIndicator, Linking, Pressable, ScrollView, Share, Text, View } 
 
 import { useAppCluster } from '@/features/cluster/data-access/cluster-provider'
 import { scheduleResultReminder } from '@/features/tailbet/data-access/notify'
-import { useMarkets } from '@/features/tailbet/data-access/queries'
+import { useMarkets, usePositions } from '@/features/tailbet/data-access/queries'
 import {
   AMBER,
   Badge,
@@ -23,6 +23,11 @@ import {
   explorerTx,
   useNow,
 } from '@/features/tailbet/ui/parts'
+import Ionicons from '@expo/vector-icons/Ionicons'
+import { toggleWatch, useWatchlist } from '@/features/tailbet/data-access/watchlist'
+import { ConfirmSheet } from '@/features/tailbet/ui/confirm-sheet'
+import { RiskCard } from '@/features/tailbet/ui/risk-card'
+import { ShareWin } from '@/features/tailbet/ui/win-card'
 import { PriceChart } from '@/features/tailbet/ui/price-chart'
 import { PlayMoneyBanner } from '@/features/tailbet/ui/play-money-banner'
 import { LAMPORTS_PER_SOL, countdown, pct, sol, usd } from '@/features/tailbet/util/format'
@@ -42,6 +47,9 @@ export function TailbetFeatureMarket() {
   const now = useNow()
   const [stake, setStake] = useState(0.05)
   const [busy, setBusy] = useState<Side | null>(null)
+  const [pendingSide, setPendingSide] = useState<Side | null>(null)
+  const watch = useWatchlist()
+  const { data: posData } = usePositions(account)
 
   const market = data?.markets.find((m) => m.id === id)
   const left = market ? market.deadline - now : 0
@@ -72,6 +80,7 @@ export function TailbetFeatureMarket() {
     return (market.pools.yes + market.pools.no + stakeLamports) / (mine + stakeLamports)
   }
   const retention = market.live?.retention ?? null
+  const myPos = posData?.positions.find((p) => p.marketId === market.id)
 
   async function bet(side: Side) {
     if (!data || !market) return
@@ -96,6 +105,7 @@ export function TailbetFeatureMarket() {
       toast.show({ label: 'Bet not placed', description: formatError(e), variant: 'danger' })
     } finally {
       setBusy(null)
+      setPendingSide(null)
     }
   }
 
@@ -108,6 +118,9 @@ export function TailbetFeatureMarket() {
         <View className="flex-1 gap-1">
           <View className="flex-row items-center gap-3">
             <CoinAvatar uri={market.image} symbol={market.symbol} size={48} />
+            <Pressable accessibilityRole="button" accessibilityLabel="Watch this coin" hitSlop={12} onPress={() => { void Haptics.selectionAsync(); toggleWatch(market.baseToken) }}>
+              <Ionicons name={watch.includes(market.baseToken) ? 'star' : 'star-outline'} size={24} color={watch.includes(market.baseToken) ? AMBER : '#8E8E93'} />
+            </Pressable>
             <Text className="text-3xl font-extrabold text-neutral-900 dark:text-white">${market.symbol}</Text>
           </View>
           <Text className="text-base text-neutral-600 dark:text-neutral-300">{market.question}</Text>
@@ -143,6 +156,8 @@ export function TailbetFeatureMarket() {
       <Panel>
         <PriceChart pool={market.pool} />
       </Panel>
+
+      <RiskCard token={market.baseToken} />
 
       <Panel>
         <Text className="font-bold text-neutral-900 dark:text-white">Contract address</Text>
@@ -261,7 +276,7 @@ export function TailbetFeatureMarket() {
                   disabled={!open || busy !== null}
                   label="Survives"
                   sub={market.bettors > 0 ? `pays ${multiple('Y').toFixed(2)}x if it keeps its liquidity` : 'if it keeps its liquidity'}
-                  onPress={() => void bet('Y')}
+                  onPress={() => setPendingSide('Y')}
                 />
                 <BetButton
                   busy={busy === 'N'}
@@ -269,7 +284,7 @@ export function TailbetFeatureMarket() {
                   disabled={!open || busy !== null}
                   label="Rugs"
                   sub={market.bettors > 0 ? `pays ${multiple('N').toFixed(2)}x, hedges a bag you hold` : 'hedges a bag you hold'}
-                  onPress={() => void bet('N')}
+                  onPress={() => setPendingSide('N')}
                 />
                 {!open ? (
                   <Text className="text-center text-sm text-neutral-500">Betting is closed for this market.</Text>
@@ -287,14 +302,44 @@ export function TailbetFeatureMarket() {
             <Pressable key={b.sig} onPress={() => void Linking.openURL(explorerTx(b.sig))}>
               <Text className="text-sm text-neutral-700 dark:text-neutral-300">
                 {sol(b.lamports)} on {b.side === 'Y' ? 'survives' : 'rugs'}
-                {b.late ? ' (too late, will be refunded)' : ''} · view
+                {b.late ? ' (too late, refunded)' : ''}, view on-chain
               </Text>
             </Pressable>
           ))}
+          {myPos ? (
+            <Text
+              className="text-base font-bold"
+              style={{ color: myPos.result === 'won' ? GREEN : myPos.result === 'lost' ? RED : '#8E8E93' }}
+            >
+              {myPos.result === 'pending'
+                ? 'Waiting for the result. This updates by itself.'
+                : myPos.result === 'won'
+                  ? `You won +${((myPos.due - myPos.staked) / 1e9).toFixed(3)} SOL`
+                  : myPos.result === 'lost'
+                    ? `You lost ${(myPos.staked / 1e9).toFixed(3)} SOL`
+                    : 'Refunded'}
+            </Text>
+          ) : null}
+        </Panel>
+      ) : null}
+
+      {myPos?.result === 'won' ? (
+        <Panel>
+          <ShareWin symbol={market.symbol} profit={myPos.due - myPos.staked} autopsy={myPos.autopsy} />
         </Panel>
       ) : null}
 
       <CoingeckoCredit className="pt-2" />
+      <ConfirmSheet
+        visible={pendingSide !== null}
+        side={pendingSide}
+        symbol={market.symbol}
+        stake={sol(stakeLamports)}
+        payout={pendingSide ? `Pays about ${multiple(pendingSide).toFixed(2)}x if you are right` : ''}
+        busy={busy !== null}
+        onConfirm={() => pendingSide && void bet(pendingSide)}
+        onCancel={() => setPendingSide(null)}
+      />
     </ScrollView>
   )
 }

@@ -1,4 +1,6 @@
+import Ionicons from '@expo/vector-icons/Ionicons'
 import { useRouter } from 'expo-router'
+import { toggleWatch, useWatchlist } from '@/features/tailbet/data-access/watchlist'
 import { Text, View } from 'react-native'
 import Animated, { FadeInDown, LinearTransition } from 'react-native-reanimated'
 
@@ -29,6 +31,8 @@ export function MarketCard({ market, index = 0 }: { market: MarketView; index?: 
   const open = market.status === 'open' && now < market.closesAt - 20
   const retention = market.live?.retention ?? null
   const resolved = market.resolution
+  const watch = useWatchlist()
+  const starred = watch.includes(market.baseToken)
   const go = () => router.push(`/market/${market.id}` as never)
 
   return (
@@ -44,6 +48,9 @@ export function MarketCard({ market, index = 0 }: { market: MarketView; index?: 
             <Text style={{ color: c.label, fontSize: 17, fontWeight: '700' }}>${market.symbol}</Text>
             <Text style={{ color: c.secondary, fontSize: 13 }}>Keeps half its liquidity?</Text>
           </View>
+          <PressScale onPress={() => toggleWatch(market.baseToken)} label="Watch this coin" style={{ minWidth: 36, minHeight: 36, alignItems: 'center', justifyContent: 'center' }}>
+            <Ionicons name={starred ? 'star' : 'star-outline'} size={20} color={starred ? AMBER : c.secondary} />
+          </PressScale>
           {resolved ? (
             <Badge
               color={resolved.outcome === 'Y' ? GREEN : resolved.outcome === 'N' ? RED : AMBER}

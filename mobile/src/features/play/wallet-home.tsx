@@ -7,6 +7,7 @@ import { ActivityIndicator, Alert, Linking, ScrollView, Text, TextInput, View } 
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
 import { usePlayer } from '@/features/play/use-player'
+import { SeekerLine } from '@/features/play/seeker-line'
 import { setUsername, useUsername } from '@/features/play/profile-store'
 import { useLeaderboard, usePositions } from '@/features/tailbet/data-access/queries'
 import { PressScale } from '@/features/tailbet/ui/motion'
@@ -119,6 +120,7 @@ export function WalletHome() {
             maxLength={20}
             style={{ color: c.label, fontSize: 26, fontWeight: '800', letterSpacing: -0.5, minHeight: 44, padding: 0 }}
           />
+          {address ? <SeekerLine address={address} /> : null}
           {address ? (
             <PressScale onPress={() => void copy()} style={{ minHeight: 32, justifyContent: 'center' }}>
               <Text style={{ color: c.secondary, fontSize: 14 }}>
