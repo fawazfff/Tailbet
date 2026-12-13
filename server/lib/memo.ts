@@ -1,5 +1,5 @@
 // Compact on-chain memo format. Every market, bet and payout is a public devnet transaction.
-//   market  tb1|m|<pool>|<baseToken>|<symbol>|<l0Usd>|<createdUnix>|<deadlineUnix>|<seedLamports>
+//   market  tb1|m|<pool>|<baseToken>|<symbol>|<l0Usd>|<createdUnix>|<deadlineUnix>|<seedLamports>|<priorBps>
 //   bet     tb1|b|<marketId>|<Y|N>
 //   payout  tb1|p|<marketId>|<Y|N|V>|<finalReserveUsd>
 //   faucet  tb1|f
@@ -14,6 +14,8 @@ export interface MarketSpec {
   createdAt: number
   deadline: number
   seed: number
+  /** Opening probability of "survives", 0.1..0.9. */
+  prior: number
 }
 
 export const marketId = (pool: string, deadline: number) => `${pool.slice(0, 8)}${deadline.toString(36)}`
@@ -23,7 +25,7 @@ export function safeSymbol(s: string): string {
 }
 
 export const encodeMarket = (m: Omit<MarketSpec, 'id'>) =>
-  ['tb1', 'm', m.pool, m.baseToken, safeSymbol(m.symbol), Math.round(m.l0), m.createdAt, m.deadline, m.seed].join('|')
+  ['tb1', 'm', m.pool, m.baseToken, safeSymbol(m.symbol), Math.round(m.l0), m.createdAt, m.deadline, m.seed, Math.round(m.prior * 10000)].join('|')
 
 export const encodeBet = (id: string, side: Side) => `tb1|b|${id}|${side}`
 export const encodePayout = (id: string, outcome: Outcome, finalReserve: number | null) =>
@@ -40,8 +42,8 @@ export function parseMemo(text: string): Parsed | null {
   const s = text.replace(/^\[\d+\]\s*/, '') // RPC prefixes memos with "[len] "
   const p = s.split('|')
   if (p[0] !== 'tb1') return null
-  if (p[1] === 'm' && p.length === 9) {
-    const [, , pool, baseToken, symbol, l0, createdAt, deadline, seed] = p
+  if (p[1] === 'm' && (p.length === 9 || p.length === 10)) {
+    const [, , pool, baseToken, symbol, l0, createdAt, deadline, seed, priorBps] = p
     const spec: MarketSpec = {
       id: marketId(pool, Number(deadline)),
       pool,
@@ -51,7 +53,9 @@ export function parseMemo(text: string): Parsed | null {
       createdAt: Number(createdAt),
       deadline: Number(deadline),
       seed: Number(seed),
+      prior: priorBps === undefined ? 0.5 : Number(priorBps) / 10000,
     }
+    if (!(spec.prior >= 0.1 && spec.prior <= 0.9)) return null
     if ([spec.l0, spec.createdAt, spec.deadline, spec.seed].some((n) => !Number.isFinite(n))) return null
     return { kind: 'market', spec }
   }

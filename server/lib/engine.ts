@@ -1,7 +1,7 @@
 import { PublicKey } from '@solana/web3.js'
 import { cfg } from './config.js'
-import { freshPools, poolSnapshot, type PoolSnap } from './coingecko.js'
-import { computePayouts, decideOutcome, pools, type BetLike } from './math.js'
+import { freshPools, poolSnapshot, tokenVitals, type PoolSnap } from './coingecko.js'
+import { computePayouts, decideOutcome, pools, survivalPrior, type BetLike } from './math.js'
 import { encodeFaucet, encodeMarket, encodePayout, marketId } from './memo.js'
 import { escrow, connection, sendFromEscrow } from './solana.js'
 import { invalidateLedger, loadLedger, type Market } from './ledger.js'
@@ -31,6 +31,12 @@ export async function createMarkets(): Promise<string[]> {
     seen.add(p.baseToken)
     const minutes = cfg.durations[created.length % cfg.durations.length]
     const deadline = t + minutes * 60
+    let prior = 0.5
+    try {
+      prior = survivalPrior(await tokenVitals(p.baseToken))
+    } catch {
+      /* CoinGecko hiccup: open at even odds */
+    }
     const memo = encodeMarket({
       pool: p.address,
       baseToken: p.baseToken,
@@ -39,6 +45,7 @@ export async function createMarkets(): Promise<string[]> {
       createdAt: t,
       deadline,
       seed: cfg.seedLamports,
+      prior,
     })
     await sendFromEscrow(memo)
     created.push(marketId(p.address, deadline))
@@ -52,7 +59,10 @@ export async function resolveDue(): Promise<{ id: string; outcome: string; paid:
   const ledger = await loadLedger(0)
   const t = now()
   const results: { id: string; outcome: string; paid: number }[] = []
-  for (const m of ledger.markets.filter((x) => isDue(x, t) || (x.resolution && owedLeft(x).length > 0))) {
+  for (const listed of ledger.markets.filter((x) => isDue(x, t) || (x.resolution && owedLeft(x).length > 0))) {
+    // Another server instance may have settled this market a moment ago: look again right before paying.
+    const m = (await loadLedger(0)).markets.find((x) => x.id === listed.id)
+    if (!m || !(isDue(m, t) || (m.resolution && owedLeft(m).length > 0))) continue
     let outcome = m.resolution?.outcome
     let finalReserve = m.resolution?.finalReserve ?? null
     if (!outcome) {
@@ -72,7 +82,7 @@ export async function resolveDue(): Promise<{ id: string; outcome: string; paid:
       }
     }
     const bets: BetLike[] = m.bets.map((b) => ({ wallet: b.wallet, side: b.side, lamports: b.lamports, late: b.late }))
-    const due = computePayouts(bets, m.seed, outcome)
+    const due = computePayouts(bets, m.seed, outcome, m.prior)
     const todo = [...due].map(([to, lamports]) => ({ to, lamports: lamports - (m.paid[to] ?? 0) })).filter((x) => x.lamports > 0)
     const memo = encodePayout(m.id, outcome, finalReserve)
     if (todo.length === 0 && !m.resolution) {
@@ -90,7 +100,7 @@ export async function resolveDue(): Promise<{ id: string; outcome: string; paid:
 function owedLeft(m: Market) {
   if (!m.resolution) return []
   const bets: BetLike[] = m.bets.map((b) => ({ wallet: b.wallet, side: b.side, lamports: b.lamports, late: b.late }))
-  return [...computePayouts(bets, m.seed, m.resolution.outcome)].filter(([w, v]) => v - (m.paid[w] ?? 0) > 0)
+  return [...computePayouts(bets, m.seed, m.resolution.outcome, m.prior)].filter(([w, v]) => v - (m.paid[w] ?? 0) > 0)
 }
 
 /** One serialized pass: resolve, then open. Safe to call from many requests at once. */
@@ -111,7 +121,7 @@ export async function faucet(wallet: string) {
   const to = new PublicKey(wallet).toBase58() // throws on garbage
   const c = connection()
   const bal = await c.getBalance(new PublicKey(to), 'confirmed')
-  if (bal >= cfg.faucetBelowLamports) return { sent: 0, reason: 'You already have play SOL.' }
+  if (bal >= cfg.faucetBelowLamports) return { sent: 0, reason: `You already have enough play SOL (${(bal / 1e9).toFixed(2)}). Go place a bet.` }
   const ledger = await loadLedger(0)
   const recent = ledger.faucet.filter((f) => f.wallet === to && now() - f.time < 86400).length
   if (recent >= cfg.faucetPerDay) return { sent: 0, reason: 'Daily play-SOL limit reached.' }

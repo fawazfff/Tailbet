@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { computePayouts, decideOutcome, pools, quote } from '../lib/math.js'
+import { computePayouts, decideOutcome, pools, quote, seedSplit, survivalPrior } from '../lib/math.js'
 
 const SEED = 50_000_000
 const bet = (wallet: string, side: 'Y' | 'N', lamports: number, late = false) => ({ wallet, side, lamports, late })
@@ -55,5 +55,25 @@ describe('pari-mutuel maths', () => {
     expect(decideOutcome(10_000, 6_000, 0.5)).toBe('Y')
     expect(decideOutcome(10_000, 4_999, 0.5)).toBe('N')
     expect(decideOutcome(10_000, 0, 0.5)).toBe('N')
+  })
+})
+
+describe('opening odds from CoinGecko data', () => {
+  it('splits the house seed by the prior and keeps the total', () => {
+    const s = seedSplit(50_000_000, 0.3)
+    expect(s.yes + s.no).toBe(100_000_000)
+    expect(s.yes).toBe(30_000_000)
+  })
+  it('makes risky coins pay more on survives and safe coins pay more on rugs', () => {
+    const risky = survivalPrior({ gtScore: 20, holders: 30, top10Pct: 90, mintAuthority: 'x', freezeAuthority: 'y' })
+    const solid = survivalPrior({ gtScore: 80, holders: 5000, top10Pct: 25, mintAuthority: null, freezeAuthority: null })
+    expect(risky).toBeLessThan(0.3)
+    expect(solid).toBeGreaterThan(0.6)
+    expect(quote([], 50_000_000, 'Y', 50_000_000, risky)).toBeGreaterThan(quote([], 50_000_000, 'Y', 50_000_000, solid))
+  })
+  it('pays total pool to the winning side whatever the prior', () => {
+    const bets = [bet('a', 'Y', 200_000_000)]
+    const owed = computePayouts(bets, SEED, 'Y', 0.2).get('a') ?? 0
+    expect(owed).toBeLessThanOrEqual(200_000_000 + 2 * SEED)
   })
 })

@@ -37,7 +37,7 @@ export function autopsy(m: Market): string | null {
 export async function marketView(m: Market, wallet?: string) {
   const open = isOpen(m)
   const status = m.resolution ? 'resolved' : open ? 'open' : 'closed'
-  const p = pools(toBets(m), m.seed)
+  const p = pools(toBets(m), m.seed, m.prior)
   const snap = m.resolution ? null : await live(m.pool)
   const mine = wallet ? m.bets.filter((b) => b.wallet === wallet) : []
   return {
@@ -53,10 +53,11 @@ export async function marketView(m: Market, wallet?: string) {
     status,
     l0: m.l0,
     seed: m.seed,
+    prior: m.prior,
     pools: p,
     bettors: new Set(m.bets.filter((b) => !b.late).map((b) => b.wallet)).size,
-    quoteYes: quote(toBets(m), m.seed, 'Y', cfg.minBetLamports * 5),
-    quoteNo: quote(toBets(m), m.seed, 'N', cfg.minBetLamports * 5),
+    quoteYes: quote(toBets(m), m.seed, 'Y', cfg.minBetLamports * 5, m.prior),
+    quoteNo: quote(toBets(m), m.seed, 'N', cfg.minBetLamports * 5, m.prior),
     live: snap
       ? {
           reserveUsd: snap.reserveUsd,
@@ -81,7 +82,7 @@ export function positions(markets: Market[], wallet: string) {
   for (const m of markets) {
     const mine = m.bets.filter((b) => b.wallet === wallet)
     if (!mine.length) continue
-    const due = m.resolution ? computePayouts(toBets(m), m.seed, m.resolution.outcome).get(wallet) ?? 0 : 0
+    const due = m.resolution ? computePayouts(toBets(m), m.seed, m.resolution.outcome, m.prior).get(wallet) ?? 0 : 0
     const staked = mine.reduce((s, b) => s + b.lamports, 0)
     let result: 'pending' | 'won' | 'lost' | 'refunded' = 'pending'
     if (m.resolution) result = m.resolution.outcome === 'V' ? 'refunded' : due > staked ? 'won' : due >= staked && due > 0 ? 'refunded' : 'lost'

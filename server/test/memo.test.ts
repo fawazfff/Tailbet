@@ -3,13 +3,14 @@ import { encodeBet, encodeMarket, encodePayout, parseMemo, marketId, safeSymbol 
 
 describe('memo format', () => {
   it('round-trips a market', () => {
-    const memo = encodeMarket({ pool: 'Pool1111111111111111111111111111111111111', baseToken: 'Tok', symbol: 'BO|NK', l0: 5123.7, createdAt: 100, deadline: 1000, seed: 5 })
+    const memo = encodeMarket({ pool: 'Pool1111111111111111111111111111111111111', baseToken: 'Tok', symbol: 'BO|NK', l0: 5123.7, createdAt: 100, deadline: 1000, seed: 5, prior: 0.62 })
     const p = parseMemo(memo)
     expect(p?.kind).toBe('market')
     if (p?.kind === 'market') {
       expect(p.spec.symbol).toBe('BONK')
       expect(p.spec.id).toBe(marketId('Pool1111111111111111111111111111111111111', 1000))
       expect(p.spec.l0).toBe(5124)
+      expect(p.spec.prior).toBeCloseTo(0.62)
     }
   })
   it('round-trips bets and payouts, tolerating the RPC length prefix', () => {
@@ -25,5 +26,9 @@ describe('memo format', () => {
   it('cleans symbols', () => {
     expect(safeSymbol('a|b c')).toBe('abc')
     expect(safeSymbol('')).toBe('?')
+  })
+  it('reads old markets without a prior as even odds', () => {
+    const p = parseMemo('tb1|m|PoolAddr|Tok|BONK|5000|100|1000|50000000')
+    expect(p?.kind === 'market' && p.spec.prior).toBe(0.5)
   })
 })
