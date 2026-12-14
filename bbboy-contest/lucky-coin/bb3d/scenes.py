@@ -112,22 +112,27 @@ def build_restaurant(sc):
 
 
 # ------------------------------------------------------------------ car showroom (shot 3c)
-def toy_car(loc=(0, 0, 0), color=(1.0, 0.55, 0.08)):
+def toy_car(loc=(0, 0, 0), color=(1.0, 0.5, 0.05)):
+    """Low, wide toy supercar: wedge body that hides the wheels in arches, bubble canopy, light bar."""
     root = empty("car", loc)
-    paint = mat("car_paint", color, rough=0.15, metal=1.0, coat=1.0)
-    glass = mat("car_glass", (0.01, 0.01, 0.015), rough=0.03, coat=1.0)
-    black = mat("tyre", (0.02, 0.02, 0.02), rough=0.8); rim = mat("rim", (0.9, 0.9, 0.92), rough=0.15, metal=1)
-    rbox("car_body", (3.0, 1.4, 0.42), (0, 0, 0.46), paint, root, bevel=0.2)
-    rbox("car_nose", (1.0, 1.3, 0.26), (1.35, 0, 0.38), paint, root, bevel=0.13)
-    rbox("car_cabin", (1.3, 1.1, 0.34), (-0.15, 0, 0.78), glass, root, bevel=0.16)
-    rbox("spoiler", (0.12, 1.3, 0.05), (-1.3, 0, 0.98), paint, root, bevel=0.02)
-    for sx in (-1.2, 1.2): rbox("spl", (0.06, 0.06, 0.25), (-1.3, sx * 0.45, 0.85), paint, root, bevel=0.01)
-    for x in (-0.85, 0.9):
-        for y in (-0.62, 0.62):
-            w = cyl("tyre", 0.3, 0.22, (x, y, 0.3), black, root); w.rotation_euler = (math.radians(90), 0, 0)
-            r = cyl("rim", 0.17, 0.24, (x, y, 0.3), rim, root); r.rotation_euler = (math.radians(90), 0, 0)
-    for y in (-0.42, 0.42):
-        uvsphere("headlight", 0.08, (1.82, y, 0.42), (0.5, 1.4, 0.7), mat("hl", (1, 1, 0.9), emit=(1, 0.95, 0.8), emit_strength=8), root)
+    paint = mat("car_paint", color, rough=0.18, metal=0.55, coat=1.0)
+    glass = mat("car_glass", (0.01, 0.012, 0.02), rough=0.02, coat=1.0)
+    black = mat("tyre", (0.02, 0.02, 0.02), rough=0.8); rim = mat("rim", (0.08, 0.08, 0.09), rough=0.2, metal=1)
+    trim = mat("car_trim", (0.02, 0.02, 0.025), rough=0.3)
+    rbox("car_body", (3.2, 1.6, 0.36), (0, 0, 0.42), paint, root, bevel=0.17)                 # main tub
+    rbox("car_hood", (1.3, 1.5, 0.22), (1.05, 0, 0.36), paint, root, bevel=0.1, rot=(0, 7, 0))  # wedge nose, sloping down
+    rbox("car_rear", (0.9, 1.62, 0.36), (-1.2, 0, 0.52), paint, root, bevel=0.15)
+    uvsphere("car_canopy", 0.5, (-0.15, 0, 0.62), (1.55, 1.05, 0.62), glass, root, cut_below=0.0)
+    rbox("car_skirt", (3.0, 1.64, 0.06), (0, 0, 0.24), trim, root, bevel=0.02)
+    rbox("car_wing", (0.3, 1.6, 0.04), (-1.5, 0, 0.88), paint, root, bevel=0.015)
+    for y in (-0.55, 0.55): rbox("wing_post", (0.06, 0.05, 0.18), (-1.5, y, 0.78), trim, root, bevel=0.01)
+    for x in (-1.0, 1.05):
+        for y in (-0.72, 0.72):
+            w = cyl("tyre", 0.27, 0.26, (x, y, 0.27), black, root); w.rotation_euler = (math.radians(90), 0, 0)
+            r = cyl("rim", 0.17, 0.28, (x, y, 0.27), rim, root); r.rotation_euler = (math.radians(90), 0, 0)
+    hl = mat("hl", (1, 1, 0.9), emit=(1, 0.95, 0.85), emit_strength=10)
+    for y in (-0.5, 0.5): rbox("headlight", (0.06, 0.4, 0.05), (1.68, y, 0.38), hl, root, bevel=0.02, rot=(0, 7, 0))
+    rbox("taillight", (0.05, 1.5, 0.05), (-1.66, 0, 0.6), mat("tl", (1, 0.05, 0.05), emit=(1, 0.05, 0.03), emit_strength=6), root, bevel=0.02)
     return root
 
 
@@ -165,12 +170,45 @@ def crowd(n=14, seed=4, center=(0, 0.2), r=(2.2, 3.4)):
     return out
 
 
-def sunset_sky(strength=1.6, sun=None):
+def sunset_sky(strength=1.6, sun=None, backdrop_y=None):
     sky(top=(0.12, 0.18, 0.5), horizon=(1.0, 0.38, 0.1), strength=strength, spread=0.12)
     w = bpy.context.scene.world.node_tree.nodes["Color Ramp"].color_ramp
     e = w.elements.new(0.05); e.color = (1.0, 0.55, 0.35, 1)          # pink-gold band just above the horizon
+    if backdrop_y:
+        sunset_backdrop(backdrop_y, sun)
+
+
+def sunset_backdrop(y, sun=None, seed=2):
+    """Painted sunset card behind the skyline: gold horizon to violet-blue top, a low sun with a halo, lit clouds."""
+    m = bpy.data.materials.new("sunset_card"); m.use_nodes = True; nt = m.node_tree; N = nt.nodes
+    em = N.new("ShaderNodeEmission"); tc = N.new("ShaderNodeTexCoord"); sep = N.new("ShaderNodeSeparateXYZ"); ramp = N.new("ShaderNodeValToRGB")
+    cr = ramp.color_ramp
+    cr.elements[0].position = 0.0; cr.elements[0].color = (1.0, 0.55, 0.12, 1)
+    cr.elements[1].position = 1.0; cr.elements[1].color = (0.08, 0.1, 0.32, 1)
+    for p, col in ((0.18, (1.0, 0.35, 0.18, 1)), (0.42, (0.62, 0.22, 0.42, 1)), (0.7, (0.22, 0.18, 0.45, 1))):
+        e = cr.elements.new(p); e.color = col
+    nt.links.new(tc.outputs["Generated"], sep.inputs[0]); nt.links.new(sep.outputs["Z"], ramp.inputs["Fac"])
+    nt.links.new(ramp.outputs["Color"], em.inputs["Color"]); em.inputs["Strength"].default_value = 1.0
+    nt.links.new(em.outputs[0], N["Material Output"].inputs["Surface"])
+    card = slab("sunset_card", (260, 0.2, 70), (0, y, 30), m)
+    rnd = random.Random(seed)
     if sun:
-        uvsphere("sun_disc", sun[3], sun[:3], (1, 1, 1), mat("sun_disc", (1, 0.7, 0.3), emit=(1.0, 0.6, 0.2), emit_strength=6))
+        sx, sz, sr = sun
+        uvsphere("sun_disc", sr, (sx, y - 2, sz), (1, 0.2, 1), mat("sun_disc", (1, 0.8, 0.4), emit=(1.0, 0.78, 0.4), emit_strength=8))
+        halo = bpy.data.materials.new("halo"); halo.use_nodes = True; hn = halo.node_tree.nodes
+        he = hn.new("ShaderNodeEmission"); he.inputs["Color"].default_value = (1.0, 0.5, 0.15, 1); he.inputs["Strength"].default_value = 1.2
+        hg = hn.new("ShaderNodeTexGradient"); hg.gradient_type = "SPHERICAL"
+        hmx = hn.new("ShaderNodeMixShader"); tr = hn.new("ShaderNodeBsdfTransparent")
+        htc = hn.new("ShaderNodeTexCoord")
+        halo.node_tree.links.new(htc.outputs["Object"], hg.inputs["Vector"])
+        halo.node_tree.links.new(hg.outputs["Fac"], hmx.inputs[0]); halo.node_tree.links.new(tr.outputs[0], hmx.inputs[1]); halo.node_tree.links.new(he.outputs[0], hmx.inputs[2])
+        halo.node_tree.links.new(hmx.outputs[0], hn["Material Output"].inputs["Surface"])
+        h = slab("sun_halo", (2, 0.01, 2), (sx, y - 1, sz), halo); h.scale = (sr * 2.2, 1, sr * 2.2)
+    cm = mat("cloud", (1.0, 0.62, 0.5), emit=(1.0, 0.5, 0.42), emit_strength=0.9, rough=0.9)
+    for k in range(9):
+        cx, cz = rnd.uniform(-70, 70), rnd.uniform(14, 34)
+        for j in range(4):
+            uvsphere("cloud", rnd.uniform(3, 6), (cx + j * rnd.uniform(3, 5), y - 3 - j * 0.3, cz + rnd.uniform(-0.8, 0.8)), (2.2, 0.3, 0.55), cm)
 
 
 def build_dance(sc):
@@ -186,7 +224,7 @@ def build_dance(sc):
 
 
 def build_rooftop(sc):
-    sunset_sky(0.75, sun=(-6, 120, 7, 6))
+    sunset_sky(0.75, sun=(9, 11, 4.5), backdrop_y=90)
     sc.view_settings.look = "AgX - Punchy"; sc.view_settings.exposure = 0.6
     slab("roof", (16, 12, 0.2), (0, 2, -0.1), mat("roof_tiles", (0.32, 0.2, 0.15), rough=0.8))
     slab("parapet", (16, 0.4, 0.5), (0, 3.6, 0.25), mat("brick", (0.45, 0.2, 0.12), rough=0.8))

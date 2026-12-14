@@ -56,7 +56,7 @@ def shot(name):
         cam = Cam(lens=28, fstop=5.6); cam.key(1, (0.3, -4.0, 1.3), (0.2, 1.0, 1.0))
     elif name == "rooftop":
         d = S.build_rooftop(sc)
-        bb = build_bb(); bb.apply(loc=(-1.05, 0.25, 0), rot_z=20, hands=((-0.6, -0.2, 0.6), (0.45, -0.25, 0.75)), happy=True, mouth="smile")
+        bb = build_bb(); bb.apply(loc=(-1.15, 0.25, 0), rot_z=20, hands=((-0.6, -0.2, 0.6), (0.45, -0.25, 0.75)), happy=True, mouth="smile")
         p = Pip(); p.apply(loc=(1.0, 0.0, 0.0), rot_z=-30, happy=True, strum=0.3)
         hat = busk_hat((0.3, -0.75, 0.0))
         hero_rims(("BB", "Pip"), center=(0, 0.2, 1.0), warm=1500, cool=900)
