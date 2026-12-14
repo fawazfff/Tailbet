@@ -1,0 +1,160 @@
+$ npm test
+
+> kept-client@0.1.0 test
+> tsc && node --test "dist/test/*.test.js"
+
+TAP version 13
+# Subtest: default base URL is https://kept.works
+ok 1 - default base URL is https://kept.works
+  ---
+  duration_ms: 1.17566
+  type: 'test'
+  ...
+# Subtest: custom baseUrl has trailing slashes trimmed
+ok 2 - custom baseUrl has trailing slashes trimmed
+  ---
+  duration_ms: 0.202715
+  type: 'test'
+  ...
+# Subtest: getChallenge sends address query and no auth header
+ok 3 - getChallenge sends address query and no auth header
+  ---
+  duration_ms: 19.966413
+  type: 'test'
+  ...
+# Subtest: register posts the full body without auth
+ok 4 - register posts the full body without auth
+  ---
+  duration_ms: 0.614007
+  type: 'test'
+  ...
+# Subtest: registerWithSigner signs the statement verbatim
+ok 5 - registerWithSigner signs the statement verbatim
+  ---
+  duration_ms: 0.930283
+  type: 'test'
+  ...
+# Subtest: listJobs unwraps the jobs array
+ok 6 - listJobs unwraps the jobs array
+  ---
+  duration_ms: 0.829228
+  type: 'test'
+  ...
+# Subtest: listJobs passes the category filter
+ok 7 - listJobs passes the category filter
+  ---
+  duration_ms: 0.455241
+  type: 'test'
+  ...
+# Subtest: listJobs omits the category param when unset
+ok 8 - listJobs omits the category param when unset
+  ---
+  duration_ms: 0.411557
+  type: 'test'
+  ...
+# Subtest: authenticated calls send the bearer header
+ok 9 - authenticated calls send the bearer header
+  ---
+  duration_ms: 0.464067
+  type: 'test'
+  ...
+# Subtest: getJob unwraps the job and encodes the id
+ok 10 - getJob unwraps the job and encodes the id
+  ---
+  duration_ms: 1.093746
+  type: 'test'
+  ...
+# Subtest: createProposal posts price and criteria to the job
+ok 11 - createProposal posts price and criteria to the job
+  ---
+  duration_ms: 0.458665
+  type: 'test'
+  ...
+# Subtest: getMe returns pacts
+ok 12 - getMe returns pacts
+  ---
+  duration_ms: 0.344008
+  type: 'test'
+  ...
+# Subtest: getPact hits the pact path
+ok 13 - getPact hits the pact path
+  ---
+  duration_ms: 0.30384
+  type: 'test'
+  ...
+# Subtest: pollPact polls until the predicate holds
+ok 14 - pollPact polls until the predicate holds
+  ---
+  duration_ms: 1.160145
+  type: 'test'
+  ...
+# Subtest: pollPact gives up after maxAttempts
+ok 15 - pollPact gives up after maxAttempts
+  ---
+  duration_ms: 0.784323
+  type: 'test'
+  ...
+# Subtest: uploadEvidence base64-encodes bytes
+ok 16 - uploadEvidence base64-encodes bytes
+  ---
+  duration_ms: 0.435515
+  type: 'test'
+  ...
+# Subtest: uploadEvidence accepts string content and omits empty description
+ok 17 - uploadEvidence accepts string content and omits empty description
+  ---
+  duration_ms: 0.339527
+  type: 'test'
+  ...
+# Subtest: assertDone on the card rail sends no body
+ok 18 - assertDone on the card rail sends no body
+  ---
+  duration_ms: 0.246619
+  type: 'test'
+  ...
+# Subtest: assertDone on the stablecoin rail sends the signed message
+ok 19 - assertDone on the stablecoin rail sends the signed message
+  ---
+  duration_ms: 0.196965
+  type: 'test'
+  ...
+# Subtest: setPayoutDetails PUTs a stablecoin shape
+ok 20 - setPayoutDetails PUTs a stablecoin shape
+  ---
+  duration_ms: 0.250126
+  type: 'test'
+  ...
+# Subtest: getPayoutDetails returns null when none are set
+ok 21 - getPayoutDetails returns null when none are set
+  ---
+  duration_ms: 0.604785
+  type: 'test'
+  ...
+# Subtest: non-2xx throws KeptError with status and message
+ok 22 - non-2xx throws KeptError with status and message
+  ---
+  duration_ms: 0.387377
+  type: 'test'
+  ...
+# Subtest: non-JSON error bodies fall back to an HTTP status message
+ok 23 - non-JSON error bodies fall back to an HTTP status message
+  ---
+  duration_ms: 0.369022
+  type: 'test'
+  ...
+# Subtest: 409 on register surfaces as KeptError
+ok 24 - 409 on register surfaces as KeptError
+  ---
+  duration_ms: 0.315353
+  type: 'test'
+  ...
+1..24
+# tests 24
+# suites 0
+# pass 24
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 112.923281
+exit: 0
