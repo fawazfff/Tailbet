@@ -9,16 +9,17 @@ from sets import fresh, world, light, Cam, street, coin
 
 out = sys.argv[1]; first, last = (int(sys.argv[2]), int(sys.argv[3])) if len(sys.argv) > 3 else (1, 240)
 sc = fresh(); sc.frame_start, sc.frame_end = 1, 240
-world((0.22, 0.27, 0.36), 1.1)
-street()
+from look import sky, neon_signs, hero_rims, rich_gold, night_grade
+sky(); night_grade(sc)
+street(); neon_signs()
 light("key", "AREA", (-2.5, -4.0, 3.5), 380, color=(0.85, 0.9, 1.0), size=3, target=(0, 0, 1.0))
 light("fill", "AREA", (3.0, -3.0, 1.5), 90, color=(0.8, 0.85, 1.0), size=3, target=(0, 0, 1.0))
-light("rim", "AREA", (1.8, 2.6, 3.2), 900, color=(1.0, 0.72, 0.42), size=2, target=(0, 0, 1.3))
-light("rim2", "AREA", (-2.2, 2.4, 2.6), 600, color=(0.6, 0.75, 1.0), size=2, target=(0, 0, 1.3))
+
 
 bb = build_bb()
 c = coin(loc=(3.6, -0.62, 0.13))
-cam = Cam(lens=35, fstop=2.2)
+cam = Cam(lens=35, fstop=5.6)
+hero_rims(("BB", "coin", "glyph")); rich_gold()
 
 R = 0.13
 def coin_key(f, loc, roll=None, tilt=0.0):
@@ -62,7 +63,7 @@ for f in range(100, 241, 2):
 # glint when he looks at it
 gl = bpy.data.materials["coin_gold"].node_tree.nodes["Principled BSDF"]
 gl.inputs["Emission Color"].default_value = (1, 0.8, 0.4, 1)
-for f, v in [(1, 0), (138, 0), (143, 1.0), (160, 0.12), (240, 0.1)]:
+for f, v in [(1, 0), (138, 0), (143, 0.45), (160, 0.08), (240, 0.06)]:
     gl.inputs["Emission Strength"].default_value = v; gl.inputs["Emission Strength"].keyframe_insert("default_value", frame=f)
 
 # --- camera
@@ -75,7 +76,8 @@ cam.key(240, (0.4, -3.0, 1.45), (0.26, -0.4, 1.3))
 
 os.makedirs(out, exist_ok=True)
 import time
-for f in range(first, last + 1):
+FR = [int(x) for x in os.environ["FRAMES"].split(",")] if os.environ.get("FRAMES") else range(first, last + 1)
+for f in FR:
     t0 = time.time()
     sc.frame_set(f); sc.render.filepath = os.path.join(out, f"f{f:04d}.png")
     bpy.ops.render.render(write_still=True)

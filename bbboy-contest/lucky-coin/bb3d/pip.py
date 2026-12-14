@@ -6,7 +6,7 @@ from model import mat, link, empty, uvsphere, rbox, tube, eye_material
 class Pip:
     def __init__(self, name="Pip"):
         silver = mat("pip_silver", (0.72, 0.74, 0.78), rough=0.28, metal=0.6)
-        gold = mat("pip_gold", (1.0, 0.68, 0.22), rough=0.5)
+        gold = mat("pip_gold", (1.0, 0.48, 0.04), rough=0.42, metal=0.25)
         wood = mat("uke_wood", (0.45, 0.22, 0.08), rough=0.45)
         dark = mat("uke_dark", (0.05, 0.03, 0.02), rough=0.5)
         white = mat("bb_white", (0.9, 0.9, 0.89), rough=0.5)
@@ -65,12 +65,30 @@ class Pip:
         self.mouth.keyframe_insert("scale", frame=f); self.smile.keyframe_insert("scale", frame=f)
         prefs.keyframe_new_interpolation_type = prev
 
+def cyl(name, r, h, loc, m, parent=None, r2=None, segs=40, open_top=False):
+    import bmesh
+    me = bpy.data.meshes.new(name); bm = bmesh.new()
+    bmesh.ops.create_cone(bm, cap_ends=True, segments=segs, radius1=r, radius2=r2 if r2 is not None else r, depth=h)
+    if open_top:
+        top = [f for f in bm.faces if f.calc_center_median().z > h / 2 - 1e-4 and len(f.verts) > 4]
+        bmesh.ops.delete(bm, geom=top, context="FACES")
+    bm.to_mesh(me); bm.free()
+    for p in me.polygons: p.use_smooth = True
+    me.materials.append(m)
+    o = bpy.data.objects.new(name, me); link(o, parent); o.location = loc
+    o.modifiers.new("solid", "SOLIDIFY").thickness = 0.012
+    bv = o.modifiers.new("bev", "BEVEL"); bv.width = 0.006; bv.segments = 2
+    return o
+
 def busk_hat(loc=(0, 0, 0)):
-    """Upside-down black hat with a gold band (coins can be dropped in)."""
-    black = mat("hat_black", (0.02, 0.02, 0.025), rough=0.6)
-    gold = mat("pip_gold", (1.0, 0.68, 0.22), rough=0.5)
+    """Upside-down round top hat (open crown up) with a gold band, so coins can be dropped in."""
+    black = mat("hat_black", (0.02, 0.02, 0.025), rough=0.55)
+    gold = mat("pip_gold", (1.0, 0.48, 0.04), rough=0.42, metal=0.25)
     root = empty("hat", loc)
-    rbox("hat_crown", (0.3, 0.3, 0.16), (0, 0, 0.08), black, root, bevel=0.1)
-    rbox("hat_band", (0.31, 0.31, 0.04), (0, 0, 0.13), gold, root, bevel=0.03)
-    rbox("hat_brim", (0.46, 0.46, 0.025), (0, 0, 0.16), black, root, bevel=0.012)
+    cyl("hat_crown", 0.16, 0.22, (0, 0, 0.11), black, root, r2=0.17, open_top=True)   # crown down, open end up
+    cyl("hat_band", 0.172, 0.05, (0, 0, 0.185), gold, root, r2=0.174)
+    bpy.ops.mesh.primitive_torus_add(major_radius=0.225, minor_radius=0.055, major_segments=48, minor_segments=12, location=(0, 0, 0.222))
+    br = bpy.context.active_object; br.name = "hat_brim"; br.scale = (1, 1, 0.28); br.data.materials.append(black)
+    for p in br.data.polygons: p.use_smooth = True
+    br.parent = root
     return root
