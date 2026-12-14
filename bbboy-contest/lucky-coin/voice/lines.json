@@ -1,0 +1,87 @@
+{
+ "vo01": {
+  "who": "nar",
+  "text": "This is BB Boy. Rent is due, the fridge is empty... and his wallet is mostly air.",
+  "dur": 6.1
+ },
+ "vo02": {
+  "who": "nar",
+  "text": "Then, one rainy morning, luck rolled right up to his sneakers. One gold coin.",
+  "dur": 5.29
+ },
+ "vo03": {
+  "who": "nar",
+  "text": "He had big plans. Designer sneakers. A five-star dinner. A shiny new car.",
+  "dur": 5.42
+ },
+ "vo04": {
+  "who": "nar",
+  "text": "Turns out... one coin doesn't go very far.",
+  "dur": 3.18
+ },
+ "vo05": {
+  "who": "nar",
+  "text": "Then he heard it. A tiny musician, playing his heart out... to absolutely no one.",
+  "dur": 5.55
+ },
+ "vo06": {
+  "who": "nar",
+  "text": "BB Boy looked at his coin. Then at the empty hat. And he let it go.",
+  "dur": 5.33
+ },
+ "vo07": {
+  "who": "nar",
+  "text": "And something funny happened. He danced. Badly. People stopped. People laughed. And then... people gave.",
+  "dur": 6.63
+ },
+ "vo08": {
+  "who": "nar",
+  "text": "They split it right down the middle. Two bowls of noodles, one new friend... and the richest night of his life.",
+  "dur": 7.06
+ },
+ "bb_hm": {
+  "who": "bb",
+  "text": "Bah doo bwee?",
+  "dur": 1.42
+ },
+ "bb_what": {
+  "who": "bb",
+  "text": "Moo? Bwa bwa!",
+  "dur": 2.35
+ },
+ "bb_rich": {
+  "who": "bb",
+  "text": "Rich?!",
+  "dur": 0.87
+ },
+ "bb_ohno": {
+  "who": "bb",
+  "text": "Aww... buh buh buh.",
+  "dur": 1.39
+ },
+ "bb_hey": {
+  "who": "bb",
+  "text": "Ba ba ba! Hee hee!",
+  "dur": 1.6
+ },
+ "bb_noodles": {
+  "who": "bb",
+  "text": "Noodles!",
+  "dur": 1.07
+ },
+ "bb_mmm": {
+  "who": "bb",
+  "text": "Mmm, nom nom nom.",
+  "dur": 1.92
+ },
+ "pip_thanks": {
+  "who": "pip",
+  "text": "Thank you!",
+  "dur": 0.68
+ },
+ "pip_go": {
+  "who": "pip",
+  "text": "Let's go!",
+  "dur": 0.7
+ }
+}

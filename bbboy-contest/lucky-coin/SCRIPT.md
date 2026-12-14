@@ -61,3 +61,12 @@ with the full hat between them. BB Boy closes his eyes and gives a big gold smil
 Light lo-fi music that starts sad and rainy, turns upbeat at the dance, and goes warm at the end. Sound effects:
 rain, a coin *ting*, a door slam, a car alarm, the ukulele, crowd laughter, coins clinking.
 Your narration sits on top, and the music dips under it.
+
+---
+
+## Voice plan (AI, Kokoro, free)
+- **Narrator:** `am_michael`, warm male storyteller, speed 0.9. Lines vo01–vo08 above, about 44 s in total.
+- **BB Boy:** cute high-pitched babble (`af_nicole` pitched +5 semitones): `bb_hm` "Bah doo bwee?" (confused), `bb_what`, `bb_rich` "Rich?!" (coin shock), `bb_ohno` (price tag), `bb_hey` (dance giggle), `bb_noodles` "Noodles!", `bb_mmm` (eating).
+- **Pip:** `pip_thanks` "Thank you!" (after the coin), `pip_go` "Let's go!" (dance start).
+- Generate with `python voice/make_voice.py <kokoro model dir> voice/`. English subtitles: `voice/narration.srt` (times are the narrator starts above).
+- Music: `real-music` skill (CC0 real strings, piano, harp, glockenspiel). SFX: earshot / Freesound CC0 via sfxwright, with licence records kept.
