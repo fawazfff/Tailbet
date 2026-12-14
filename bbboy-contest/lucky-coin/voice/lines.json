@@ -1,18 +1,28 @@
 {
  "vo01": {
   "who": "nar",
-  "text": "This is BB Boy. Rent is due, the fridge is empty... and his wallet is mostly air.",
-  "dur": 6.1
+  "text": "Morning. BB Boy woke up hungry. The fridge was empty... and his wallet? Mostly air.",
+  "dur": 6.14
  },
  "vo02": {
   "who": "nar",
-  "text": "Then, one rainy morning, luck rolled right up to his sneakers. One gold coin.",
-  "dur": 5.29
+  "text": "But on his way out, in the rain, luck rolled right up to his sneakers. One gold coin.",
+  "dur": 5.89
  },
- "vo03": {
+ "vo03a": {
   "who": "nar",
-  "text": "He had big plans. Designer sneakers. A five-star dinner. A shiny new car.",
-  "dur": 5.42
+  "text": "He had big plans. First, designer sneakers.",
+  "dur": 3.29
+ },
+ "vo03b": {
+  "who": "nar",
+  "text": "Then, a five-star dinner.",
+  "dur": 1.81
+ },
+ "vo03c": {
+  "who": "nar",
+  "text": "And a shiny new car.",
+  "dur": 1.79
  },
  "vo04": {
   "who": "nar",
@@ -21,13 +31,13 @@
  },
  "vo05": {
   "who": "nar",
-  "text": "Then he heard it. A tiny musician, playing his heart out... to absolutely no one.",
-  "dur": 5.55
+  "text": "That evening, he heard music. A tiny guitarist, playing his heart out... to absolutely no one.",
+  "dur": 6.63
  },
  "vo06": {
   "who": "nar",
-  "text": "BB Boy looked at his coin. Then at the empty hat. And he let it go.",
-  "dur": 5.33
+  "text": "BB Boy looked at his coin. Then at the empty guitar case. And he let it go.",
+  "dur": 6.1
  },
  "vo07": {
   "who": "nar",
@@ -36,52 +46,62 @@
  },
  "vo08": {
   "who": "nar",
-  "text": "They split it right down the middle. Two bowls of noodles, one new friend... and the richest night of his life.",
-  "dur": 7.06
+  "text": "By sunset, they split it right down the middle. Two bowls of noodles, one new friend... and the richest day of his life.",
+  "dur": 7.94
  },
- "bb_hm": {
+ "bb_hungry": {
   "who": "bb",
-  "text": "Bah doo bwee?",
-  "dur": 1.42
- },
- "bb_what": {
-  "who": "bb",
-  "text": "Moo? Bwa bwa!",
-  "dur": 2.35
+  "text": "So hungry...",
+  "dur": 0.95
  },
  "bb_rich": {
   "who": "bb",
   "text": "Rich?!",
-  "dur": 0.87
+  "dur": 0.56
  },
  "bb_ohno": {
   "who": "bb",
-  "text": "Aww... buh buh buh.",
-  "dur": 1.39
+  "text": "Oh no!",
+  "dur": 0.69
  },
- "bb_hey": {
+ "bb_toomuch": {
   "who": "bb",
-  "text": "Ba ba ba! Hee hee!",
-  "dur": 1.6
+  "text": "Too much!",
+  "dur": 0.68
+ },
+ "bb_nonono": {
+  "who": "bb",
+  "text": "Oh no, no, no!",
+  "dur": 0.9
+ },
+ "bb_aww": {
+  "who": "bb",
+  "text": "Aww...",
+  "dur": 0.67
+ },
+ "bb_hee": {
+  "who": "bb",
+  "text": "Hee hee! Ba ba ba!",
+  "dur": 1.36
  },
  "bb_noodles": {
   "who": "bb",
   "text": "Noodles!",
-  "dur": 1.07
+  "dur": 0.65
  },
  "bb_mmm": {
   "who": "bb",
-  "text": "Mmm, nom nom nom.",
-  "dur": 1.92
+  "text": "Mmm! So good!",
+  "dur": 1.47
  },
  "pip_thanks": {
   "who": "pip",
   "text": "Thank you!",
-  "dur": 0.68
+  "dur": 1.1
  },
  "pip_go": {
   "who": "pip",
   "text": "Let's go!",
-  "dur": 0.7
+  "dur": 1.15
  }
 }

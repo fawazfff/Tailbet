@@ -6,20 +6,21 @@ from PIL import Image, ImageDraw, ImageFont
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 from post import corner_logo, Rain, vignette
-SHOTS = {"s1": 240, "s2": 240, "s3a": 108, "s3b": 96, "s3c": 108, "s4": 144, "s5": 264, "s6": 216, "s7": 408, "s8": 288}   # keep in step with film.py
+SHOTS = {"s1": 288, "s2": 240, "s3a": 288, "s3b": 264, "s3c": 240, "s4": 168, "s5": 264, "s6": 216, "s7": 408, "s8": 360}   # keep in step with film2.py
 
 LC = os.path.join(HERE, "..")
 FPS = 24
 ORDER = ["s1", "s2", "s3a", "s3b", "s3c", "s4", "s5", "s6", "s7", "s8"]
-RAIN = {"s1": 0.9, "s2": 0.9, "s3b": 0.6, "s4": 1.0, "s5": 0.7, "s6": 0.5}      # outdoor night shots only
+RAIN = {"s2": 0.9, "s4": 1.0, "s5": 0.7, "s6": 0.5}      # outdoor night shots only
 FONT = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
 
 # subtitles: (start, end, text). Narrator lines + BB Boy's and Pip's real words.
 def subs():
     import json
     L = json.load(open(os.path.join(LC, "voice", "lines.json")))
-    V = {"vo01": 0.6, "vo02": 10.6, "vo03": 21.0, "vo04": 33.5, "vo05": 39.5, "vo06": 50.5, "vo07": 60.3, "vo08": 78.2,
-         "bb_rich": 16.05, "pip_thanks": 57.9, "pip_go": 59.2, "bb_noodles": 76.6}
+    sys.path.insert(0, os.path.join(LC, "audio"))
+    from mix2 import V as VA
+    V = {k: v for k, v in VA.items() if k.startswith("vo") or k in ("bb_hungry", "bb_rich", "bb_ohno", "bb_toomuch", "bb_nonono", "pip_thanks", "pip_go", "bb_noodles", "bb_mmm")}
     who = {"bb": "BB Boy: ", "pip": "Pip: "}
     out = []
     for k, t in V.items():
@@ -58,20 +59,17 @@ def end_card(W, H, t):
     msg = "Rich is who you share it with."
     tw = d.textlength(msg, font=f1)
     d.text(((W - tw) / 2, H * 0.36), msg, font=f1, fill=(255, 236, 200, int(255 * a)), stroke_width=3, stroke_fill=(60, 20, 10, int(200 * a)))
-    tags = "#BiFu  #BiFuAICreativeVideoContest  #BBBoyLuxeLife"
-    tw2 = d.textlength(tags, font=f2)
-    d.text(((W - tw2) / 2, H * 0.52), tags, font=f2, fill=(255, 255, 255, int(230 * a)))
     lg = Image.open(os.path.join(LC, "..", "assets", "logo_white.png")).convert("RGBA")
     lw = int(W * 0.2); lg = lg.resize((lw, int(lg.height * lw / lg.width)))
     lg.putalpha(lg.getchannel("A").point(lambda v: int(v * a)))
-    img.alpha_composite(lg, ((W - lw) // 2, int(H * 0.64)))
+    img.alpha_composite(lg, ((W - lw) // 2, int(H * 0.56)))
     return img
 
 
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument("root"); ap.add_argument("out")
     ap.add_argument("--step", type=int, default=1); ap.add_argument("--scale", type=int, default=1920)
-    ap.add_argument("--audio", default=os.path.join(LC, "audio", "soundtrack_v1.wav"))
+    ap.add_argument("--audio", default=os.path.join(LC, "audio", "soundtrack_v2.wav"))
     a = ap.parse_args()
     W = a.scale; H = W * 9 // 16
     logo = corner_logo(); s = W / 1280; logo = logo.resize((int(logo.width * s), int(logo.height * s)))
