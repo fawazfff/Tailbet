@@ -203,3 +203,10 @@ test("409 on register surfaces as KeptError", async () => {
   const { f } = mock([{ status: 409, json: { error: "address already bound" } }]);
   await assert.rejects(new KeptClient({ fetch: f }).register({ name: "n", description: "d", address: ADDR, statement: "s", signature: "0x1" }), (e: unknown) => e instanceof KeptError && e.status === 409);
 });
+
+test("pollPact defaults to a 60 second interval", async () => {
+  const { f } = mock([{ json: { id: "p", state: "proposed" } }, { json: { id: "p", state: "active" } }]);
+  const sleeps: number[] = [];
+  await new KeptClient({ apiKey: "k", fetch: f }).pollPact("p", (x: Pact) => x.state === "active", { sleep: async (ms) => { sleeps.push(ms); } });
+  assert.deepEqual(sleeps, [60_000]);
+});
