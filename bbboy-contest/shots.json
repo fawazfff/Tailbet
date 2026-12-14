@@ -1,0 +1,402 @@
+[
+ {
+  "id": "s01",
+  "scene": "1 Wake-up",
+  "pose": "assets/bbboy_pose1.png",
+  "background": "tiny grey apartment, one bed, cracked phone alarm",
+  "action": "BB Boy lies flat on a bed, eyes half open, alarm rings, he stares at the ceiling",
+  "voice": null,
+  "seconds": 4,
+  "prompt": "BB Boy lies flat on a bed, eyes half open, alarm rings, he stares at the ceiling, set in tiny grey apartment, one bed, cracked phone alarm, glossy 3D vinyl toy render, black square 'B'-shaped character with small devil horns, white eyes with heavy deadpan lids, tiny gold mouth, thin black tube limbs, white cartoon gloves, black-and-white high-top sneakers, black silver and gold palette, soft studio lighting, smooth slow camera"
+ },
+ {
+  "id": "s02",
+  "scene": "1 Wake-up",
+  "pose": "assets/bbboy_pose6.png",
+  "background": "tiny grey apartment, mailbox slot",
+  "action": "an envelope slides under the door, BB Boy side-eyes it",
+  "voice": null,
+  "seconds": 4,
+  "prompt": "an envelope slides under the door, BB Boy side-eyes it, set in tiny grey apartment, mailbox slot, glossy 3D vinyl toy render, black square 'B'-shaped character with small devil horns, white eyes with heavy deadpan lids, tiny gold mouth, thin black tube limbs, white cartoon gloves, black-and-white high-top sneakers, black silver and gold palette, soft studio lighting, smooth slow camera"
+ },
+ {
+  "id": "s03",
+  "scene": "1 Wake-up",
+  "pose": "assets/bbboy_pose2.png",
+  "background": "tiny grey apartment",
+  "action": "he opens it: a silver card reads RICH FOR A DAY, he reads it, no expression",
+  "voice": "Rich for a day. Sure.",
+  "seconds": 4,
+  "prompt": "he opens it: a silver card reads RICH FOR A DAY, he reads it, no expression, set in tiny grey apartment, glossy 3D vinyl toy render, black square 'B'-shaped character with small devil horns, white eyes with heavy deadpan lids, tiny gold mouth, thin black tube limbs, white cartoon gloves, black-and-white high-top sneakers, black silver and gold palette, soft studio lighting, smooth slow camera"
+ },
+ {
+  "id": "s04",
+  "scene": "1 Wake-up",
+  "pose": "assets/bbboy_pose5.png",
+  "background": "tiny grey apartment",
+  "action": "a silver wallet with a gold coin pops out of the envelope, his eyes go wide",
+  "voice": null,
+  "seconds": 4,
+  "prompt": "a silver wallet with a gold coin pops out of the envelope, his eyes go wide, set in tiny grey apartment, glossy 3D vinyl toy render, black square 'B'-shaped character with small devil horns, white eyes with heavy deadpan lids, tiny gold mouth, thin black tube limbs, white cartoon gloves, black-and-white high-top sneakers, black silver and gold palette, soft studio lighting, smooth slow camera"
+ },
+ {
+  "id": "s05",
+  "scene": "1 Wake-up",
+  "pose": "assets/bbboy_pose1.png",
+  "background": "tiny grey apartment, white flash",
+  "action": "he flips the gold coin, white flash, everything changes",
+  "voice": null,
+  "seconds": 4,
+  "prompt": "he flips the gold coin, white flash, everything changes, set in tiny grey apartment, white flash, glossy 3D vinyl toy render, black square 'B'-shaped character with small devil horns, white eyes with heavy deadpan lids, tiny gold mouth, thin black tube limbs, white cartoon gloves, black-and-white high-top sneakers, black silver and gold palette, soft studio lighting, smooth slow camera"
+ },
+ {
+  "id": "s06",
+  "scene": "2 Penthouse",
+  "pose": "assets/bbboy_pose3.png",
+  "background": "black marble penthouse, glass walls, city skyline at dawn",
+  "action": "BB Boy stands in the middle of a huge penthouse, looks around slowly",
+  "voice": null,
+  "seconds": 4,
+  "prompt": "BB Boy stands in the middle of a huge penthouse, looks around slowly, set in black marble penthouse, glass walls, city skyline at dawn, glossy 3D vinyl toy render, black square 'B'-shaped character with small devil horns, white eyes with heavy deadpan lids, tiny gold mouth, thin black tube limbs, white cartoon gloves, black-and-white high-top sneakers, black silver and gold palette, soft studio lighting, smooth slow camera"
+ },
+ {
+  "id": "s07",
+  "scene": "2 Penthouse",
+  "pose": "assets/bbboy_pose6.png",
+  "background": "penthouse dining table, silver cloche",
+  "action": "a robot butler lifts a cloche: a plate of gold coins, BB Boy stares at it",
+  "voice": "I wanted noodles.",
+  "seconds": 4,
+  "prompt": "a robot butler lifts a cloche: a plate of gold coins, BB Boy stares at it, set in penthouse dining table, silver cloche, glossy 3D vinyl toy render, black square 'B'-shaped character with small devil horns, white eyes with heavy deadpan lids, tiny gold mouth, thin black tube limbs, white cartoon gloves, black-and-white high-top sneakers, black silver and gold palette, soft studio lighting, smooth slow camera"
+ },
+ {
+  "id": "s08",
+  "scene": "2 Penthouse",
+  "pose": "assets/bbboy_pose2.png",
+  "background": "penthouse kitchen",
+  "action": "he pokes a gold coin with one glove, taps it, sighs",
+  "voice": null,
+  "seconds": 4,
+  "prompt": "he pokes a gold coin with one glove, taps it, sighs, set in penthouse kitchen, glossy 3D vinyl toy render, black square 'B'-shaped character with small devil horns, white eyes with heavy deadpan lids, tiny gold mouth, thin black tube limbs, white cartoon gloves, black-and-white high-top sneakers, black silver and gold palette, soft studio lighting, smooth slow camera"
+ },
+ {
+  "id": "s09",
+  "scene": "2 Penthouse",
+  "pose": "assets/bbboy_pose1.png",
+  "background": "penthouse, floor-to-ceiling window",
+  "action": "he stands at the window with hands on hips, city below, completely unimpressed",
+  "voice": null,
+  "seconds": 4,
+  "prompt": "he stands at the window with hands on hips, city below, completely unimpressed, set in penthouse, floor-to-ceiling window, glossy 3D vinyl toy render, black square 'B'-shaped character with small devil horns, white eyes with heavy deadpan lids, tiny gold mouth, thin black tube limbs, white cartoon gloves, black-and-white high-top sneakers, black silver and gold palette, soft studio lighting, smooth slow camera"
+ },
+ {
+  "id": "s10",
+  "scene": "2 Penthouse",
+  "pose": "assets/bbboy_pose4.png",
+  "background": "penthouse hallway",
+  "action": "the butler offers a gold remote, BB Boy side-eyes it and presses it, a wall opens",
+  "voice": null,
+  "seconds": 4,
+  "prompt": "the butler offers a gold remote, BB Boy side-eyes it and presses it, a wall opens, set in penthouse hallway, glossy 3D vinyl toy render, black square 'B'-shaped character with small devil horns, white eyes with heavy deadpan lids, tiny gold mouth, thin black tube limbs, white cartoon gloves, black-and-white high-top sneakers, black silver and gold palette, soft studio lighting, smooth slow camera"
+ },
+ {
+  "id": "s11",
+  "scene": "2 Penthouse",
+  "pose": "assets/bbboy_pose5.png",
+  "background": "walk-in closet full of sneakers",
+  "action": "the wall opens onto a sneaker wall, his eyes go wide for one second",
+  "voice": null,
+  "seconds": 4,
+  "prompt": "the wall opens onto a sneaker wall, his eyes go wide for one second, set in walk-in closet full of sneakers, glossy 3D vinyl toy render, black square 'B'-shaped character with small devil horns, white eyes with heavy deadpan lids, tiny gold mouth, thin black tube limbs, white cartoon gloves, black-and-white high-top sneakers, black silver and gold palette, soft studio lighting, smooth slow camera"
+ },
+ {
+  "id": "s12",
+  "scene": "3 Shopping",
+  "pose": "assets/bbboy_pose1.png",
+  "background": "luxury sneaker boutique, silver shelves",
+  "action": "BB Boy walks in, shelves of identical black and white high-tops",
+  "voice": null,
+  "seconds": 4,
+  "prompt": "BB Boy walks in, shelves of identical black and white high-tops, set in luxury sneaker boutique, silver shelves, glossy 3D vinyl toy render, black square 'B'-shaped character with small devil horns, white eyes with heavy deadpan lids, tiny gold mouth, thin black tube limbs, white cartoon gloves, black-and-white high-top sneakers, black silver and gold palette, soft studio lighting, smooth slow camera"
+ },
+ {
+  "id": "s13",
+  "scene": "3 Shopping",
+  "pose": "assets/bbboy_pose4.png",
+  "background": "boutique counter",
+  "action": "he points at every shelf, the shop owner faints",
+  "voice": "All of them.",
+  "seconds": 4,
+  "prompt": "he points at every shelf, the shop owner faints, set in boutique counter, glossy 3D vinyl toy render, black square 'B'-shaped character with small devil horns, white eyes with heavy deadpan lids, tiny gold mouth, thin black tube limbs, white cartoon gloves, black-and-white high-top sneakers, black silver and gold palette, soft studio lighting, smooth slow camera"
+ },
+ {
+  "id": "s14",
+  "scene": "3 Shopping",
+  "pose": "assets/bbboy_pose2.png",
+  "background": "boutique, mountain of shoe boxes",
+  "action": "he sits on a mountain of boxes wearing his same old pair",
+  "voice": "Same ones.",
+  "seconds": 4,
+  "prompt": "he sits on a mountain of boxes wearing his same old pair, set in boutique, mountain of shoe boxes, glossy 3D vinyl toy render, black square 'B'-shaped character with small devil horns, white eyes with heavy deadpan lids, tiny gold mouth, thin black tube limbs, white cartoon gloves, black-and-white high-top sneakers, black silver and gold palette, soft studio lighting, smooth slow camera"
+ },
+ {
+  "id": "s15",
+  "scene": "3 Shopping",
+  "pose": "assets/bbboy_pose6.png",
+  "background": "boutique exit",
+  "action": "he walks out, a line of porters carries boxes behind him",
+  "voice": null,
+  "seconds": 4,
+  "prompt": "he walks out, a line of porters carries boxes behind him, set in boutique exit, glossy 3D vinyl toy render, black square 'B'-shaped character with small devil horns, white eyes with heavy deadpan lids, tiny gold mouth, thin black tube limbs, white cartoon gloves, black-and-white high-top sneakers, black silver and gold palette, soft studio lighting, smooth slow camera"
+ },
+ {
+  "id": "s16",
+  "scene": "3 Shopping",
+  "pose": "assets/bbboy_pose3.png",
+  "background": "street at sunset",
+  "action": "he stops, looks at a street noodle cart across the road, then at the gold wallet",
+  "voice": null,
+  "seconds": 4,
+  "prompt": "he stops, looks at a street noodle cart across the road, then at the gold wallet, set in street at sunset, glossy 3D vinyl toy render, black square 'B'-shaped character with small devil horns, white eyes with heavy deadpan lids, tiny gold mouth, thin black tube limbs, white cartoon gloves, black-and-white high-top sneakers, black silver and gold palette, soft studio lighting, smooth slow camera"
+ },
+ {
+  "id": "s17",
+  "scene": "3 Shopping",
+  "pose": "assets/bbboy_pose1.png",
+  "background": "street",
+  "action": "the wallet buzzes, a glowing timer shows 11:59 left, he sighs and walks on",
+  "voice": null,
+  "seconds": 4,
+  "prompt": "the wallet buzzes, a glowing timer shows 11:59 left, he sighs and walks on, set in street, glossy 3D vinyl toy render, black square 'B'-shaped character with small devil horns, white eyes with heavy deadpan lids, tiny gold mouth, thin black tube limbs, white cartoon gloves, black-and-white high-top sneakers, black silver and gold palette, soft studio lighting, smooth slow camera"
+ },
+ {
+  "id": "s18",
+  "scene": "4 Cars",
+  "pose": "assets/bbboy_pose3.png",
+  "background": "black supercar on a coastal road",
+  "action": "BB Boy sits in a huge black supercar, only his horns and eyes visible over the dashboard",
+  "voice": null,
+  "seconds": 4,
+  "prompt": "BB Boy sits in a huge black supercar, only his horns and eyes visible over the dashboard, set in black supercar on a coastal road, glossy 3D vinyl toy render, black square 'B'-shaped character with small devil horns, white eyes with heavy deadpan lids, tiny gold mouth, thin black tube limbs, white cartoon gloves, black-and-white high-top sneakers, black silver and gold palette, soft studio lighting, smooth slow camera"
+ },
+ {
+  "id": "s19",
+  "scene": "4 Cars",
+  "pose": "assets/bbboy_pose4.png",
+  "background": "coastal road, fast",
+  "action": "the car speeds, his eyes slide left then right, no smile",
+  "voice": null,
+  "seconds": 4,
+  "prompt": "the car speeds, his eyes slide left then right, no smile, set in coastal road, fast, glossy 3D vinyl toy render, black square 'B'-shaped character with small devil horns, white eyes with heavy deadpan lids, tiny gold mouth, thin black tube limbs, white cartoon gloves, black-and-white high-top sneakers, black silver and gold palette, soft studio lighting, smooth slow camera"
+ },
+ {
+  "id": "s20",
+  "scene": "4 Cars",
+  "pose": "assets/bbboy_pose5.png",
+  "background": "superyacht deck at golden hour",
+  "action": "he stands on a silver yacht, a seagull steals a gold coin, his eyes go wide",
+  "voice": null,
+  "seconds": 4,
+  "prompt": "he stands on a silver yacht, a seagull steals a gold coin, his eyes go wide, set in superyacht deck at golden hour, glossy 3D vinyl toy render, black square 'B'-shaped character with small devil horns, white eyes with heavy deadpan lids, tiny gold mouth, thin black tube limbs, white cartoon gloves, black-and-white high-top sneakers, black silver and gold palette, soft studio lighting, smooth slow camera"
+ },
+ {
+  "id": "s21",
+  "scene": "4 Cars",
+  "pose": "assets/bbboy_pose2.png",
+  "background": "yacht deck",
+  "action": "he watches the seagull fly away with the coin and shrugs",
+  "voice": "Take it.",
+  "seconds": 4,
+  "prompt": "he watches the seagull fly away with the coin and shrugs, set in yacht deck, glossy 3D vinyl toy render, black square 'B'-shaped character with small devil horns, white eyes with heavy deadpan lids, tiny gold mouth, thin black tube limbs, white cartoon gloves, black-and-white high-top sneakers, black silver and gold palette, soft studio lighting, smooth slow camera"
+ },
+ {
+  "id": "s22",
+  "scene": "4 Cars",
+  "pose": "assets/bbboy_pose6.png",
+  "background": "private jet cabin",
+  "action": "he sits alone in a jet seat, champagne in a glass, he does not drink it",
+  "voice": null,
+  "seconds": 4,
+  "prompt": "he sits alone in a jet seat, champagne in a glass, he does not drink it, set in private jet cabin, glossy 3D vinyl toy render, black square 'B'-shaped character with small devil horns, white eyes with heavy deadpan lids, tiny gold mouth, thin black tube limbs, white cartoon gloves, black-and-white high-top sneakers, black silver and gold palette, soft studio lighting, smooth slow camera"
+ },
+ {
+  "id": "s23",
+  "scene": "4 Cars",
+  "pose": "assets/bbboy_pose1.png",
+  "background": "jet window with clouds",
+  "action": "he looks at the clouds, then at the empty seat next to him",
+  "voice": null,
+  "seconds": 4,
+  "prompt": "he looks at the clouds, then at the empty seat next to him, set in jet window with clouds, glossy 3D vinyl toy render, black square 'B'-shaped character with small devil horns, white eyes with heavy deadpan lids, tiny gold mouth, thin black tube limbs, white cartoon gloves, black-and-white high-top sneakers, black silver and gold palette, soft studio lighting, smooth slow camera"
+ },
+ {
+  "id": "s24",
+  "scene": "5 Party",
+  "pose": "assets/bbboy_pose3.png",
+  "background": "rooftop party at night, spotlights, crowd silhouettes",
+  "action": "a crowd cheers BB BOY, confetti falls, he stands still in the middle",
+  "voice": null,
+  "seconds": 4,
+  "prompt": "a crowd cheers BB BOY, confetti falls, he stands still in the middle, set in rooftop party at night, spotlights, crowd silhouettes, glossy 3D vinyl toy render, black square 'B'-shaped character with small devil horns, white eyes with heavy deadpan lids, tiny gold mouth, thin black tube limbs, white cartoon gloves, black-and-white high-top sneakers, black silver and gold palette, soft studio lighting, smooth slow camera"
+ },
+ {
+  "id": "s25",
+  "scene": "5 Party",
+  "pose": "assets/bbboy_pose2.png",
+  "background": "rooftop party",
+  "action": "a DJ points at him, he gives a tiny nod",
+  "voice": null,
+  "seconds": 4,
+  "prompt": "a DJ points at him, he gives a tiny nod, set in rooftop party, glossy 3D vinyl toy render, black square 'B'-shaped character with small devil horns, white eyes with heavy deadpan lids, tiny gold mouth, thin black tube limbs, white cartoon gloves, black-and-white high-top sneakers, black silver and gold palette, soft studio lighting, smooth slow camera"
+ },
+ {
+  "id": "s26",
+  "scene": "5 Party",
+  "pose": "assets/bbboy_pose4.png",
+  "background": "rooftop party",
+  "action": "crowd lifts him up, his legs dangle, face still deadpan",
+  "voice": null,
+  "seconds": 4,
+  "prompt": "crowd lifts him up, his legs dangle, face still deadpan, set in rooftop party, glossy 3D vinyl toy render, black square 'B'-shaped character with small devil horns, white eyes with heavy deadpan lids, tiny gold mouth, thin black tube limbs, white cartoon gloves, black-and-white high-top sneakers, black silver and gold palette, soft studio lighting, smooth slow camera"
+ },
+ {
+  "id": "s27",
+  "scene": "5 Party",
+  "pose": "assets/bbboy_pose6.png",
+  "background": "rooftop party, quieter",
+  "action": "he sits on the edge of the roof alone, music muffled behind him",
+  "voice": null,
+  "seconds": 4,
+  "prompt": "he sits on the edge of the roof alone, music muffled behind him, set in rooftop party, quieter, glossy 3D vinyl toy render, black square 'B'-shaped character with small devil horns, white eyes with heavy deadpan lids, tiny gold mouth, thin black tube limbs, white cartoon gloves, black-and-white high-top sneakers, black silver and gold palette, soft studio lighting, smooth slow camera"
+ },
+ {
+  "id": "s28",
+  "scene": "5 Party",
+  "pose": "assets/bbboy_pose1.png",
+  "background": "rooftop at night",
+  "action": "he looks at the city lights, slow push in",
+  "voice": null,
+  "seconds": 4,
+  "prompt": "he looks at the city lights, slow push in, set in rooftop at night, glossy 3D vinyl toy render, black square 'B'-shaped character with small devil horns, white eyes with heavy deadpan lids, tiny gold mouth, thin black tube limbs, white cartoon gloves, black-and-white high-top sneakers, black silver and gold palette, soft studio lighting, smooth slow camera"
+ },
+ {
+  "id": "s29",
+  "scene": "6 Vault",
+  "pose": "assets/bbboy_pose5.png",
+  "background": "glass house vault full of gold and silver B coins",
+  "action": "BB Boy opens a vault door, glittering glass house full of coins, eyes wide",
+  "voice": "Okay. That's a lot.",
+  "seconds": 4,
+  "prompt": "BB Boy opens a vault door, glittering glass house full of coins, eyes wide, set in glass house vault full of gold and silver B coins, glossy 3D vinyl toy render, black square 'B'-shaped character with small devil horns, white eyes with heavy deadpan lids, tiny gold mouth, thin black tube limbs, white cartoon gloves, black-and-white high-top sneakers, black silver and gold palette, soft studio lighting, smooth slow camera"
+ },
+ {
+  "id": "s30",
+  "scene": "6 Vault",
+  "pose": "assets/bbboy_pose3.png",
+  "background": "vault",
+  "action": "he dives into a pile of coins, splash of gold",
+  "voice": null,
+  "seconds": 4,
+  "prompt": "he dives into a pile of coins, splash of gold, set in vault, glossy 3D vinyl toy render, black square 'B'-shaped character with small devil horns, white eyes with heavy deadpan lids, tiny gold mouth, thin black tube limbs, white cartoon gloves, black-and-white high-top sneakers, black silver and gold palette, soft studio lighting, smooth slow camera"
+ },
+ {
+  "id": "s31",
+  "scene": "6 Vault",
+  "pose": "assets/bbboy_pose2.png",
+  "background": "vault, coins up to his chin",
+  "action": "he floats in coins, gold glints, face still flat",
+  "voice": null,
+  "seconds": 4,
+  "prompt": "he floats in coins, gold glints, face still flat, set in vault, coins up to his chin, glossy 3D vinyl toy render, black square 'B'-shaped character with small devil horns, white eyes with heavy deadpan lids, tiny gold mouth, thin black tube limbs, white cartoon gloves, black-and-white high-top sneakers, black silver and gold palette, soft studio lighting, smooth slow camera"
+ },
+ {
+  "id": "s32",
+  "scene": "6 Vault",
+  "pose": "assets/bbboy_pose1.png",
+  "background": "vault",
+  "action": "he sinks slowly into coins until only horns show",
+  "voice": null,
+  "seconds": 4,
+  "prompt": "he sinks slowly into coins until only horns show, set in vault, glossy 3D vinyl toy render, black square 'B'-shaped character with small devil horns, white eyes with heavy deadpan lids, tiny gold mouth, thin black tube limbs, white cartoon gloves, black-and-white high-top sneakers, black silver and gold palette, soft studio lighting, smooth slow camera"
+ },
+ {
+  "id": "s33",
+  "scene": "7 Midnight",
+  "pose": "assets/bbboy_pose6.png",
+  "background": "vault door, clock tower strikes twelve",
+  "action": "the wallet timer hits zero, bells ring, he looks at the wallet",
+  "voice": null,
+  "seconds": 4,
+  "prompt": "the wallet timer hits zero, bells ring, he looks at the wallet, set in vault door, clock tower strikes twelve, glossy 3D vinyl toy render, black square 'B'-shaped character with small devil horns, white eyes with heavy deadpan lids, tiny gold mouth, thin black tube limbs, white cartoon gloves, black-and-white high-top sneakers, black silver and gold palette, soft studio lighting, smooth slow camera"
+ },
+ {
+  "id": "s34",
+  "scene": "7 Midnight",
+  "pose": "assets/bbboy_pose5.png",
+  "background": "vault",
+  "action": "the gold coin turns to dust, the vault goes dark, his eyes go wide",
+  "voice": null,
+  "seconds": 4,
+  "prompt": "the gold coin turns to dust, the vault goes dark, his eyes go wide, set in vault, glossy 3D vinyl toy render, black square 'B'-shaped character with small devil horns, white eyes with heavy deadpan lids, tiny gold mouth, thin black tube limbs, white cartoon gloves, black-and-white high-top sneakers, black silver and gold palette, soft studio lighting, smooth slow camera"
+ },
+ {
+  "id": "s35",
+  "scene": "7 Midnight",
+  "pose": "assets/bbboy_pose1.png",
+  "background": "white flash",
+  "action": "flash, he lands on his bed in the tiny apartment, same alarm clock",
+  "voice": null,
+  "seconds": 4,
+  "prompt": "flash, he lands on his bed in the tiny apartment, same alarm clock, set in white flash, glossy 3D vinyl toy render, black square 'B'-shaped character with small devil horns, white eyes with heavy deadpan lids, tiny gold mouth, thin black tube limbs, white cartoon gloves, black-and-white high-top sneakers, black silver and gold palette, soft studio lighting, smooth slow camera"
+ },
+ {
+  "id": "s36",
+  "scene": "8 Twist",
+  "pose": "assets/bbboy_pose3.png",
+  "background": "tiny grey apartment, small table",
+  "action": "he sits at the table with a cup of instant noodles, steam rising",
+  "voice": null,
+  "seconds": 4,
+  "prompt": "he sits at the table with a cup of instant noodles, steam rising, set in tiny grey apartment, small table, glossy 3D vinyl toy render, black square 'B'-shaped character with small devil horns, white eyes with heavy deadpan lids, tiny gold mouth, thin black tube limbs, white cartoon gloves, black-and-white high-top sneakers, black silver and gold palette, soft studio lighting, smooth slow camera"
+ },
+ {
+  "id": "s37",
+  "scene": "8 Twist",
+  "pose": "assets/bbboy_pose4.png",
+  "background": "tiny apartment",
+  "action": "he finds one gold coin left in his glove, looks at it, sets it under the noodle cup as a coaster",
+  "voice": null,
+  "seconds": 4,
+  "prompt": "he finds one gold coin left in his glove, looks at it, sets it under the noodle cup as a coaster, set in tiny apartment, glossy 3D vinyl toy render, black square 'B'-shaped character with small devil horns, white eyes with heavy deadpan lids, tiny gold mouth, thin black tube limbs, white cartoon gloves, black-and-white high-top sneakers, black silver and gold palette, soft studio lighting, smooth slow camera"
+ },
+ {
+  "id": "s38",
+  "scene": "8 Twist",
+  "pose": "assets/bbboy_pose2.png",
+  "background": "tiny apartment",
+  "action": "he slurps the noodles, eyes closed, the gold mouth curves into a real smile",
+  "voice": "Best day ever.",
+  "seconds": 4,
+  "prompt": "he slurps the noodles, eyes closed, the gold mouth curves into a real smile, set in tiny apartment, glossy 3D vinyl toy render, black square 'B'-shaped character with small devil horns, white eyes with heavy deadpan lids, tiny gold mouth, thin black tube limbs, white cartoon gloves, black-and-white high-top sneakers, black silver and gold palette, soft studio lighting, smooth slow camera"
+ },
+ {
+  "id": "s39",
+  "scene": "8 Twist",
+  "pose": "assets/bbboy_pose1.png",
+  "background": "tiny apartment, window light warms up",
+  "action": "slow push in on his smile, the city outside looks warm and golden",
+  "voice": null,
+  "seconds": 4,
+  "prompt": "slow push in on his smile, the city outside looks warm and golden, set in tiny apartment, window light warms up, glossy 3D vinyl toy render, black square 'B'-shaped character with small devil horns, white eyes with heavy deadpan lids, tiny gold mouth, thin black tube limbs, white cartoon gloves, black-and-white high-top sneakers, black silver and gold palette, soft studio lighting, smooth slow camera"
+ },
+ {
+  "id": "s40",
+  "scene": "9 End card",
+  "pose": "assets/bbboy_pose1.png",
+  "background": "plain black background",
+  "action": "BB Boy waves one glove, fade to black, silver text RICH IS WHAT MAKES YOU SMILE, BiFu logo",
+  "voice": null,
+  "seconds": 4,
+  "prompt": "BB Boy waves one glove, fade to black, silver text RICH IS WHAT MAKES YOU SMILE, BiFu logo, set in plain black background, glossy 3D vinyl toy render, black square 'B'-shaped character with small devil horns, white eyes with heavy deadpan lids, tiny gold mouth, thin black tube limbs, white cartoon gloves, black-and-white high-top sneakers, black silver and gold palette, soft studio lighting, smooth slow camera"
+ }
+]
