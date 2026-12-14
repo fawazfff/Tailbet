@@ -1,0 +1,1313 @@
+"""Procedural sound recipes for sfxwright. Standard library only, deterministic for a seed, no model and no licence question.
+
+The physical models follow published descriptions (Cook, Real Sound Synthesis; Farnell, Designing Sound; for shatter
+Warren and Verbrugge 1984; for swing Selfridge, Moffat and Reiss 2017), written fresh from notes; no patches are ported. Retro recipes are a small original take on the sfxr idea. How good each one sounds
+is for a blind listen to decide: see references/routes.md.
+"""
+# harvestwright: open-water https://github.com/Leonxlnx/open-water tier - 2026-12-04
+# harvestwright: procedural-fire https://github.com/Leonxlnx/procedural-fire tier - 2026-12-04
+# harvestwright: claude-of-duty https://github.com/Leonxlnx/claude-of-duty tier A 2026-12-04
+# harvestwright: merge-conflict https://github.com/Leonxlnx/merge-conflict tier - 2026-12-04
+# harvestwright: elseviersoftwarex-softx-d-16-00016 https://github.com/ElsevierSoftwareX/SOFTX-D-16-00016 tier - 2026-12-11
+import math
+import inspect
+import random
+import re
+
+
+def _lp(x, hz, sr):
+    a = 1 - math.exp(-2 * math.pi * hz / sr)
+    y, out = 0.0, []
+    for v in x:
+        y += a * (v - y)
+        out.append(y)
+    return out
+
+
+def _hp(x, hz, sr):
+    return [a - b for a, b in zip(x, _lp(x, hz, sr))]
+
+
+def _bp(x, hz, q, sr):
+    """Two-pole band-pass (RBJ constant peak gain)."""
+    w = 2 * math.pi * min(hz, sr * 0.45) / sr
+    al = math.sin(w) / (2 * q)
+    a0 = 1 + al
+    b0, b2, a1, a2 = al / a0, -al / a0, -2 * math.cos(w) / a0, (1 - al) / a0
+    x1 = x2 = y1 = y2 = 0.0
+    out = []
+    for v in x:
+        y = b0 * v + b2 * x2 - a1 * y1 - a2 * y2
+        x2, x1, y2, y1 = x1, v, y1, y
+        out.append(y)
+    return out
+
+
+def _noise(n, rng):
+    return [rng.uniform(-1, 1) for _ in range(n)]
+
+
+def _coloured(n, rng, colour="white"):
+    """White is flat; pink falls 3 dB an octave (even beds, surf, rain wash); brown falls 6 dB (rumble, distant wind) (Boulanger ed., Csound Book ch. 16)."""
+    w = _noise(n, rng)
+    if colour == "white":
+        return w
+    if colour == "pink":  # Kellet's economy filter, within about 0.5 dB of -3 dB/octave above 40 Hz at 44.1 kHz
+        b0 = b1 = b2 = 0.0
+        out = []
+        for v in w:
+            b0 = 0.99765 * b0 + v * 0.0990460
+            b1 = 0.96300 * b1 + v * 0.2965164
+            b2 = 0.57000 * b2 + v * 1.0526913
+            out.append(b0 + b1 + b2 + v * 0.1848)
+    elif colour == "brown":
+        y, out = 0.0, []
+        for v in w:
+            y = 0.998 * y + v * 0.02
+            out.append(y)
+    else:
+        raise ValueError("colour must be white, pink or brown")
+    top = max(abs(v) for v in out) or 1.0
+    return [v / top for v in out]
+
+
+def _mix(n, *parts):
+    out = [0.0] * n
+    for gain, start, p in parts:
+        for i, v in enumerate(p):
+            j = i + start
+            if j >= n:
+                break
+            out[j] += gain * v
+    return out
+
+
+def _resonator(x, hz, t60, sr):
+    r = 10 ** (-3 / (t60 * sr))
+    c1, c2 = 2 * r * math.cos(2 * math.pi * min(hz, sr * 0.45) / sr), r * r
+    y1 = y2 = 0.0
+    out = []
+    for v in x:
+        y = c1 * y1 - c2 * y2 + v
+        y2, y1 = y1, y
+        out.append(y)
+    return out
+
+
+def _finish(x, sr, peak=0.7, fade_ms=8.0, attack_ms=0.5):
+    """Remove DC, fade to exact zero at both ends, set the peak."""
+    if not x:
+        return x
+    mean = sum(x) / len(x)
+    x = [v - mean for v in x]
+    x = _trim_silence(x, sr)
+    a, f = max(1, int(attack_ms * sr / 1000)), max(1, int(fade_ms * sr / 1000))
+    n = len(x)
+    for i in range(min(a, n)):
+        x[i] *= i / a
+    for i in range(min(f, n)):
+        x[n - 1 - i] *= i / f
+    top = max(abs(v) for v in x) or 1.0
+    return [v * peak / top for v in x]
+
+
+def _trim_silence(x, sr):
+    top = max((abs(v) for v in x), default=0.0)
+    end = len(x)
+    while end > 1 and abs(x[end - 1]) < top * 0.001:
+        end -= 1
+    return x[:min(len(x), end + int(0.002 * sr))]
+
+
+def shaker(sr, rng, seconds=0.6, beans=64, res=3200.0, pole=0.96, shakes=1, sound_decay=0.95, system_decay=0.999):
+    """Particle collisions through one resonance: gravel, scrapes, ice, maracas (after Cook's PhISEM model)."""
+    n = int(seconds * sr)
+    k = sr / 22050.0
+    sd, syd = sound_decay ** (1 / k), system_decay ** (1 / k)
+    gain = math.log(max(beans, 2)) / math.log(4) * 40 / max(beans, 1) / 32768
+    c0, c1 = -pole * 2 * math.cos(2 * math.pi * res / sr), pole * pole
+    period = max(1, n // max(shakes, 1))
+    prob = beans / 1024.0 / k
+    tt, e, l, y1, y2 = 7.0, 0.0, 0.0, 0.0, 0.0
+    out = []
+    for i in range(n):
+        if i % period == 0:
+            tt = 0.0
+        if tt < 2 * math.pi:
+            tt += 2 * math.pi / sr / 0.05
+            e += (1 - math.cos(tt)) * 200 / k
+        e *= syd
+        if rng.random() < prob:
+            l += gain * e
+        x = l * rng.uniform(-1, 1)
+        l *= sd
+        x -= y1 * c0 + y2 * c1
+        y2, y1 = y1, x
+        out.append(y1 - y2)
+    return _finish(out, sr)
+
+
+MATERIALS = {
+    "wood": ((180, 0.05), (440, 0.04), (930, 0.025), (1720, 0.015)),
+    "metal": ((610, 0.9), (1480, 0.7), (2730, 0.5), (4310, 0.35), (6230, 0.2), (8150, 0.12)),
+    "glass": ((1240, 0.35), (2960, 0.25), (5170, 0.15), (7900, 0.08)),
+    "stone": ((300, 0.03), (830, 0.02), (2100, 0.012), (4200, 0.008)),
+    "plastic": ((520, 0.03), (1340, 0.025), (2850, 0.012)),
+}
+
+
+def modal(sr, rng, material="wood", hardness=0.6, size=1.0, seconds=None, strike=None, velocity=None):
+    """A struck object: a sum of decaying resonances excited by a short noisy pulse.
+
+    strike (0-1, optional): where it is hit along the object; mode i is weighted by |sin(i*pi*strike)|,
+    so a hit at the middle (0.5) drops every second mode and a hit near the end keeps the high ones
+    (Bilbao, Numerical Sound Synthesis sec. 1.2.2: modal weights come from the excitation point).
+    velocity (0-1, optional): a harder hit is a shorter contact and so a brighter sound (sec. 7.5.1).
+    Both left out: the sound is the same as before 0.1.23.
+    """
+    modes = MATERIALS.get(material)
+    if not modes:
+        raise ValueError("material must be one of " + ", ".join(sorted(MATERIALS)))
+    longest = max(t for _, t in modes)
+    seconds = seconds or min(3.0, longest * 7 * size + 0.05)
+    n = int(seconds * sr)
+    contact = 0.0005 + 0.004 * (1 - hardness)
+    bright = 800 + 14000 * hardness
+    if velocity is not None:
+        v = min(1.0, max(0.0, float(velocity)))
+        contact *= 1.6 - 1.2 * v
+        bright *= 0.5 + v
+    pulse_len = max(4, int(sr * contact))
+    pulse = [math.sin(math.pi * i / pulse_len) ** 2 for i in range(pulse_len)]
+    exc = [p * (0.6 + 0.4 * rng.uniform(-1, 1)) for p in pulse] + [0.0] * (n - pulse_len)
+    exc = _lp(exc, min(bright, sr * 0.45), sr)
+    parts = []
+    for i, (f, t) in enumerate(modes):
+        hz = f / size * rng.uniform(0.985, 1.015)
+        res = _resonator(exc, hz, t * size * rng.uniform(0.9, 1.1), sr)
+        top = max(abs(v) for v in res) or 1.0
+        gain = rng.uniform(0.6, 1.0) / (i + 1) ** (1.3 - hardness * 0.8) / top
+        if strike is not None:
+            gain *= 0.05 + abs(math.sin((i + 1) * math.pi * min(1.0, max(0.0, float(strike)))))
+        parts.append((gain, 0, res))
+    return _finish(_mix(n, *parts), sr, attack_ms=0.05)
+
+
+SURFACES = {
+    "gravel": dict(beans=420, res=5200, pole=0.9, body="stone", grit=1.0),
+    "wood": dict(beans=24, res=1500, pole=0.92, body="wood", grit=0.25),
+    "stone": dict(beans=30, res=3100, pole=0.88, body="stone", grit=0.3),
+    "metal": dict(beans=20, res=3800, pole=0.97, body="metal", grit=0.2),
+    "grass": dict(beans=300, res=4300, pole=0.75, body=None, grit=1.0),
+    "snow": dict(beans=500, res=2100, pole=0.8, body=None, grit=1.0),
+}
+
+
+def footstep(sr, rng, surface="gravel", weight=0.6, state="walk"):
+    """One step: heel, then ball, as three force pulses (heel, outstep, ball) driving a surface texture and a body thud."""
+    s = SURFACES.get(surface)
+    if not s:
+        raise ValueError("surface must be one of " + ", ".join(sorted(SURFACES)))
+    seconds = {"walk": 0.42, "run": 0.24, "sneak": 0.6}.get(state, 0.42)
+    n = int(seconds * sr)
+    w = {"walk": (1.0, 0.55, 0.75), "run": (0.5, 0.5, 1.0), "sneak": (0.4, 0.5, 0.35)}.get(state, (1.0, 0.55, 0.75))
+
+    def pulse(x):
+        return abs(1.5 * (1 - x) * 3.3333 * (x ** 3 - x)) if 0 <= x <= 1 else 0.0
+    force = [0.0] * n
+    for wt, start, width in ((w[0], 0.0, 0.32), (w[1], 0.16, 0.42), (w[2], 0.36, 0.4)):
+        for i in range(n):
+            x = (i / n - start) / width
+            force[i] += wt * pulse(x)
+    k = sr / 22050.0
+    c0 = -s["pole"] * 2 * math.cos(2 * math.pi * s["res"] * rng.uniform(0.9, 1.1) / sr)
+    c1 = s["pole"] ** 2
+    prob = s["beans"] / 1024.0 / k
+    l, y1, y2 = 0.0, 0.0, 0.0
+    sd = 0.93 ** (1 / k)
+    tex = []
+    for i in range(n):
+        if rng.random() < prob * force[i]:
+            l += force[i] * rng.uniform(0.4, 1.0)
+        x = l * rng.uniform(-1, 1)
+        l *= sd
+        x -= y1 * c0 + y2 * c1
+        y2, y1 = y1, x
+        tex.append(y1 - y2)
+    top = max(abs(v) for v in tex) or 1.0
+    tex = [v / top for v in tex]
+    thump = _lp([force[i] * rng.uniform(-1, 1) for i in range(n)], 120 + 120 * (1 - weight), sr)
+    top = max(abs(v) for v in thump) or 1.0
+    parts = [(s["grit"], 0, tex), (0.3 + 0.8 * weight, 0, [v / top for v in thump])]
+    if s["body"]:
+        parts.append((0.7, 0, modal(sr, rng, s["body"], hardness=0.35, size=1.2 + weight, seconds=seconds)))
+    return _finish(_mix(n, *parts), sr)
+
+
+def click(sr, rng, hz=5000.0, q=12.0, decay_ms=20.0):
+    n = int((decay_ms * 3 + 2) / 1000 * sr)
+    d = decay_ms / 1000 * sr
+    x = [rng.uniform(-1, 1) * min(1.0, i / max(1, 0.001 * sr)) * math.exp(-i / (d / 2.2)) for i in range(n)]
+    return _finish(_bp(x, hz, q, sr), sr, attack_ms=0.2)
+
+
+def switch(sr, rng, kind="plastic"):
+    """A panel switch: low clicks read as plastic and come first, high clicks read as metal and follow about 10 ms later."""
+    n = int(0.09 * sr)
+    gap = int(0.01 * sr)
+    parts = [(1.0, 0, click(sr, rng, 3000 * rng.uniform(0.95, 1.05))), (0.8, int(0.002 * sr), click(sr, rng, 4000 * rng.uniform(0.95, 1.05))),
+             (0.6, gap, click(sr, rng, 5000 * rng.uniform(0.95, 1.05))), (0.45 if kind == "plastic" else 0.9, gap + int(0.002 * sr), click(sr, rng, 7000 * rng.uniform(0.95, 1.05)))]
+    x = _mix(n, *parts)
+    # Short low-passed feedback delay as the body of the case.
+    d = int(0.0035 * sr)
+    y = 0.0
+    for i in range(d, n):
+        y += 0.3 * (x[i - d] - y)
+        x[i] += 0.45 * y
+    return _finish(x, sr, attack_ms=0.1)
+
+
+def beep(sr, rng, hz=800.0, seconds=0.12, second_hz=None):
+    n = int(seconds * sr)
+    tones = [hz] if not second_hz else [hz, second_hz]
+    each = n // len(tones)
+    x = []
+    phase = 0.0
+    for f in tones:
+        for i in range(each):
+            phase += 2 * math.pi * f / sr
+            ramp = min(1.0, i / (0.003 * sr), (each - i) / (0.003 * sr))
+            x.append(math.sin(phase) * ramp)
+    return _finish(x, sr, fade_ms=3)
+
+
+def wind(sr, rng, seconds=8.0, strength=0.5, gentle=False, colour="white"):
+    """Wind from a slow speed curve, with a background band and two whistles reading that curve at different delays."""
+    n = int(seconds * sr)
+    g = _lp(_noise(n, rng), 0.5, sr)
+    s = _lp(_noise(n, rng), 3.0, sr)
+    speed = []
+    for i in range(n):
+        base = (math.sin(2 * math.pi * i / sr / max(seconds, 10.0)) + 1) * 0.25 * strength + strength * 0.25
+        gust = g[i] * 50 * ((base + 0.5) ** 2 - 0.125) * 0.12
+        squall = 0.0 if gentle else s[i] * 50 * (8 * (max(base, 0.4) - 0.4)) ** 2 * 0.04
+        speed.append(max(0.0, min(1.0, base + gust + squall)))
+    bed = _bp(_coloured(n, rng, colour), 800, 0.6, sr) if colour != "brown" else _lp(_coloured(n, rng, colour), 600, sr)
+    bed = [v * (speed[i] + 0.2) for i, v in enumerate(bed)]
+    out = [1.0 * v for v in bed]
+    for (lo, hi, delay, lev) in ((600, 1000, 0.1, 0.5), (1000, 2000, 1.0, 0.3)):
+        if gentle:
+            lev *= 0.25
+        src = _noise(n, rng)
+        y1 = y2 = 0.0
+        d = int(delay * sr)
+        for i in range(n):
+            sp = speed[max(0, i - d)]
+            f = lo + (hi - lo) * sp
+            r = 0.998
+            c1 = 2 * r * math.cos(2 * math.pi * f / sr)
+            y = c1 * y1 - r * r * y2 + src[i] * 0.004
+            y2, y1 = y1, y
+            out[i] += lev * y * (sp + 0.12) ** 2
+    if gentle:
+        out = _lp(out, 2600, sr)
+    return _finish(out, sr, fade_ms=200, attack_ms=200)
+
+
+def fire(sr, rng, seconds=6.0, crackle=9.0, broadband=0.3, sizes="powerlaw", cluster=0.0):
+    """Hiss, lapping and crackle events (after Farnell's fire breakdown).
+
+    broadband: share of each crackle that is raw noise, so crackles hit every band at once (0 is the 0.3.0 sound).
+    sizes: powerlaw draws crackle energy from a truncated Pareto (b 1.6 over 20 dB, amplitude E^0.4); uniform is the old draw.
+    cluster: Hawkes branching ratio (mean children per crackle, 70 ms kernel); 0 is a plain Poisson stream.
+    """
+    if not 0 <= broadband <= 1:
+        raise ValueError("broadband must be 0..1")
+    if sizes not in ("powerlaw", "uniform"):
+        raise ValueError("sizes must be powerlaw or uniform")
+    if not 0 <= cluster < 1:
+        raise ValueError("cluster must be 0..1 (below 1)")
+    n = int(seconds * sr)
+    w = _noise(n, rng)
+    mod = _lp(_noise(n, rng), 40, sr)
+    top = max(abs(v) for v in mod) or 1.0
+    hiss = _hp([w[i] * (2 * mod[i] / top) ** 4 for i in range(n)], 1000, sr)
+    lap = _bp(_lp(_noise(n, rng), 160, sr), 60, 1.2, sr)
+    top = max(abs(v) for v in lap) or 1.0
+    lap = [max(-0.8, min(0.8, 1.6 * v / top)) for v in lap]
+    events = []
+    emax = 100.0  # 20 dB energy range
+
+    def crack_at(t):
+        size = int(sr * rng.uniform(0.004, 0.03))
+        hz = math.exp(rng.uniform(math.log(600), math.log(9000)))
+        burst = [rng.uniform(-1, 1) * (1 - i / size) ** 2 for i in range(size)]
+        if sizes == "powerlaw":
+            e = (1 - rng.random() * (1 - emax ** -0.6)) ** (-1 / 0.6)
+            gain = (e / emax) ** 0.4
+        else:
+            gain = rng.uniform(0.2, 1.0) ** 2
+        band = _bp(burst, hz, 2.5, sr)
+        if broadband:
+            bt = max(abs(v) for v in band) or 1.0
+            band = [(1 - broadband) * band[j] / bt + broadband * burst[j] for j in range(size)]
+        events.append((gain, int(t * sr), band))
+
+    t = 0.0
+    if not cluster:  # same draw order as 0.3.0, so broadband=0 sizes=uniform renders the old sound exactly
+        while t < seconds:
+            t += rng.expovariate(crackle)
+            crack_at(t)
+    else:  # Hawkes: immigrants at crackle*(1-cluster), each sets off Poisson(cluster) children ~70 ms later
+        times = []
+        while True:
+            t += rng.expovariate(crackle * (1 - cluster))
+            if t >= seconds:
+                break
+            times.append(t)
+        i = 0
+        while i < len(times):
+            k, p = 0, math.exp(-cluster)
+            u, c = rng.random(), p
+            while u > c and k < 8:
+                k += 1
+                p *= cluster / k
+                c += p
+            for _ in range(k):
+                tc = times[i] + rng.expovariate(1 / 0.07)
+                if tc < seconds:
+                    times.append(tc)
+            i += 1
+        for t in sorted(times):
+            crack_at(t)
+    top = 1.0
+    crack = _mix(n, *events)
+    tc = max(abs(v) for v in crack) or top
+    th = max(abs(v) for v in hiss) or top
+    return _finish([0.25 * hiss[i] / th + 0.55 * lap[i] + 0.5 * crack[i] / tc for i in range(n)], sr, fade_ms=120, attack_ms=60)
+
+
+def explosion(sr, rng, seconds=3.5, distance=0.0):
+    """Shock, three falling blasts and a low fireball (after Farnell's breakdown). Add debris as separate layers."""
+    n = int(seconds * sr)
+    shock_n = int(0.012 * sr)
+    phase = 0.0
+    shock = []
+    for i in range(shock_n):
+        r = 1 - i / shock_n
+        phase += 2 * math.pi * 1000 * r * r / sr
+        shock.append(math.sin(phase) * r)
+    parts = [(1.0 * (1 - distance), 0, shock)]
+    at = int(0.002 * sr)
+    for j, (hz, q) in enumerate(((7000, 1.5), (3500, 2.5), (1500, 5.0))):
+        size = int(0.03 * sr)
+        b = [rng.uniform(-1, 1) * (1 - i / size) for i in range(size)]
+        b = _bp(b, hz * (1 - 0.7 * distance), q, sr)
+        top = max(abs(v) for v in b) or 1.0
+        parts.append((0.9 * (1 - 0.5 * distance) / (j + 1), at, [max(-1, min(1, 2.2 * v / top)) for v in b]))
+        at += int(rng.uniform(0.005, 0.03) * sr)
+    raw = _noise(n, rng)
+    ball = []
+    y = 0.0
+    rise = 0.1 * sr
+    for i in range(n):
+        x = i / n
+        hz = 40 + 100 * (1 - abs(2 * x - 1)) if x < 0.5 else 140 - 100 * (x - 0.5) * 2
+        y += (1 - math.exp(-2 * math.pi * hz / sr)) * (raw[i] - y)
+        lev = min(1.0, i / rise) * (1 - x) ** 4
+        ball.append(max(-1.0, min(1.0, y * lev * 22)))
+    parts.append((0.95, int(0.004 * sr), _hp(ball, 18, sr)))
+    return _finish(_mix(n, *parts), sr, fade_ms=60, attack_ms=0.02)
+
+
+def _doppler(t, speed, near=0.25):
+    """Pitch ratio and gain of a source passing a listener at time t (0-1), closest at t=0.5.
+
+    speed is the source speed over the speed of sound. The pitch falls fastest and the level peaks at the
+    closest point (Loy, Musimathics vol. 1 sec. 7.12; book rule, checked only by the unit test).
+    """
+    x = (t - 0.5) * 2
+    dist = math.hypot(x, near)
+    return 1 / (1 + speed * x / dist), near / dist
+
+
+def whoosh(sr, rng, seconds=0.8, lo=300.0, hi=4200.0, q=1.2, passby=0.0):
+    """Filtered noise with a band sweeping up and back, loudest at the pass; passby=0.05-0.5 bends it like a passing source instead."""
+    n = int(seconds * sr)
+    x = _noise(n, rng)
+    y1 = y2 = 0.0
+    out = []
+    mid = math.sqrt(lo * hi)
+    for i in range(n):
+        t = i / n
+        shape = math.sin(math.pi * t) ** 2
+        f = lo + (hi - lo) * shape
+        if passby:
+            ratio, gain = _doppler(t, float(passby))
+            f, shape = min(hi, mid * ratio), gain * math.sin(math.pi * t) ** 0.5
+        w = 2 * math.pi * f / sr
+        al = math.sin(w) / (2 * q)
+        y = (al * x[i] + 2 * math.cos(w) * y1 - (1 - al) * y2) / (1 + al)
+        y2, y1 = y1, y
+        out.append(y * shape)
+    return _finish(out, sr, fade_ms=20, attack_ms=10)
+
+
+def creak(sr, rng, seconds=1.2, hz=420.0):
+    """Stick-slip: impulses with a shrinking gap, then a pitched pulse train, through a few wood modes."""
+    n = int(seconds * sr)
+    x = [0.0] * n
+    t = 0.0
+    gap = 0.05
+    while t < seconds:
+        i = int(t * sr)
+        if i < n:
+            x[i] = rng.uniform(0.5, 1.0) * rng.choice((-1, 1))
+        prog = t / seconds
+        gap = max(1.0 / hz, 0.05 * (1 - prog) ** 2 + 1.0 / hz) * rng.uniform(0.85, 1.15)
+        t += gap
+    parts = [(1.0, 0, _resonator(x, f, tt, sr)) for f, tt in ((hz, 0.03), (hz * 2.7, 0.02), (hz * 5.1, 0.012))]
+    return _finish(_mix(n, *parts), sr, fade_ms=30, attack_ms=1)
+
+
+def _retro(sr, rng, seconds, f0, f1, duty=0.5, vib=0.0, noise=False, punch=0.0, steps=None):
+    n = int(seconds * sr)
+    phase = 0.0
+    hold = 0
+    val = 0.0
+    x = []
+    for i in range(n):
+        t = i / n
+        f = f0 * (f1 / f0) ** t if steps is None else steps[min(len(steps) - 1, int(t * len(steps)))]
+        if vib:
+            f *= 1 + vib * math.sin(2 * math.pi * 14 * i / sr)
+        phase += f / sr
+        if noise:
+            hold += 1
+            if hold >= max(1, int(sr / max(f, 1) / 2)):
+                val, hold = rng.choice((-1.0, 1.0)), 0
+            s = val
+        else:
+            s = 1.0 if (phase % 1.0) < duty else -1.0
+        env = min(1.0, (1 + punch * math.exp(-t * 20)) * (1 - t) ** 1.5)
+        x.append(s * env)
+    return _finish(_lp(x, 9000, sr), sr, fade_ms=3, attack_ms=0.3)
+
+
+def retro(sr, rng, kind="coin"):
+    """Chip-style sounds. Pick a seed for a new variation."""
+    u = rng.uniform
+    if kind == "coin":
+        a = u(900, 1300)
+        return _retro(sr, rng, u(0.22, 0.32), a, a, duty=0.5, steps=[a, a * u(1.3, 1.5)])
+    if kind == "laser":
+        return _retro(sr, rng, u(0.12, 0.28), u(1000, 2200), u(120, 300), duty=u(0.15, 0.5))
+    if kind == "jump":
+        return _retro(sr, rng, u(0.15, 0.28), u(180, 320), u(500, 900), duty=u(0.25, 0.5))
+    if kind == "hit":
+        return _retro(sr, rng, u(0.08, 0.18), u(1800, 3500), u(150, 400), noise=True, punch=0.5)
+    if kind == "explode":
+        return _retro(sr, rng, u(0.35, 0.7), u(1200, 2400), u(60, 140), noise=True, punch=0.8)
+    if kind == "powerup":
+        a = u(300, 500)
+        return _retro(sr, rng, u(0.35, 0.55), a, a, duty=0.5, steps=[a * 2 ** (k / 12) for k in (0, 4, 7, 12, 16, 19)])
+    if kind == "blip":
+        a = u(500, 1200)
+        return _retro(sr, rng, u(0.05, 0.09), a, a, duty=u(0.25, 0.5))
+    raise ValueError("retro kind must be coin, laser, jump, hit, explode, powerup or blip")
+
+
+def _chirp(sr, rng, size, out, start):
+    """One surfacing bubble: a sine whose pitch rises on 1-(1-t)^4, level on a 6th-power decay (Farnell ch. 35)."""
+    dur = max(0.008, 0.09 * size)
+    f0 = 2000.0 * (1.15 - size) + 300.0 * rng.random()
+    n = int(dur * sr)
+    ph = 0.0
+    amp = 0.1 + size
+    for i in range(n):
+        t = i / n
+        ph += f0 * (1 + 1.5 * (1 - (1 - t) ** 4)) / sr
+        j = start + i
+        if j >= len(out):
+            break
+        out[j] += amp * math.sin(2 * math.pi * ph) * (1 - t) ** 6 * min(1.0, i / (0.002 * sr))
+
+
+def bubbles(sr, rng, seconds=3.0, size=0.5, jitter=0.4, rate=12.0, keep=0.7):
+    """Bubbles surfacing in water: pitch from size, Poisson gaps, some events dropped (after Farnell, Designing Sound ch. 35)."""
+    n = int(seconds * sr)
+    out = [0.0] * n
+    t = rng.expovariate(rate)
+    while t < seconds:
+        if rng.random() < keep:
+            s = min(1.0, max(0.05, size + rng.uniform(-jitter, jitter) * size))
+            _chirp(sr, rng, s, out, int(t * sr))
+        t += rng.expovariate(rate)
+    return _finish(_hp(out, 300, sr), sr, fade_ms=20, attack_ms=1)
+
+
+def rain(sr, rng, seconds=6.0, rate=900.0, surface="hard", bed=0.15, colour="white"):
+    """Rain: Poisson-timed parabolic drop clicks (short ones higher), high-passed, over a quiet noise bed; surface=hard|water|mixed (after Farnell ch. 38)."""
+    if surface not in ("hard", "water", "mixed"):
+        raise ValueError("rain surface must be hard, water or mixed")
+    n = int(seconds * sr)
+    out = [0.0] * n
+    t = rng.expovariate(rate)
+    while t < seconds:
+        start = int(t * sr)
+        if surface == "hard" or (surface == "mixed" and rng.random() < 0.8):
+            per = 0.0001 + 0.012 * rng.random() ** 2
+            m = max(2, int(per * sr))
+            amp = math.sqrt(per / 0.012) * rng.uniform(0.3, 1.0)
+            for i in range(m):
+                if start + i >= n:
+                    break
+                u = 2 * i / m - 1
+                out[start + i] += amp * (1 - u * u)
+        elif rng.random() < 0.05:
+            _chirp(sr, rng, rng.uniform(0.05, 0.3), out, start)
+        t += rng.expovariate(rate)
+    drops = _hp(out, 900, sr)
+    noise = _lp(_coloured(n, rng, colour), 2500, sr)
+    return _finish(_mix(n, (1.0, 0, drops), (bed, 0, noise)), sr, fade_ms=200, attack_ms=200)
+
+
+def motor(sr, rng, seconds=2.5, rpm=6000.0, poles=4, spinup=0.3, spindown=0.6, brush=0.05):
+    """Small electric motor: torque pulses at rpm/60 x poles, brush noise, fast spin-up and linear spin-down (after Farnell ch. 44); brush above 0.08 trips the CLICK check on purpose."""
+    n = int(seconds * sr)
+    up, down = int(spinup * sr), int(spindown * sr)
+    base = rpm / 60.0
+    hiss = _bp(_noise(n, rng), 4000, 0.7, sr)
+    ph, x = 0.0, []
+    for i in range(n):
+        if i < up:
+            s = 1 - (1 - i / up) ** 6
+        elif i > n - down:
+            s = max(0.0, (n - i) / down)
+        else:
+            s = 1.0
+        s *= 1 + 0.004 * math.sin(2 * math.pi * 3.1 * i / sr)
+        ph += base * s / sr
+        c = math.cos(2 * math.pi * ph * poles)
+        pulse = 1 / (1 + 4 * (1 - c))
+        click = math.sin(math.pi * (ph % 1.0)) ** 16
+        x.append(s * (pulse + brush * click * hiss[i]))
+    return _finish(_hp(x, 40, sr), sr, fade_ms=20, attack_ms=5)
+
+
+def cricket(sr, rng, seconds=4.0, carrier=4500.0, pulses=7, period=0.7, pulse_rate=58.0):
+    """Field cricket: bursts of pulses near 4.5 kHz, pitch drooping 10%, two wings slightly apart (after Farnell ch. 50)."""
+    n = int(seconds * sr)
+    out = [0.0] * n
+    burst = pulses / pulse_rate
+    t = 0.0
+    while t < seconds:
+        start = int(t * sr)
+        m = int(burst * sr)
+        ph1 = ph2 = 0.0
+        for i in range(m):
+            j = start + i
+            if j >= n:
+                break
+            u = i / m
+            k = int(u * pulses)
+            v = (u * pulses) - k
+            env = (0.25 + 0.25 * k / max(1, pulses - 1)) * max(0.0, 1 - 4 * (v - 0.5) ** 2) if v < 1 else 0.0
+            f = carrier * (1 - 0.1 * u)
+            ph1 += (f - 100) / sr
+            ph2 += (f + 100) / sr
+            s = math.sin(2 * math.pi * ph1) + math.sin(2 * math.pi * ph2) + 0.3 * math.sin(4 * math.pi * ph1)
+            out[j] += env * s
+        t += period * rng.uniform(0.95, 1.05)
+    return _finish(out, sr, fade_ms=20, attack_ms=1)
+
+
+def pluck(sr, rng, hz=220.0, t60=0.8):
+    """Plucked string (Karplus-Strong): a noise-filled delay line fed back through a two-point average; highs die first."""
+    n = int(t60 * 1.6 * sr)
+    damp = 10 ** (-3.0 / (t60 * float(hz)))
+    size = max(2, int(round(sr / float(hz) - 0.5)))
+    line = _noise(size, rng)
+    mean = sum(line) / size
+    line = [v - mean for v in line]  # a DC offset would never decay and would sit under the tail as a floor
+    out = []
+    for i in range(n):
+        j = i % size
+        v = line[j]
+        out.append(v)
+        line[j] = damp * 0.5 * (v + line[(i + 1) % size])
+    return _finish(out, sr, attack_ms=2.0)
+
+
+def granular(sr, rng, seconds=4.0, grain_ms=25.0, density=80.0, hz=1800.0, spread=0.6, q=4.0, colour="white"):
+    """Texture bed from short noise grains with Gaussian envelopes at random times and pitches: grains of 5-60 ms stay anonymous, longer ones turn into gestures (Boulanger ed., Csound Book ch. 11)."""
+    if not 5.0 <= grain_ms <= 60.0:
+        raise ValueError("grain_ms must be 5 to 60; longer grains stop reading as texture")
+    n = int(seconds * sr)
+    g = max(8, int(grain_ms * sr / 1000))
+    src = _coloured(n + g, rng, colour)
+    out = [0.0] * (n + g)
+    sigma = g / 6.0
+    env = [math.exp(-0.5 * ((i - g / 2) / sigma) ** 2) for i in range(g)]
+    t = rng.expovariate(density)
+    while t < seconds:
+        start = int(t * sr)
+        f = hz * 2 ** rng.uniform(-spread, spread)
+        grain = _bp(src[start:start + g], f, q, sr)
+        a = rng.uniform(0.4, 1.0)
+        for i in range(len(grain)):
+            out[start + i] += a * env[i] * grain[i]
+        t += rng.expovariate(density)
+    return _finish(out[:n], sr, fade_ms=150, attack_ms=150)
+
+
+def ir(sr, rng, seconds=1.2, decay=2.2, bright=9000.0, dark=600.0):
+    """Reverb impulse response for `edit --op convolve --ir`: seeded noise under a power-law decay, through a one-pole low-pass whose cutoff falls from bright to dark over the tail."""
+    n = max(2, int(seconds * sr))
+    y, out = 0.0, []
+    for i in range(n):
+        f = i / n
+        hz = bright * (dark / bright) ** f  # exponential fall: the air eats highs first
+        a = 1 - math.exp(-2 * math.pi * min(hz, sr * 0.45) / sr)
+        y += a * (rng.uniform(-1, 1) - y)
+        out.append(y * (1 - f) ** decay)
+    return _finish(out, sr, peak=0.7, fade_ms=4.0, attack_ms=0.2)
+
+
+# harvestwright: open-water https://github.com/Leonxlnx/open-water tier - 2026-12-04
+def _vnoise(x, salt):
+    """Smooth value noise in 0..1, one random value per integer, smoothstep between."""
+    i = math.floor(x)
+    f = x - i
+    u = f * f * (3 - 2 * f)
+    h = lambda k: random.Random("%s:%d" % (salt, k)).random()
+    return h(i) * (1 - u) + h(i + 1) * u
+
+
+def sea(sr, rng, seconds=30.0, hs=2.0, tp=7.3, wind=10.0, foam=0.1):
+    """Sea from a sea state: a brown wash gated by a swell at the peak period tp (s), whitecap hiss by foam (0..1), wind U10 (m/s)."""
+    if not seconds > 0 or not tp > 0 or hs < 0 or wind < 0 or not 0 <= foam <= 1:
+        raise ValueError("sea needs seconds > 0, tp > 0, hs >= 0, wind >= 0 and foam in 0..1")
+    n = max(1, int(seconds * sr))
+    wn = max(0.0, min(1.0, (wind - 2.0) / 23.0))
+    salt = rng.random()
+    step = max(1, sr // 200)  # control curves at 200 Hz, held between
+    swell, hissgate = [], []
+    for k in range(n // step + 2):
+        t = k * step / sr
+        warp = 3.0 * _vnoise(t / (tp * 3), salt)
+        sw = 0.55 + 0.45 * (0.5 + 0.5 * math.sin(2 * math.pi * t / tp + warp)) ** 2
+        sw *= 0.6 + 0.6 * _vnoise(t / (tp * 4) + 11, salt)
+        swell.append(sw)
+        hissgate.append(0.4 + 0.9 * sw * _vnoise(t * 0.9 + 5, salt))
+    brown = _hp(_coloured(n, rng, "brown"), 20, sr)
+    cut = 260 + 900 * wn
+    wash = _lp(_lp(brown, cut, sr), cut, sr)
+    top = max(abs(v) for v in wash) or 1.0
+    size = 0.7 + 0.15 * min(hs, 6.0)
+    hiss = _hp(_hp(_noise(n, rng), 900, sr), 900, sr)
+    hi = 1800 + 2600 * wn
+    for _ in range(4):
+        hiss = _lp(hiss, hi, sr)
+    hl = (0.004 + 0.9 * math.sqrt(foam)) * 0.5
+    air = _bp(_coloured(n, rng, "pink"), 320 + 700 * wn, 0.8, sr)
+    al = (0.008 + 0.32 * wn ** 1.7) * 0.05
+    out = []
+    for i in range(n):
+        k = i // step
+        out.append(wash[i] / top * 0.4 * size * swell[k] + hiss[i] * hl * hissgate[k] + air[i] * al)
+    return _finish(out, sr, fade_ms=500, attack_ms=500)
+
+
+# harvestwright: claude-of-duty https://github.com/Leonxlnx/claude-of-duty tier A 2026-12-04
+def gunshot(sr, rng, enclosure=0.3, distance=0.0, pitch=1.0):
+    """Gunshot: a band-passed noise crack falling 2.4 to 0.7 kHz, a falling sine body, the action click 8 ms later, and a reflected tail whose length and density follow enclosure (0 open street, 1 small room); distance (0..1) takes the crack away first."""
+    if not 0 <= enclosure <= 1 or not 0 <= distance <= 1 or not pitch > 0:
+        raise ValueError("gunshot needs enclosure and distance in 0..1 and pitch > 0")
+    tail_s = 0.45 + 1.55 * enclosure
+    n = int((0.25 + tail_s) * sr)
+    cn = int(0.09 * sr)  # crack: noise through a band-pass swept down, 0.6 ms rise, about 75 ms fall
+    raw, crack = _noise(cn, rng), []
+    for i in range(0, cn, 64):
+        f = min(1.0, i / (0.06 * sr))
+        hz = 2400 * pitch * (700 / 2400) ** f
+        seg = _bp(raw[i:i + 64], hz, 0.9, sr)
+        crack.extend(seg)
+    crack = [v * min(1.0, i / (0.0006 * sr)) * math.exp(-i / (0.018 * sr)) for i, v in enumerate(crack)]
+    bn, ph, body = int(0.2 * sr), 0.0, []
+    for i in range(bn):  # body: the pressure wave as a sine falling 320 to 58 Hz
+        t = i / sr
+        ph += 2 * math.pi * max(58.0, 320 * pitch * (58 / (320 * pitch)) ** min(1.0, t / 0.11)) / sr
+        body.append(math.sin(ph) * min(1.0, i / (0.001 * sr)) * math.exp(-t / 0.035))
+    mech = _hp(_hp([v * math.exp(-i / (0.012 * sr)) for i, v in enumerate(_noise(int(0.07 * sr), rng))], 2600, sr), 2600, sr)
+    tn = int(tail_s * sr)  # tail: denser and darker with enclosure; open air gets a late far-wall slap instead
+    bright = 4200 - 2600 * enclosure
+    tail, y = [], 0.0
+    a = 1 - math.exp(-2 * math.pi * bright / sr)
+    for i in range(tn):
+        f = i / tn
+        y += a * (rng.uniform(-1, 1) - y)
+        tail.append(y * (1 - f) ** (2.6 - 1.2 * enclosure))
+    top = max(abs(v) for v in tail) or 1.0
+    tail = [v / top for v in tail]
+    near = 1 - distance
+    parts = [(0.9 * near ** 2, 0, crack), (0.7 * (0.4 + 0.6 * near), 0, _lp(body, 900 - 600 * distance, sr)),
+             (0.18 * near, int(0.008 * sr), mech),
+             (0.12 + 0.35 * enclosure + 0.2 * distance, int((0.004 + 0.012 * (1 - enclosure)) * sr), tail)]
+    if enclosure < 0.5:
+        parts.append((0.25 * (1 - 2 * enclosure), int(0.09 * sr), _lp(crack, 1200, sr)))
+    return _finish(_mix(n, *parts), sr, fade_ms=40, attack_ms=0.05)
+
+
+def impact(sr, rng, size=1.0, crack=0.5):
+    """Body impact or melee hit: a sine thump gliding down toward 42 Hz, a triangle knock 380 to 120 Hz, a high-passed noise crack, and a low boom above size 0.8; bigger is deeper, longer and louder."""
+    if not 0.3 <= size <= 2.5 or not 0 <= crack <= 1:
+        raise ValueError("impact needs size in 0.3..2.5 and crack in 0..1")
+    tail = 0.03 * size  # thump decay constant, s
+    n = int((0.12 + 12 * tail) * sr)
+    f0 = 150 / (0.6 + 0.4 * size)  # bigger starts lower
+    ph, thump = 0.0, []
+    for i in range(n):
+        t = i / sr
+        ph += 2 * math.pi * (42 + (f0 - 42) * math.exp(-t / 0.04)) / sr
+        thump.append(math.sin(ph) * math.exp(-t / tail))
+    kn, ph, knock = int(0.09 * sr), 0.0, []
+    for i in range(kn):
+        t = i / sr
+        ph += (380 * (120 / 380) ** min(1.0, t / 0.06)) / sr
+        knock.append((4 * abs(ph % 1 - 0.5) - 1) * math.exp(-t / 0.018))
+    cn = int(0.05 * sr)
+    burst = _hp(_hp([v * math.exp(-i / (0.009 * sr)) for i, v in enumerate(_noise(cn, rng))], 1700, sr), 1700, sr)
+    parts = [(1.0, 0, thump), (0.45 / size ** 0.5, 0, knock), (0.5 * crack / size ** 0.5, 0, burst)]
+    if size > 0.8:
+        bn, ph, boom = int(12 * tail * sr), 0.0, []
+        for i in range(bn):
+            t = i / sr
+            ph += 2 * math.pi * (30 + 32 * math.exp(-t / 0.08)) / sr
+            boom.append(math.sin(ph) * min(1.0, i / (0.004 * sr)) * math.exp(-t / (1.6 * tail)))
+        parts.append((0.6 * (size - 0.8), int(0.003 * sr), boom))
+    return _finish(_mix(n, *parts), sr, peak=0.4 + 0.2 * size / 2.5, fade_ms=20, attack_ms=0.3)
+
+
+def _powerlaw(rng, b=1.45, span=100.0):
+    """One draw in 1/span..1 from a truncated power law p(E) ~ E^-b."""
+    k = b - 1
+    return (1 - rng.random() * (1 - span ** -k)) ** (-1 / k) / span
+
+
+def shatter(sr, rng, material="glass", size=1.0, pieces=12, burst=1.0):
+    """Something brittle breaking: a rupture burst, then each piece bouncing on its own shrinking pulse train; material as in modal, size 0.3-3 scales pitch and spread, pieces 1-60, burst 0-1.
+
+    Breaking reads as several damped bounce trains at once, each with its own period and damping, where one
+    train alone reads as a bounce (Warren and Verbrugge 1984, J. Exp. Psychol. HPP 10(5), 704-712). Piece
+    energies follow a power law, exponent 1.45 over 20 dB (Houle and Sethna 1996 measured 1.3 to 1.6 on
+    crumpling clicks; borrowed here for fragments). A smaller piece rings higher and shorter. pieces=1 is a bounce.
+    """
+    modes = MATERIALS.get(material)
+    if not modes:
+        raise ValueError("material must be one of " + ", ".join(sorted(MATERIALS)))
+    pieces = int(pieces)
+    if not 0.3 <= size <= 3 or not 1 <= pieces <= 60 or not 0 <= burst <= 1:
+        raise ValueError("shatter needs size in 0.3..3, pieces in 1..60 and burst in 0..1")
+    longest = max(t for _, t in modes)
+    events = []
+    if pieces > 1:  # the object itself, struck once before it comes apart
+        events.append((0.9, 0, modal(sr, rng, material, hardness=0.9, size=size, seconds=min(0.5, longest * 3 * size + 0.05))))
+    end = 0.0
+    for _ in range(pieces):
+        e = _powerlaw(rng) if pieces > 1 else 1.0
+        psize = size * (0.22 + 0.6 * e ** (1 / 3.0))  # a piece's length goes with the cube root of its share
+        ring_s = min(0.4, longest * psize + 0.02)  # a piece lying on the floor is damped: one T60 and no more
+        ring = modal(sr, rng, material, hardness=0.85, size=psize, seconds=ring_s)
+        amp = e ** 0.4
+        t = rng.uniform(0.02, 0.22) * size ** 0.5 if pieces > 1 else 0.0  # the fall before its first landing
+        gap = rng.uniform(0.05, 0.2) * (0.5 + 0.5 * e ** 0.25) * size ** 0.5
+        rest = rng.uniform(0.45, 0.78)  # restitution: each bounce is this much shorter and softer
+        while gap > 0.004 and amp > 0.01:
+            events.append((amp, int(t * sr), ring))
+            end = max(end, t + ring_s)
+            t += gap * rng.uniform(0.94, 1.06)
+            gap *= rest
+            amp *= rest
+    n = int((end + 0.02) * sr)
+    if burst and pieces > 1:  # about 50 ms of bright noise as the rupture
+        bn = int(0.05 * sr)
+        crack = _hp([v * min(1.0, i / (0.001 * sr)) * math.exp(-i / (0.012 * sr)) for i, v in enumerate(_noise(bn, rng))], 2500 / size ** 0.5, sr)
+        top = max(abs(v) for v in crack) or 1.0
+        events.append((0.8 * burst / top, 0, crack))
+    return _finish(_mix(n, *events), sr, fade_ms=10, attack_ms=0.05)
+
+
+def swing(sr, rng, seconds=0.45, speed=30.0, thickness=0.008, length=0.9, wake=0.2):
+    """A blade, bat or stick swung through air: its whistle sits at 0.2 x air speed / thickness; speed is the tip's peak in m/s, thickness and length in metres, wake 0-1 adds the rush.
+
+    Air shed from a cylinder sings at f = St u / d (the aeolian tone). Eight points along the outer part each
+    add that tone as narrow-band noise, a drag tone at 2f a tenth as strong and a weak 3f, with intensity
+    rising as u^6; the wake is brown noise high-passed at f, rising as u^8 (Selfridge, Moffat and Reiss 2017,
+    Applied Sciences 7(11), 1177, CC BY 3.0: equations only, written fresh). St follows Roshko's 1954 fit,
+    0.198 (1 - 19.7 / Re), in place of the paper's table. The swing speeds up to the middle and back down,
+    as in the paper. No Doppler, no panning: the listener stands at the pivot.
+    """
+    if not 0.1 <= seconds <= 3 or not 3 <= speed <= 80 or not 0.001 <= thickness <= 0.2 or not 0.2 <= length <= 2.5 or not 0 <= wake <= 1:
+        raise ValueError("swing needs seconds 0.1..3, speed 3..80 m/s, thickness 0.001..0.2 m, length 0.2..2.5 m and wake 0..1")
+    n = int(seconds * sr)
+    arm = 0.35
+    tip = length + arm
+    step = min(7 * thickness, length / 8)
+    hop = 8  # filter coefficients move every 8 samples
+    nyq = sr * 0.45
+    out = [0.0] * n
+
+    def strouhal(u):
+        re = 1.204 * u * thickness / 1.81e-5
+        return max(0.05, 0.198 * (1 - 19.7 / re)) if re > 25 else 0.05, re
+
+    for k in range(8):
+        frac = (tip - k * step) / tip  # this point's share of the tip speed
+        src = _noise(n, rng)
+        st = [[0.0, 0.0, 0.0, 0.0] for _ in range(3)]  # x1, x2, y1, y2 per partial
+        co = [None, None, None]
+        for i in range(n):
+            if i % hop == 0:
+                u = max(0.5, speed * frac * (1 - abs(2 * i / n - 1)))
+                s, re = strouhal(u)
+                f = s * u / thickness
+                pct = 4.624e-5 * re + 0.9797 if re <= 193260 else 1.27e-10 * re * re - 8.552e-5 * re + 16.5
+                q = 100.0 / pct
+                g = (u / speed) ** 3
+                for j, (mult, lev) in enumerate(((1, 1.0), (2, 0.316), (3, 0.063))):
+                    w = 2 * math.pi * min(f * mult, nyq) / sr
+                    al = math.sin(w) / (2 * q)
+                    co[j] = (al / (1 + al), 2 * math.cos(w) / (1 + al), (1 - al) / (1 + al), g * lev / math.sqrt(al))
+            v = src[i]
+            acc = 0.0
+            for j in range(3):
+                b0, a1, a2, lev = co[j]
+                z = st[j]
+                y = b0 * (v - z[1]) + a1 * z[2] - a2 * z[3]
+                z[1], z[0], z[3], z[2] = z[0], v, z[2], y
+                acc += lev * y
+            out[i] += acc
+    top = max(abs(v) for v in out) or 1.0
+    out = [v / top for v in out]
+    if wake:
+        y = lp = 0.0
+        rush = []
+        for i in range(n):
+            u = max(0.5, speed * (1 - abs(2 * i / n - 1)))
+            s, _ = strouhal(u)
+            y = 0.99 * y + rng.uniform(-1, 1)
+            lp += (1 - math.exp(-2 * math.pi * min(s * u / thickness, nyq) / sr)) * (y - lp)
+            rush.append((y - lp) * (u / speed) ** 4)
+        top = max(abs(v) for v in rush) or 1.0
+        out = [out[i] + wake * rush[i] / top for i in range(n)]
+    top = max(abs(v) for v in out) or 1.0
+    head = next((i for i, v in enumerate(out) if abs(v) > 0.012 * top), 0)  # u^6 leaves the start of the swing silent
+    return _finish(out[max(0, head - int(0.005 * sr)):], sr, fade_ms=15, attack_ms=5)
+
+def _surface_table(rng, points, rough):
+    """Surface heights along a path, one point per 0.1 mm: smoothed noise, more fine grain as rough rises."""
+    pole = 0.97 - 0.5 * rough
+    y, out = 0.0, []
+    for _ in range(points):
+        y = pole * y + (1 - pole) * rng.uniform(-1, 1)
+        out.append(y)
+    top = max(abs(v) for v in out) or 1.0
+    return [v / top for v in out]
+
+
+def _read_surface(table, pos):
+    """Linear interpolation of the table at fractional positions."""
+    last = len(table) - 2
+    out = []
+    for p in pos:
+        i = min(last, int(p))
+        f = p - i
+        out.append(table[i] + f * (table[i + 1] - table[i]))
+    return out
+
+
+def _body(exc, material, sr, rng, size=1.0, damp=1.0, tilt=0.0):
+    """Ring an excitation through the material's modes (the MATERIALS table), each normalised and weighted down the series.
+
+    tilt above 0 favours the high modes (a light contact barely moves the low ones)."""
+    modes = MATERIALS.get(material)
+    if not modes:
+        raise ValueError("material must be one of " + ", ".join(sorted(MATERIALS)))
+    parts = []
+    for i, (f, t) in enumerate(modes):
+        res = _resonator(exc, f / size * rng.uniform(0.985, 1.015), max(0.004, t * damp), sr)
+        top = max(abs(v) for v in res) or 1.0
+        parts.append((rng.uniform(0.6, 1.0) / (i + 1) ** 0.7 / top * (f / 1000.0) ** tilt, 0, res))
+    return _mix(len(exc), *parts)
+
+
+RUMBLE_CUT, RING_TILT, ROAR_GAIN, ROAR_LO, ROAR_HI = 0.8, 0.8, 30.0, 250.0, 1200.0  # tuned by ear, 2026-12-12
+
+
+def rolling(sr, rng, material="wood", speed=0.5, radius=2.0, seconds=2.5, bumps=0.3):
+    """A ball rolling on a surface: the ball rides the surface's peaks, and each change of slope taps the surface's modes.
+
+    speed in m/s (0.05-3), radius in cm (0.3-10), bumps 0-1 adds grit the ball hops over. A faster roll is brighter
+    and louder; a bigger ball skips more of the fine grain, so it is darker, and its rotation wobbles slower.
+    After Rath and Rocchesso, "Continuous sonic feedback from a rolling ball", IEEE MultiMedia 12(2), 2005, and
+    van den Doel, Kry and Pai, "FoleyAutomatic", SIGGRAPH 2001: written fresh from the published idea.
+    """
+    if not 0.05 <= speed <= 3.0 or not 0.3 <= radius <= 10.0 or not 0.0 <= bumps <= 1.0:
+        raise ValueError("speed 0.05-3 m/s, radius 0.3-10 cm, bumps 0-1")
+    n = int(seconds * sr)
+    step = speed * 10000.0 / sr  # table points per sample
+    table = _surface_table(rng, int(n * step) + 4, 0.6)
+    for _ in range(int(bumps * speed * seconds * 40)):  # pebbles: short raised spots
+        at, w = rng.randrange(len(table) - 40), rng.randint(3, 30)
+        h = rng.uniform(1.0, 3.0)
+        for k in range(w):
+            table[at + k] += h * math.sin(math.pi * k / w)
+    h = _read_surface(table, [i * step for i in range(n)])
+    # the ball cannot reach into dips narrower than its contact: a running max over the contact width
+    win = max(1, min(600, int(math.sqrt(radius / 100.0) * 0.004 * 10000.0 / step)))
+    from collections import deque
+    dq, path = deque(), []
+    for i, v in enumerate(h):
+        while dq and h[dq[-1]] <= v:
+            dq.pop()
+        dq.append(i)
+        if dq[0] <= i - win:
+            dq.popleft()
+        path.append(h[dq[0]])
+    force = [0.0, 0.0] + [max(0.0, path[i] - 2 * path[i - 1] + path[i - 2]) for i in range(2, n)]
+    rot = speed / (2 * math.pi * radius / 100.0)
+    ecc = [1 + 0.35 * math.sin(2 * math.pi * rot * i / sr) for i in range(n)]
+    exc = [f * e for f, e in zip(force, ecc)]
+    # Hertz contact: a bigger ball stays in contact longer, so the force pulse is smoother and the sound darker
+    contact = min(6000.0, 2400.0 / radius * (0.3 + 0.7 * speed ** 0.7))
+    exc = _lp(_lp(exc, contact, sr), contact, sr)
+    ring = _body(exc, material, sr, rng, size=1.0 + 0.15 * radius, damp=0.6,
+                 tilt=RING_TILT * max(0.0, 1.0 - radius / 2.0) * max(0.0, 1.0 - (speed - 0.2) / 1.0))  # the floor rings lower under a heavy ball
+    rumble = _lp(_lp(exc, (60 + 120 * speed) / math.sqrt(radius / 2.0), sr), 400, sr)
+    gain = (0.4 + 0.6 * min(1.0, speed)) * (0.7 + 0.3 * min(1.0, radius / 4.0))
+    # a light ball rolling slowly barely shakes the floor: less rumble, so it reads small (listen 2026-12-12)
+    light = 1.0 - RUMBLE_CUT * max(0.0, 1.0 - radius / 2.0) * max(0.0, 1.0 - (speed - 0.2) / 1.0)
+    # a heavy ball rolling fast roars in the low mids on top of the boom (listen 2026-12-12)
+    roar_w = ROAR_GAIN * max(0.0, speed - 0.5) * max(0.0, (radius - 2.0) / 6.0)
+    roar = _hp(_lp(_lp(exc, ROAR_HI, sr), ROAR_HI, sr), ROAR_LO, sr) if roar_w > 0 else [0.0] * n
+    out = _mix(n, (1.0, 0, ring), (0.3 * speed, 0, _hp(exc, 1500, sr)),
+               (light * (4.0 + 0.6 * radius) / (1.0 + 0.6 * speed), 0, rumble), (roar_w, 0, roar))
+    fade = int(0.08 * sr)
+    out = [v * gain * min(1.0, i / fade, (n - i) / fade) for i, v in enumerate(out)]
+    return _finish(_hp(out, 40, sr), sr, peak=0.3 + 0.4 * min(1.0, speed), fade_ms=20)
+
+
+def scrape(sr, rng, material="metal", speed=0.5, roughness=0.5, pressure=0.5, seconds=1.2):
+    """One drag of an object across a surface: the surface's slope, read at the drag speed, drives its modes.
+
+    The speed swells and falls over the stroke, so pitch and level follow it. speed in m/s at the peak (0.05-3),
+    roughness 0-1 more fine grain, pressure 0-1 louder and more of the body. After van den Doel, Kry and Pai,
+    "FoleyAutomatic", SIGGRAPH 2001 (scraping as a surface profile read at contact speed): written fresh.
+    """
+    if not 0.05 <= speed <= 3.0 or not 0.0 <= roughness <= 1.0 or not 0.0 <= pressure <= 1.0:
+        raise ValueError("speed 0.05-3 m/s, roughness 0-1, pressure 0-1")
+    n = int(seconds * sr)
+    vel = [speed * math.sin(math.pi * (i + 0.5) / n) ** 0.6 for i in range(n)]
+    pos, p = [], 0.0
+    for v in vel:
+        pos.append(p)
+        p += v * 10000.0 / sr
+    table = _surface_table(rng, int(p) + 4, roughness)
+    h = _read_surface(table, pos)
+    exc = [0.0] + [(h[i] - h[i - 1]) * sr / 10000.0 for i in range(1, n)]  # dh/dt = slope times speed
+    ring = _body(exc, material, sr, rng, damp=0.3 + 0.5 * (1 - pressure))
+    # the contact patch smooths the finest grain, so brightness rises with speed but saturates instead of turning to hiss
+    direct = _lp(_hp(exc, 500, sr), min(3500.0, 1800.0 * math.sqrt(speed / 0.2)) * (0.6 + 0.8 * roughness), sr)
+    out = _mix(n, (0.5 + 0.7 * pressure, 0, ring), (0.45, 0, direct))
+    return _finish(out, sr, peak=0.3 + 0.4 * pressure, fade_ms=15)
+
+
+SQUEAL_PRESETS = {  # contact point modes: (Hz, decay s), first strongest
+    "hinge": ((620.0, 0.08), (1530.0, 0.05), (2710.0, 0.03)),
+    "brake": ((2300.0, 0.25), (4600.0, 0.12), (6400.0, 0.06)),
+    "chalk": ((1650.0, 0.03), (3900.0, 0.02), (5300.0, 0.015)),
+    "glass": ((1100.0, 0.6), (2950.0, 0.3), (5600.0, 0.15)),
+}
+
+
+def squeal(sr, rng, kind="hinge", speed=0.3, pressure=0.5, seconds=1.2):
+    """Friction squeal: a contact dragged at speed under pressure sticks and slips, and the slips drive the body's modes.
+
+    kind hinge, brake, chalk or glass (a wet finger on a rim). speed in m/s at the peak (0.02-1), pressure 0-1.
+    Friction weakens as the slip speed rises (static above kinetic), which feeds energy into the modes: a steady
+    squeal when pressure and speed balance, chatter and creaks when pressure is high for the speed. After McIntyre,
+    Schumacher and Woodhouse, "On the oscillations of musical instruments", JASA 74(5), 1983, and Avanzini, Serafin
+    and Rocchesso, "Interactive simulation of rigid body interaction with friction-induced sound generation", IEEE
+    TSAP 13(5), 2005: written fresh from the published idea.
+    """
+    modes = SQUEAL_PRESETS.get(kind)
+    if modes is None:
+        raise ValueError("kind must be one of " + ", ".join(sorted(SQUEAL_PRESETS)))
+    if not 0.02 <= speed <= 1.0 or not 0.0 <= pressure <= 1.0:
+        raise ValueError("speed 0.02-1 m/s, pressure 0-1")
+    over = 4
+    n = int(seconds * sr)
+    dt = 1.0 / (sr * over)
+    ms = [(2 * math.pi * f * rng.uniform(0.98, 1.02), 1.0 / max(0.005, t), 1.0 / (i + 1)) for i, (f, t) in enumerate(modes)]
+    q = [0.0] * len(ms)
+    v = [0.0] * len(ms)
+    fn = 0.2 + 1.8 * pressure  # normal force
+    mus, mud, vs = 0.8, 0.3, 0.05 * (0.5 + rng.random())
+    kin = sum(g * w * 0.5 for w, d, g in ms) * dt  # contact velocity change per unit force per step
+    out = []
+    for i in range(n):
+        vb = speed * math.sin(math.pi * (i + 0.5) / n) ** 0.5
+        acc = 0.0
+        for _ in range(over):
+            for k, (w, d, g) in enumerate(ms):  # free motion first
+                v[k] += (-w * w * q[k] - d * v[k]) * dt
+            rel = vb - sum(v)
+            need = rel / kin  # the force that would make the contact stick this step
+            cap = fn * mus * (1 + 0.1 * (rng.random() - 0.5))
+            if abs(need) <= cap:
+                force = need
+            else:
+                force = math.copysign(fn * (mud + (mus - mud) * math.exp(-abs(rel) / vs)), rel)
+            for k, (w, d, g) in enumerate(ms):
+                v[k] += g * force * w * 0.5 * dt
+                q[k] += v[k] * dt
+            acc += sum(v)
+        out.append(acc / over)
+    return _finish(_hp(out, 80, sr), sr, peak=0.3 + 0.3 * pressure, fade_ms=20)
+
+
+# harvestwright: earshot-motion-recipes https://github.com/Leonxlnx/earshot tier - 2026-12-13
+# Motion-design moves (riser, downlifter, sub drop), written fresh from our notes on their anatomy; no earshot code or
+# preset numbers. Every parameter below is our own starting point.
+def _sweep_bp(x, centres, q, sr):
+    """Band-pass with a centre that moves per sample (RBJ constant peak gain, recomputed each sample)."""
+    y1 = y2 = 0.0
+    out = []
+    for v, f in zip(x, centres):
+        w = 2 * math.pi * min(f, sr * 0.45) / sr
+        al = math.sin(w) / (2 * q)
+        y = (al * v + 2 * math.cos(w) * y1 - (1 - al) * y2) / (1 + al)
+        y2, y1 = y1, y
+        out.append(y)
+    return out
+
+
+def _sweep_lp(x, cuts, sr, poles=2):
+    """One-pole low-pass, repeated, with a cutoff that moves per sample."""
+    for _ in range(poles):
+        y, out = 0.0, []
+        for v, f in zip(x, cuts):
+            y += (1 - math.exp(-2 * math.pi * f / sr)) * (v - y)
+            out.append(y)
+        x = out
+    return x
+
+
+def _shepard(sr, n, base, rise, octaves=6):
+    """Octave-spaced sines under a bell over log frequency; `rise` (octaves climbed by each sample) can climb forever."""
+    out = [0.0] * n
+    for k in range(octaves):
+        ph = 0.0
+        for i in range(n):
+            pos = (k + rise[i]) % octaves
+            w = math.exp(-0.5 * ((pos - octaves / 2) / (octaves / 5)) ** 2)
+            ph += 2 * math.pi * base * 2 ** pos / sr
+            out[i] += w * math.sin(ph)
+    top = max(abs(v) for v in out) or 1.0
+    return [v / top for v in out]
+
+
+def riser(sr, rng, seconds=2.0, curve=3.0, shepard=0.0, lo=200.0, hi=8000.0, base=110.0, semitones=12.0):
+    """Build-up into a hit: noise band opening lo to hi, saw gliding up, tremolo speeding 1 to 8 Hz, level -20 to 0 dB on x^(curve/2), the rest on an accelerating x^curve."""
+    if not seconds > 0:
+        raise ValueError("seconds must be above 0, got %g" % seconds)
+    n = max(1, int(seconds * sr))
+    acc = [(i / n) ** max(0.5, curve) for i in range(n)]
+    cs = [lo * (hi / lo) ** a for a in acc]
+    noise = _sweep_bp(_sweep_bp(_noise(n, rng), cs, 1.4, sr), cs, 1.4, sr)  # two passes: steep skirts keep the start dark
+    nt = max(abs(v) for v in noise) or 1.0
+    if shepard:
+        tone = _shepard(sr, n, base / 4, [a * semitones / 12 for a in acc])
+    else:
+        tone, ph = [], 0.0
+        for a in acc:
+            ph = (ph + base * 2 ** (a * semitones / 12) / sr) % 1.0
+            tone.append(2 * ph - 1)
+    tone = _sweep_lp(tone, [400.0 * 20 ** a for a in acc], sr)  # the tone opens with the noise
+    out, tp = [], 0.0
+    for i, a in enumerate(acc):
+        tp += 2 * math.pi * (1 + 7 * a) / sr
+        trem = 1 - 0.35 * a * (0.5 + 0.5 * math.sin(tp))
+        # level rides a gentler curve than the filter: on x^3 alone the first half barely moves and reads flat
+        g = 10 ** ((-20 + 20 * (i / n) ** max(1.0, curve / 2)) / 20)
+        out.append(g * trem * (0.65 * noise[i] / nt + 0.35 * tone[i]))
+    return _finish(out, sr, fade_ms=4, attack_ms=30)
+
+
+def downlifter(sr, rng, seconds=1.5, curve=3.0, lo=200.0, hi=8000.0, base=220.0, semitones=12.0, decay=4.0):
+    """Fall after a hit: the riser mirrored on (1-x)^curve, so most change comes first; filter closes, pitch falls, level decays."""
+    if not seconds > 0:
+        raise ValueError("seconds must be above 0, got %g" % seconds)
+    n = max(1, int(seconds * sr))
+    g = [(1 - i / n) ** max(0.5, curve) for i in range(n)]
+    cs = [lo * (hi / lo) ** v for v in g]
+    noise = _sweep_bp(_sweep_bp(_noise(n, rng), cs, 1.4, sr), cs, 1.4, sr)
+    nt = max(abs(v) for v in noise) or 1.0
+    tone, ph = [], 0.0
+    for v in g:
+        ph = (ph + base * 2 ** ((v - 1) * semitones / 12) / sr) % 1.0
+        tone.append(2 * ph - 1)
+    tone = _sweep_lp(tone, [400.0 * 20 ** v for v in g], sr)
+    out = []
+    for i, v in enumerate(g):
+        lvl = 10 ** ((-24 * (1 - v)) / 20) * math.exp(-decay * i / n)
+        out.append(lvl * (0.65 * noise[i] / nt + 0.35 * tone[i]))
+    return _finish(out, sr, fade_ms=30, attack_ms=3)
+
+
+def subdrop(sr, rng, seconds=1.2, from_hz=90.0, to_hz=30.0, harmonic=0.25, decay=2.5):
+    """Sub drop: a sine gliding from_hz down to to_hz, a soft 2nd harmonic so small speakers hear it, a closing low-pass and a decay."""
+    if not seconds > 0:
+        raise ValueError("seconds must be above 0, got %g" % seconds)
+    n = max(1, int(seconds * sr))
+    out, ph, y = [], 0.0, 0.0
+    for i in range(n):
+        t = i / n
+        f = from_hz * (to_hz / from_hz) ** (t ** 0.6)
+        ph += 2 * math.pi * f / sr
+        v = math.sin(ph) + harmonic * (1 - 0.7 * t) * math.sin(2 * ph)
+        cut = 400.0 * (80.0 / 400.0) ** t
+        y += (1 - math.exp(-2 * math.pi * cut / sr)) * (v - y)
+        out.append(y * math.exp(-decay * t))
+    return _finish(out, sr, fade_ms=20, attack_ms=4)
+
+
+RECIPES = {"shaker": shaker, "modal": modal, "footstep": footstep, "click": click, "switch": switch, "beep": beep, "wind": wind,
+           "fire": fire, "explosion": explosion, "whoosh": whoosh, "creak": creak, "retro": retro,
+           "bubbles": bubbles, "rain": rain, "motor": motor, "cricket": cricket, "pluck": pluck, "ir": ir, "granular": granular,
+           "sea": sea, "gunshot": gunshot, "impact": impact, "shatter": shatter, "swing": swing,
+           "rolling": rolling, "scrape": scrape, "squeal": squeal,
+           "riser": riser, "downlifter": downlifter, "subdrop": subdrop}
+
+
+# harvestwright: earshot https://github.com/Leonxlnx/earshot tier A 2026-12-03
+# Plain words to a recipe: a small table written fresh from our own recipes (idea only, no vocabulary copied).
+# Each rule: recipe, trigger words, fixed params, and {param: {word: value}} picked from the words.
+ASK_RULES = [
+    ("riser", {"riser", "risers", "rise", "rising", "buildup", "uplifter", "swell", "tension"}, {},
+     {"shepard": {"endless": 1.0, "shepard": 1.0, "infinite": 1.0}}),
+    ("downlifter", {"downlifter", "downsweep", "fall", "falling", "dropoff"}, {}, {}),
+    ("subdrop", {"subdrop", "808", "subboom"}, {}, {}),
+    ("rain", {"rain", "raining", "rainy", "drizzle", "downpour", "raindrops", "shower"}, {},
+     {"surface": {"roof": "hard", "tin": "hard", "window": "hard", "pavement": "hard", "car": "hard", "street": "hard",
+                  "puddle": "water", "pond": "water", "lake": "water", "river": "water", "sea": "water"}}),
+    ("footstep", {"step", "steps", "footstep", "footsteps", "footfall", "walk", "walking", "run", "running", "sneak", "sneaking"}, {},
+     {"surface": {w: w for w in SURFACES}, "state": {"run": "run", "running": "run", "sneak": "sneak", "sneaking": "sneak"}}),
+    ("retro", {"coin", "pickup", "laser", "jump", "powerup", "blip", "8bit", "chiptune", "arcade"}, {"kind": "coin"},
+     {"kind": {"coin": "coin", "laser": "laser", "jump": "jump", "powerup": "powerup", "blip": "blip"}}),
+    ("creak", {"creak", "creaky", "creaking", "hinge", "squeak"}, {}, {}),
+    ("whoosh", {"whoosh", "swoosh", "swish", "swipe", "passby"}, {}, {}),
+    ("wind", {"wind", "windy", "gust", "gusts", "howling", "breeze", "gale"}, {}, {"gentle": {"breeze": True}}),
+    ("sea", {"sea", "ocean", "surf", "waves", "wave", "shore", "beach", "seaside"}, {}, {}),
+    ("fire", {"fire", "campfire", "bonfire", "fireplace", "crackle", "crackling"}, {}, {}),
+    ("gunshot", {"gunshot", "gunshots", "gunfire", "gun", "rifle", "pistol", "shot", "shots", "shoot", "shooting", "carbine"}, {},
+     {"enclosure": {"room": 0.9, "indoors": 0.9, "inside": 0.9, "corridor": 0.8, "hallway": 0.8, "alley": 0.6,
+                    "street": 0.25, "outdoors": 0.0, "outside": 0.0, "field": 0.0, "open": 0.0},
+      "distance": {"distant": 0.7, "far": 0.7, "faraway": 0.8}}),
+    ("explosion", {"explosion", "explode", "blast", "boom", "detonation"}, {}, {}),
+    ("bubbles", {"bubble", "bubbles", "bubbling", "boiling", "gurgle"}, {}, {}),
+    ("motor", {"motor", "engine", "drill", "fan", "servo"}, {}, {}),
+    ("cricket", {"cricket", "crickets", "chirping"}, {}, {}),
+    ("switch", {"switch", "toggle", "lightswitch"}, {}, {}),
+    ("beep", {"beep", "beeping", "alarm", "ping", "notification"}, {}, {}),
+    ("click", {"click", "clicking", "tick"}, {}, {}),
+    ("impact", {"punch", "punches", "kick", "kicks", "smack", "melee", "impact", "impacts", "thud", "slug"}, {},
+     {"size": {"heavy": 2.0, "big": 1.8, "huge": 2.4, "hard": 1.6, "light": 0.5, "small": 0.5, "soft": 0.6, "quick": 0.6}}),
+    ("shatter", {"shatter", "shatters", "shattering", "shattered", "break", "breaks", "breaking", "broke", "broken", "smash", "smashes", "smashing", "smashed"}, {},
+     {"material": dict({w: w for w in MATERIALS}, window="glass", windshield="glass", pane="glass", bottle="glass", jar="glass",
+                       crate="wood", plank="wood", rock="stone", brick="stone", tile="stone")}),
+    ("rolling", {"roll", "rolls", "rolling", "rolled", "marble", "marbles"}, {},
+     {"material": dict({w: w for w in MATERIALS}, concrete="stone", tile="stone", table="wood", floorboards="wood"),
+      "speed": {"slow": 0.2, "slowly": 0.2, "gentle": 0.2, "fast": 1.5, "quickly": 1.5},
+      "radius": {"marble": 0.8, "marbles": 0.8, "ball": 3.0, "bowling": 10.0, "boulder": 10.0}}),
+    ("scrape", {"scrape", "scrapes", "scraping", "scraped", "scratch", "scratching", "drag", "drags", "dragging", "dragged",
+                "grind", "grinding", "friction", "slide", "sliding"}, {},
+     {"material": dict({w: w for w in MATERIALS}, concrete="stone", tile="stone", table="wood"),
+      "speed": {"slow": 0.2, "slowly": 0.2, "fast": 1.5, "quickly": 1.5},
+      "pressure": {"heavy": 0.9, "hard": 0.9, "light": 0.2, "lightly": 0.2}}),
+    ("squeal", {"squeal", "squeals", "squealing", "screech", "screeches", "screeching", "brakes", "chalkboard", "chalk"}, {},
+     {"kind": {"brake": "brake", "brakes": "brake", "car": "brake", "tyres": "brake", "tires": "brake", "chalk": "chalk",
+               "chalkboard": "chalk", "blackboard": "chalk", "hinge": "hinge", "door": "hinge", "gate": "hinge",
+               "glass": "glass", "rim": "glass", "wineglass": "glass"},
+      "speed": {"slow": 0.1, "slowly": 0.1, "fast": 0.6, "quickly": 0.6},
+      "pressure": {"heavy": 0.9, "hard": 0.9, "light": 0.2, "lightly": 0.2}}),
+    ("swing", {"swing", "swings", "swinging", "swung", "slash", "slashes", "slashing"}, {},
+     {"thickness": {"sword": 0.006, "blade": 0.006, "knife": 0.004, "dagger": 0.004, "whip": 0.004, "club": 0.012, "golf": 0.012,
+                    "stick": 0.025, "broom": 0.025, "staff": 0.03, "pole": 0.03, "bat": 0.06},
+      "length": {"knife": 0.25, "dagger": 0.3, "bat": 0.85, "club": 1.1, "golf": 1.1, "staff": 1.6, "pole": 1.8},
+      "speed": {"fast": 40.0, "hard": 40.0, "slow": 15.0, "lazy": 12.0}}),
+    ("modal", {"hit", "knock", "clink", "clang", "strike", "tap", "bell", "chime", "ding", "bonk"}, {},
+     {"material": {w: w for w in MATERIALS}}),
+]
+# Verbs no recipe can do: say so instead of handing back a struck tone for a tear.
+ASK_CANNOT = {"splinter", "tear", "tearing", "rip", "ripping"}
+
+
+def ask(words):
+    """Map plain words to (recipe, params). Returns a dict with ok false when nothing fits or a verb is out of reach."""
+    low = re.sub(r"\bbuild[\s-]*ups?\b", "buildup", words.lower())  # two-word moves become one token
+    low = re.sub(r"\bsub[\s-]*(bass[\s-]*)?drops?\b", "subdrop", low)
+    low = re.sub(r"\b(bass|808)[\s-]*drops?[\s-]*sub\b|\bdrops?[\s-]*(the[\s-]*)?sub(bass)?\b", "subdrop", low)  # other orders
+    low = re.sub(r"\bdrop[\s-]*off\b", "dropoff", low)
+    low = re.sub(r"\bdown[\s-]*(lifter|sweep)s?\b", r"down\1", low)
+    toks = re.findall(r"[a-z0-9]+", low)
+    toks = [t[:-1] if t.endswith("s") and t[:-1] in MATERIALS else t for t in toks]
+    tset = set(toks)
+    best = None
+    for recipe, trig, fixed, picks in ASK_RULES:
+        hit = sorted(tset & trig)
+        chosen = dict(fixed)
+        used = list(hit)
+        for param, table in picks.items():
+            for t in toks:
+                if t in table:
+                    chosen[param] = table[t]
+                    used.append(t)
+                    break
+        if recipe == "modal" and not hit and "material" in chosen:
+            hit = []  # a bare material word is not a strike
+        score = len(hit) * 2 + (len(used) - len(hit))
+        if hit and (best is None or score > best[0]):
+            best = (score, recipe, chosen, sorted(set(used)))
+    blocked = sorted(tset & ASK_CANNOT)
+    if blocked:
+        nearest = None
+        if best:
+            nearest = {"recipe": best[1], "params": best[2]}
+        else:
+            mat = next((t for t in toks if t in MATERIALS), None)
+            if mat:
+                nearest = {"recipe": "modal", "params": {"material": mat}}
+        return {"ok": False, "error": "no recipe does %r; use gen or a library" % blocked[0], "cannot": blocked, "nearest": nearest}
+    if not best:
+        return {"ok": False, "error": "no recipe fits these words; use gen or a library", "nearest": None}
+    return {"ok": True, "recipe": best[1], "params": best[2], "matched": best[3]}
+
+
+def describe():
+    """Every recipe with its parameters and first doc line, so nobody has to read this file."""
+    out = {}
+    for name, fn in RECIPES.items():
+        sig = inspect.signature(fn)
+        doc = (fn.__doc__ or "").strip().splitlines()
+        out[name] = {"params": {k: v.default for k, v in sig.parameters.items() if k not in ("sr", "rng")}, "does": doc[0] if doc else ""}
+    out["modal"]["materials"] = sorted(MATERIALS)
+    return out
+
+
+def render(name, sr=44100, seed=1, **params):
+    if name not in RECIPES:
+        raise ValueError("unknown recipe %s; have %s" % (name, ", ".join(sorted(RECIPES))))
+    rng = random.Random("%s:%s" % (name, seed))
+    return RECIPES[name](sr, rng, **params)
