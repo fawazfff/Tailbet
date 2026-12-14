@@ -77,24 +77,24 @@ def shop_window(i, x, w, col, rnd, y=5.45, z0=0.3, h=1.5):
     slab(f"sill{i}", (w + 0.12, 0.12, 0.08), (x, y, z0 - 0.02), dark)
     slab(f"mull{i}", (0.04, 0.05, h), (x, y, z0 + h / 2), dark)
 
-def skyline(seed=9, y=22):
+def skyline(seed=9, y=22, dusk=False, hmin=14, hmax=30):
     """Far city: tall towers with lit windows, seen above the street buildings."""
     rnd = random.Random(seed)
     for i, x in enumerate(range(-40, 41, 5)):
-        h = rnd.uniform(14, 30); w = rnd.uniform(3.5, 4.8)
+        h = rnd.uniform(hmin, hmax); w = rnd.uniform(3.5, 4.8)
         lit = rnd.choice([(1.0, 0.7, 0.4), (0.7, 0.85, 1.0), (1.0, 0.8, 0.55)])
-        o = rbox(f"far{i}", (w, 4, h), (x + rnd.uniform(-1, 1), y + rnd.uniform(0, 6), h / 2),
-                 windows_mat(f"farwin{i}", (0.04, 0.045, 0.07), lit, i + 80), bevel=0.0)
+        m = mat(f"farsil{i}", (0.12, 0.08, 0.12), rough=0.7) if dusk else windows_mat(f"farwin{i}", (0.04, 0.045, 0.07), lit, i + 80)
+        o = rbox(f"far{i}", (w, 4, h), (x + rnd.uniform(-1, 1), y + rnd.uniform(0, 6), h / 2), m, bevel=0.0)
         for md in list(o.modifiers): o.modifiers.remove(md)
 
-def sky(top=(0.08, 0.1, 0.28), horizon=(0.6, 0.3, 0.4), strength=1.6):
+def sky(top=(0.08, 0.1, 0.28), horizon=(0.6, 0.3, 0.4), strength=1.6, spread=0.35):
     """Gradient world: deep blue overhead, warm city glow at the horizon."""
     w = bpy.data.worlds.new("sky"); w.use_nodes = True; nt = w.node_tree; N = nt.nodes
     bg = N["Background"]
     tc = N.new("ShaderNodeTexCoord"); sep = N.new("ShaderNodeSeparateXYZ")
     ramp = N.new("ShaderNodeValToRGB")
     ramp.color_ramp.elements[0].position = 0.0; ramp.color_ramp.elements[0].color = (*horizon, 1)
-    ramp.color_ramp.elements[1].position = 0.35; ramp.color_ramp.elements[1].color = (*top, 1)
+    ramp.color_ramp.elements[1].position = spread; ramp.color_ramp.elements[1].color = (*top, 1)
     nt.links.new(tc.outputs["Generated"], sep.inputs[0])
     mr = N.new("ShaderNodeMapRange"); mr.inputs["From Min"].default_value = 0.5; mr.inputs["From Max"].default_value = 1.0
     nt.links.new(sep.outputs["Z"], mr.inputs["Value"]); nt.links.new(mr.outputs["Result"], ramp.inputs["Fac"])
