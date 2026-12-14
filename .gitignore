@@ -1,2 +1,3 @@
 .claude/skills/real-music/samples/
 bbboy-contest/lucky-coin/audio/*.wav
+__pycache__/
