@@ -33,14 +33,11 @@ def neon_signs(seed=5):
     for i, x in enumerate(range(-22, 23, 4)):
         c = cols[i % len(cols)]
         w = rnd.uniform(1.4, 2.4)
-        rbox(f"sign{i}", (w, 0.08, 0.38), (x + rnd.uniform(-0.4, 0.4), 5.95, rnd.uniform(2.6, 3.4)),
+        rbox(f"sign{i}", (w, 0.08, 0.38), (x + rnd.uniform(-0.4, 0.4), 5.5, rnd.uniform(2.3, 2.9)),
              mat(f"neon{i}", c, emit=c, emit_strength=4), bevel=0.04)
         # lit shop window at street level
         sc_ = [(1.0, 0.38, 0.08), (0.25, 0.6, 1.0), (1.0, 0.2, 0.4), (0.95, 0.62, 0.15), (0.45, 1.0, 0.6)][(i * 3) % 5]
-        sw = rbox(f"shop{i}", (w * 1.1, 0.05, 1.5), (x + rnd.uniform(-0.3, 0.3), 5.98, 1.05),
-             mat(f"shopw{i}", sc_, emit=sc_, emit_strength=1.6), bevel=0.0)
-        for md in list(sw.modifiers): sw.modifiers.remove(md)          # rbox's subsurf rounds a thin slab into an oval
-        rbox(f"frame{i}", (w * 1.1 + 0.12, 0.03, 0.08), (sw.location.x, 5.95, 1.83), mat("trim", (0.02, 0.02, 0.022), rough=0.4), bevel=0.02)
+        shop_window(i, x + rnd.uniform(-0.3, 0.3), w * 1.1, sc_, rnd)
     # string lights across the street front: warm bokeh dots in every background
     bulbm = mat("string_bulb", (1, 0.8, 0.5), emit=(1.0, 0.68, 0.3), emit_strength=18)
     for k in range(-50, 51):
@@ -48,7 +45,49 @@ def neon_signs(seed=5):
         z = 3.9 - 0.35 * math.cos((x % 4.5) / 4.5 * 2 * math.pi) ** 2
         uvsphere(f"sb{k}", 0.045, (x, 5.6, z), (1, 1, 1), bulbm)
 
-def sky(top=(0.06, 0.08, 0.22), horizon=(0.45, 0.22, 0.32), strength=1.0):
+def shop_window(i, x, w, col, rnd, y=5.45, z0=0.3, h=1.5):
+    """A lit shop front with depth: glowing back wall (brighter at the top), shelf silhouettes, mullions and a frame."""
+    dark = mat("trim", (0.02, 0.02, 0.022), rough=0.4)
+    # glowing interior back wall with a vertical gradient
+    m = bpy.data.materials.new(f"shopw{i}"); m.use_nodes = True; nt = m.node_tree; N = nt.nodes
+    em = N.new("ShaderNodeEmission"); out = N["Material Output"]
+    tc = N.new("ShaderNodeTexCoord"); sep = N.new("ShaderNodeSeparateXYZ"); ramp = N.new("ShaderNodeValToRGB")
+    warm = tuple(0.15 + 0.85 * c for c in col)
+    ramp.color_ramp.elements[0].color = (col[0] * 0.25, col[1] * 0.25, col[2] * 0.25, 1)
+    ramp.color_ramp.elements[1].color = (*warm, 1)
+    nt.links.new(tc.outputs["Generated"], sep.inputs[0]); nt.links.new(sep.outputs["Z"], ramp.inputs["Fac"])
+    nt.links.new(ramp.outputs["Color"], em.inputs["Color"]); em.inputs["Strength"].default_value = 1.6
+    nt.links.new(em.outputs[0], out.inputs["Surface"])
+    def slab(name, size, loc, mm):
+        o = rbox(name, size, loc, mm, bevel=0.0)
+        for md in list(o.modifiers): o.modifiers.remove(md)
+        return o
+    slab(f"shopback{i}", (w, 0.04, h), (x, y + 0.45, z0 + h / 2), m)
+    # shelves and goods: dark silhouettes against the glow
+    for k in range(3):
+        zz = z0 + 0.3 + k * 0.42
+        slab(f"shelf{i}_{k}", (w * 0.9, 0.3, 0.03), (x, y + 0.3, zz), dark)
+        n = rnd.randint(3, 6)
+        for j in range(n):
+            gx = x - w * 0.4 + (j + 0.5) * w * 0.8 / n; gh = rnd.uniform(0.12, 0.3)
+            slab(f"good{i}_{k}_{j}", (rnd.uniform(0.1, 0.22), 0.15, gh), (gx, y + 0.3, zz + gh / 2 + 0.015), dark)
+    # side walls of the recess, mullions and frame
+    for sx in (-1, 1): slab(f"jamb{i}{sx}", (0.06, 0.5, h), (x + sx * w / 2, y + 0.22, z0 + h / 2), dark)
+    slab(f"head{i}", (w + 0.12, 0.08, 0.1), (x, y, z0 + h + 0.03), dark)
+    slab(f"sill{i}", (w + 0.12, 0.12, 0.08), (x, y, z0 - 0.02), dark)
+    slab(f"mull{i}", (0.04, 0.05, h), (x, y, z0 + h / 2), dark)
+
+def skyline(seed=9, y=22):
+    """Far city: tall towers with lit windows, seen above the street buildings."""
+    rnd = random.Random(seed)
+    for i, x in enumerate(range(-40, 41, 5)):
+        h = rnd.uniform(14, 30); w = rnd.uniform(3.5, 4.8)
+        lit = rnd.choice([(1.0, 0.7, 0.4), (0.7, 0.85, 1.0), (1.0, 0.8, 0.55)])
+        o = rbox(f"far{i}", (w, 4, h), (x + rnd.uniform(-1, 1), y + rnd.uniform(0, 6), h / 2),
+                 windows_mat(f"farwin{i}", (0.04, 0.045, 0.07), lit, i + 80), bevel=0.0)
+        for md in list(o.modifiers): o.modifiers.remove(md)
+
+def sky(top=(0.08, 0.1, 0.28), horizon=(0.6, 0.3, 0.4), strength=1.6):
     """Gradient world: deep blue overhead, warm city glow at the horizon."""
     w = bpy.data.worlds.new("sky"); w.use_nodes = True; nt = w.node_tree; N = nt.nodes
     bg = N["Background"]
@@ -76,4 +115,4 @@ def rich_gold():
 
 def night_grade(sc):
     sc.view_settings.look = "AgX - Punchy"
-    sc.view_settings.exposure = 0.35
+    sc.view_settings.exposure = 0.85

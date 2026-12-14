@@ -9,11 +9,11 @@ from sets import fresh, world, light, Cam, street, coin
 
 out = sys.argv[1]; first, last = (int(sys.argv[2]), int(sys.argv[3])) if len(sys.argv) > 3 else (1, 240)
 sc = fresh(); sc.frame_start, sc.frame_end = 1, 240
-from look import sky, neon_signs, hero_rims, rich_gold, night_grade
+from look import sky, neon_signs, hero_rims, rich_gold, night_grade, skyline
 sky(); night_grade(sc)
-street(); neon_signs()
-light("key", "AREA", (-2.5, -4.0, 3.5), 380, color=(0.85, 0.9, 1.0), size=3, target=(0, 0, 1.0))
-light("fill", "AREA", (3.0, -3.0, 1.5), 90, color=(0.8, 0.85, 1.0), size=3, target=(0, 0, 1.0))
+street(); neon_signs(); skyline()
+light("key", "AREA", (-2.5, -4.0, 3.5), 650, color=(0.85, 0.9, 1.0), size=3, target=(0, 0, 1.0))
+light("fill", "AREA", (3.0, -3.0, 1.5), 200, color=(0.8, 0.85, 1.0), size=3, target=(0, 0, 1.0))
 
 
 bb = build_bb()
