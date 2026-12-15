@@ -17,6 +17,9 @@ K = 1 / 0.575            # metaball radius for a wanted surface radius (stiffnes
 
 # ------------------------------------------------------------------ sculpt-by-field
 def blob(name, els, m, parent=None, res=0.016, sub=1, mats=None, assign=None):
+    # no Subdivision modifier: Cycles 5.x OpenSubdiv path blows memory with many objects; polygonize finer instead
+    if sub: res *= 0.72
+    sub = 0
     """els: list of dicts t(BALL|ELLIPSOID), co, r (surface radius), s (x,y,z stretch), rot (deg xyz), neg, st.
     Returns a smooth mesh object. assign(face_center)->material index, with mats a list (overrides m)."""
     mb = bpy.data.metaballs.new(name + "_mb"); mb.resolution = res; mb.threshold = 0.6

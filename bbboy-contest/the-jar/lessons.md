@@ -1,0 +1,33 @@
+# The Jar — lessons (hard rules, every revision note lands here)
+
+## From the user's v1 rejection
+1. A narrator talks through the whole film, explaining every beat. Never leave a stretch with only music unless the spec says so.
+2. BB's voice must be clear and loud in the mix, never buried under music.
+3. Never show BB's back on an entrance/exit beat that is about his feelings: stage him facing camera or 3/4.
+4. Every person on screen is a full character: face, body, arms, hands. No faceless filler.
+5. Places must read as the real thing: a hotel looks like a hotel (doorman, revolving door, gold lobby), a lounge has chandeliers, a marble bar, velvet seats, floor-to-ceiling windows.
+6. Every visible movement has a sound with a visible cause. If you can't point at the cause, cut the sound.
+7. Use the installed skills (earshot / real-sound / three-d-*) — don't hand-roll what a skill does.
+8. Stills first, always. Nothing renders as motion before the user approves the stills for that scene.
+9. No paid image generation. Blender only.
+
+## Characters (v2 round 1 → round 2)
+10. No stuck-on primitives: heads/bodies/hands/hair are single sculpted surfaces (metaball → mesh → subsurf).
+11. Eyes big, set low, in sockets, with geometry lids. Shape language per character (round/square/long/pointy).
+12. Skin colours are LINEAR values — pale sRGB-looking numbers wash out under AgX. Keep skin saturated.
+13. Viewport subsurf off on generated meshes (memory blew up to 9 GB evaluating every character).
+
+## From "studio-grade motion with AI" (user-supplied article)
+14. Lock the sound first: narration + dialogue + music beat grid are recorded/timed before animation, and every big visual arrival lands on a confirmed accent.
+15. Real recorded SFX (CC0: Freesound / Pixabay / Sonniss), not synthesized; every SFX has an on-screen cause.
+16. No dead holds: every hold carries secondary motion (camera float, steam, rain, lantern sway, blinking, breathing). Measure near-still frames.
+17. Never linear keyframes for character/camera motion: ease-out / bezier with overshoot-settle.
+18. Watch AgX on whites/neon: check that whites aren't greyed and glows don't bleed onto dark objects.
+19. Let beats breathe — don't cram; 60 s story is the budget, not a target to overfill.
+20. Build proper assets before animating (sets, props, characters approved as stills).
+
+## Places round 1
+21. Rotation convention: characters face -Y at rot_z=0 and positive rot_z turns them toward +X. Always use places.face(loc, target) — guessing signs put BB's back to camera twice.
+22. Never use Subdivision modifiers on many objects in Cycles 5.x: its OpenSubdiv path took 13 GB+ and got OOM-killed. Polygonize metaballs finer instead; boxes use a light bevel, no subsurf.
+23. Hide AREA lights from camera (visible_camera=False) — an area light outside a window read as a white blown-out window.
+24. AgX turns bright saturated emitters (red lanterns) white: keep emission low (≈0.7) and the base colour dark, and let point lights do the lighting.
