@@ -5,6 +5,7 @@ import { computePayouts, decideOutcome, pools, survivalPrior, type BetLike } fro
 import { encodeFaucet, encodeMarket, encodePayout, marketId } from './memo.js'
 import { escrow, connection, sendFromEscrow } from './solana.js'
 import { invalidateLedger, loadLedger, type Market } from './ledger.js'
+import { hideEmptyTwins } from './views.js'
 
 const now = () => Math.floor(Date.now() / 1000)
 let busy: Promise<unknown> | null = null
@@ -16,7 +17,7 @@ export const isDue = (m: Market, t = now()) => !m.resolution && t >= m.deadline 
 export async function createMarkets(): Promise<string[]> {
   const ledger = await loadLedger(0)
   const t = now()
-  const open = ledger.markets.filter((m) => isOpen(m, t))
+  const open = hideEmptyTwins(ledger.markets).filter((m) => isOpen(m, t))
   const need = cfg.maxOpenMarkets - open.length
   if (need <= 0) return []
   const taken = new Set(ledger.markets.filter((m) => !m.resolution || t - m.deadline < 3600).map((m) => m.baseToken))
@@ -29,6 +30,9 @@ export async function createMarkets(): Promise<string[]> {
     if (created.length >= need) break
     if (seen.has(p.baseToken)) continue
     seen.add(p.baseToken)
+    // another server instance may have opened this coin a moment ago
+    invalidateLedger()
+    if ((await loadLedger(0)).markets.some((m) => m.baseToken === p.baseToken && !m.resolution)) continue
     const minutes = cfg.durations[created.length % cfg.durations.length]
     const deadline = t + minutes * 60
     let prior = 0.5

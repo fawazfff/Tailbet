@@ -2,7 +2,7 @@
 
 # Tailbet
 
-**Bet on whether a brand-new Solana coin survives the hour. Hold it? Bet against it and you're hedged.**
+**Bet on whether a brand-new Solana coin survives the next 15 minutes. Hold it? Bet against it and you're hedged.**
 
 Tailbet is a native Android app (Expo / React Native) for Seeker and any Android phone. Every few minutes it opens a
 flash market on the freshest Solana pools, straight from CoinGecko: *"Will this coin keep at least 50% of its starting
@@ -20,7 +20,7 @@ built from 1 December 2026; it is a new project.
 
 | | |
 |---|---|
-| **1. Download the APK** | **[tailbet.apk](https://github.com/fawazfff/Tailbet/releases/download/apk-latest/tailbet.apk)** (about 27 MB, Android 64-bit ARM: Seeker and any modern phone). Allow "install unknown apps" if Android asks. |
+| **1. Download the APK** | **[tailbet.apk](https://github.com/fawazfff/Tailbet/releases/download/apk-latest/tailbet.apk)** (about 50 MB: Seeker, any modern Android phone, or an Android emulator with the Fake Wallet). Allow "install unknown apps" if Android asks. |
 | **2. Open it** | Welcome screen, then a 3-card intro. The app runs on **Solana devnet** with play money. |
 | **3. Connect and sign with Mobile Wallet Adapter** | Tap **Connect Phantom, Solflare or Seeker**, approve, then open any live market, tap **Survives** or **Rugs**, **Confirm bet** and approve in your wallet. Using the Fake Wallet from the template? It works the same: switch it to devnet. |
 | **No wallet handy?** | Tap **Play instantly**. The app makes a devnet play wallet on the phone and funds it, so you can bet in one tap. Same bet transaction, signed on-device. |
@@ -91,7 +91,7 @@ CoinGecko is the engine, not decoration. Without it there are no markets, no odd
 * **Mobile Wallet Adapter**: connect, then `signAndSendTransaction` for every bet (`mobile/src/features/tailbet/data-access/place-bet.ts`). Scaffolded from the official `expo-kit-wallet` template.
 * **Payments**: stakes are SOL transfers into the escrow wallet; payouts are SOL transfers back out.
 * **On-chain ledger**: a memo instruction in each bet (`tb1|b|<market>|<side>`) makes the bet self-describing. The backend has **no database**: it rebuilds all markets, bets and payouts from the escrow wallet's transaction history (`server/lib/ledger.ts`), so anyone can audit it on an explorer.
-* **Seeker**: `.skr` primary-domain lookup and Seeker Genesis Token verification via the official `@solana-mobile/skr-domain` and `@solana-mobile/skr-genesis-token` packages.
+* **Seeker**: when you connect a Seeker wallet, the Wallet tab shows your `.skr` name (your primary name, or the first `.skr` name you own, since most owners never pick a primary) and a Seeker Genesis holder badge, read from mainnet with the official `@solana-mobile/skr-domain` and `@solana-mobile/skr-genesis-token` packages (`mobile/src/features/play/seeker-line.tsx`).
 * **Phone-only hardware**: camera QR scanning (`expo-camera`), haptics (`expo-haptics`), local notifications (`expo-notifications`) and the Android share sheet (`expo-share-intent`).
 
 ## Build it yourself
@@ -101,7 +101,7 @@ cd mobile && npm ci --legacy-peer-deps && cp .env.example .env   # set EXPO_PUBL
 npx expo prebuild --platform android && cd android && ./gradlew assembleRelease
 ```
 
-The server (`server/`) is a set of Vercel functions. Set `COINGECKO_API_KEY`, `ESCROW_SECRET_KEY` (a throwaway devnet key) and `SOLANA_RPC_URL`, then `npm run smoke` runs a full market, bet, settle and payout cycle on devnet. CI builds the APK on every push (`.github/workflows/android.yml`) and pings the market engine every 5 minutes (`heartbeat.yml`).
+The server (`server/`) is a set of Vercel functions. Set `COINGECKO_API_KEY`, `ESCROW_SECRET_KEY` (a throwaway devnet key) and `SOLANA_RPC_URL`, then `npm run smoke` runs a full market, bet, settle and payout cycle on devnet. CI builds the APK on every push (`.github/workflows/android.yml`) and keeps the market engine ticking every 3 minutes (`heartbeat.yml`).
 
 ## Architecture
 
@@ -159,10 +159,9 @@ GitHub Actions builds an installable APK on every change: see **Releases > Tailb
 (`tailbet.apk`). Install it on a Seeker or any Android phone, or an emulator.
 
 To test without a real wallet, install the **Fake Wallet** from the
-[mobile-wallet-adapter releases](https://github.com/solana-mobile/mobile-wallet-adapter/releases), set the cluster to
-Devnet, open Tailbet, tap **Connect Wallet**, then **Get play SOL**.
-
-Set the `API_URL` repository variable (Settings > Secrets and variables > Actions > Variables) before the workflow runs.
+[mobile-wallet-adapter releases](https://github.com/solana-mobile/mobile-wallet-adapter/releases) and set its cluster to
+Devnet. Open Tailbet, tap **Connect Phantom, Solflare or Seeker** and approve in the Fake Wallet. Then open the
+**Wallet** tab and tap **Instant top up** for free play SOL, and place a bet from any live market.
 
 ## Repo layout
 

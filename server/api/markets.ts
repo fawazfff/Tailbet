@@ -1,5 +1,5 @@
 import { loadLedger } from '../lib/ledger.js'
-import { marketView } from '../lib/views.js'
+import { hideEmptyTwins, marketView } from '../lib/views.js'
 import { cfg } from '../lib/config.js'
 import { escrow } from '../lib/solana.js'
 import { fail, json, nudgeSync } from './_util.js'
@@ -10,7 +10,7 @@ export async function GET(request: Request) {
     const wallet = url.searchParams.get('wallet') ?? undefined
     nudgeSync()
     const ledger = await loadLedger()
-    const recent = ledger.markets.filter((m) => !m.resolution || Date.now() / 1000 - m.resolution.time < 6 * 3600).slice(0, 30)
+    const recent = hideEmptyTwins(ledger.markets).filter((m) => !m.resolution || Date.now() / 1000 - m.resolution.time < 6 * 3600).slice(0, 30)
     const markets = await Promise.all(recent.map((m) => marketView(m, wallet)))
     return json({
       now: Math.floor(Date.now() / 1000),

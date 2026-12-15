@@ -66,7 +66,8 @@ export async function marketView(m: Market, wallet?: string) {
           volumeH1: snap.volumeH1,
           buysM15: snap.buysM15,
           sellsM15: snap.sellsM15,
-          change: snap.change,
+          // brand-new pools sometimes report nonsense like +4,000,000%: keep it readable
+          change: { m5: clampPct(snap.change.m5), h1: clampPct(snap.change.h1) },
         }
       : null,
     resolution: m.resolution
@@ -122,4 +123,22 @@ export function leaderboard(markets: Market[], limit = 20) {
     }
   }
   return [...by.values()].sort((a, b) => b.net - a.net).slice(0, limit)
+}
+
+const clampPct = (v: number) => Math.max(-100, Math.min(9999, v))
+
+/**
+ * Two server instances can open a market on the same coin in the same second. Hide the
+ * twin that nobody bet on, so the list never shows a coin twice. A twin with bets stays.
+ */
+export function hideEmptyTwins<T extends { id: string; baseToken: string; deadline: number; bets: unknown[]; resolution: unknown }>(ms: T[]): T[] {
+  const keep: T[] = []
+  for (const m of ms) {
+    const twin = keep.find((k) => k.baseToken === m.baseToken && Math.abs(k.deadline - m.deadline) < 120)
+    if (!twin) { keep.push(m); continue }
+    if (m.bets.length === 0) continue
+    if (twin.bets.length === 0) keep[keep.indexOf(twin)] = m
+    else keep.push(m)
+  }
+  return keep
 }

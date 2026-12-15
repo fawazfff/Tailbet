@@ -1,22 +1,42 @@
 name: Heartbeat
 
-# Serverless hosts have no background timer, so this pings the backend every 5 minutes.
-# It opens new markets and settles due ones even when nobody has the app open.
+# Serverless hosts have no background timer, so this keeps the market engine ticking: it opens new
+# markets and settles due ones even when nobody has the app open.
+# GitHub skips many short scheduled runs, so one job pings every 3 minutes for almost 6 hours and
+# then starts the next run itself. The schedule is only a backup in case the chain ever breaks.
 # Uses the API_URL repository variable, or https://tailbet.vercel.app when it is not set.
 
 on:
   schedule:
-    - cron: '*/5 * * * *'
+    - cron: '17 */3 * * *'
   workflow_dispatch:
+
+concurrency:
+  group: heartbeat
+  cancel-in-progress: false
+
+permissions:
+  actions: write
+  contents: read
 
 jobs:
   ping:
     runs-on: ubuntu-latest
+    timeout-minutes: 358
     steps:
-      - name: Nudge the market engine
+      - name: Nudge the market engine every 3 minutes
         env:
           API_URL: ${{ vars.API_URL || 'https://tailbet.vercel.app' }}
           SYNC_SECRET: ${{ secrets.SYNC_SECRET }}
         run: |
-          if [ -z "$API_URL" ]; then echo "API_URL variable not set, skipping."; exit 0; fi
-          curl --fail --silent --show-error --max-time 55 "$API_URL/api/sync?key=${SYNC_SECRET:-}"
+          end=$(( $(date +%s) + 345 * 60 ))
+          while [ "$(date +%s)" -lt "$end" ]; do
+            curl --silent --show-error --max-time 55 "$API_URL/api/sync?key=${SYNC_SECRET:-}" | head -c 300 || true
+            echo
+            sleep 180
+          done
+      - name: Start the next run
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run heartbeat.yml --repo "${{ github.repository }}" --ref "${{ github.ref_name }}"
