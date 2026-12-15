@@ -29,6 +29,6 @@ export function useCoin(address?: string) {
   })
 }
 
-export function useLeaderboard() {
-  return useQuery({ queryKey: ['tb-leaders'], queryFn: () => api.leaderboard(), refetchInterval: 15000 })
+export function useLeaderboard(period: 'week' | 'all' = 'all') {
+  return useQuery({ queryKey: ['tb-leaders', period], queryFn: () => api.leaderboard(period), refetchInterval: 15000 })
 }

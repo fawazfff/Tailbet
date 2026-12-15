@@ -1,5 +1,5 @@
 import { loadLedger } from '../lib/ledger.js'
-import { hideEmptyTwins, marketView } from '../lib/views.js'
+import { hideEmptyTwins, marketView, radar } from '../lib/views.js'
 import { cfg } from '../lib/config.js'
 import { escrow } from '../lib/solana.js'
 import { fail, json, nudgeSync } from './_util.js'
@@ -17,6 +17,7 @@ export async function GET(request: Request) {
       escrow: escrow().publicKey.toBase58(),
       limits: { min: cfg.minBetLamports, max: cfg.maxBetLamports, closeBufferSec: cfg.closeBufferSec },
       markets,
+      radar: radar(ledger),
     })
   } catch (e) {
     return fail(e)

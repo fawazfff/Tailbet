@@ -8,6 +8,7 @@ import { useWatchlist } from '@/features/tailbet/data-access/watchlist'
 import { usePlayer } from '@/features/play/use-player'
 import { useMarkets } from '@/features/tailbet/data-access/queries'
 import { MarketCard } from '@/features/tailbet/ui/market-card'
+import { RugRadar } from '@/features/tailbet/ui/rug-radar'
 import { PressScale } from '@/features/tailbet/ui/motion'
 import { CoingeckoCredit, GREEN } from '@/features/tailbet/ui/parts'
 import { useColors } from '@/features/tailbet/ui/theme'
@@ -81,6 +82,8 @@ export function TailbetFeatureMarkets() {
           </PressScale>
         ))}
       </View>
+
+      {tab === 'live' ? <RugRadar radar={data?.radar} /> : null}
 
       <CoingeckoCredit className="self-start" />
 

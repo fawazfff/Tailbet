@@ -13,6 +13,7 @@ export function ConfirmSheet({
   busy,
   onConfirm,
   onCancel,
+  note,
 }: {
   visible: boolean
   side: 'Y' | 'N' | null
@@ -22,6 +23,8 @@ export function ConfirmSheet({
   busy: boolean
   onConfirm: () => void
   onCancel: () => void
+  /** e.g. where you stand against your own daily limit */
+  note?: string
 }) {
   const c = useColors()
   const color = side === 'Y' ? c.green : c.red
@@ -43,6 +46,7 @@ export function ConfirmSheet({
             : 'You win if the coin loses more than half its starting liquidity by the deadline.'}{' '}
           Devnet play money.
         </Text>
+        {note ? <Text style={{ color: c.secondary, fontSize: 13, fontWeight: '600' }}>{note}</Text> : null}
         <PressScale
           onPress={onConfirm}
           disabled={busy}

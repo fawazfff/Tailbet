@@ -102,7 +102,11 @@ second.
 | **Coin page** | One-hour price chart, contract address (copy, GeckoTerminal, Solscan), and a plain-words **risk check** from CoinGecko token data (top-10 holders, mint and freeze authority, liquidity, GT score). |
 | **Bet** | Pick a stake, tap *Survives* or *Rugs*, confirm. One transaction moves your stake to escrow and records the bet on-chain. |
 | **Settle and get paid** | After the deadline the server reads CoinGecko again, decides the outcome, and pays winners from escrow automatically. Every market, bet and payout is a public devnet transaction. |
+| **Rug radar** | A card on Markets: how many new coins settled in the last 24 hours, how many rugged, and how often the odds called it right. Computed from the on-chain results (`radar` in `server/lib/views.ts`). |
 | **Profile** | Avatar, username, balance, profit and loss, win rate, what you are waiting on, bet history and a live leaderboard. Shows your `.skr` name and Seeker Genesis badge. |
+| **Weekly seasons** | The leaderboard starts fresh every Monday 00:00 UTC (switch to *All time* any time), so a newcomer can top the board. |
+| **Research streak** | Days in a row you looked into at least 3 coins (opening a market or using *Check a coin*). It rewards research, not betting. |
+| **Play limits** | Your own daily bet limit (checked before the confirm sheet) and a break reminder after 15, 30 or 60 minutes. Settings, stored on the phone. |
 | **Alerts** | A notification with the amount when your bet settles, and a warning when a coin you starred starts dumping. |
 | **Share a win** | One tap makes a picture of your win (with "Data by Coingecko API") for X or anywhere. |
 | **Check a coin** | Paste an address, scan a QR code, or share a coin from X or Telegram into Tailbet. |
@@ -152,6 +156,7 @@ Actions job (`.github/workflows/heartbeat.yml`) pings it every 3 minutes so mark
 * The escrow is **custodial** (a server-held devnet keypair). That is fine for play money; a mainnet version would need a trustless on-chain program and a legal review.
 * Pools are pari-mutuel with 0.05 SOL of labelled house liquidity on each side so a market is never empty. A bet nobody matches still pays a multiplier against the house.
 * Insiders can bet on coins they know will rug. That is part of how the odds become a signal; stakes are capped (0.01 to 0.5 SOL).
+* No dark patterns. There are no near-miss effects, loss-chasing prompts or random bonus rewards, and the only streak counts coins you researched. Player-set daily limits and break reminders ship in the app.
 * Concentrated-liquidity pools can move liquidity without a rug, so the 50% rule is a simple, transparent proxy, and the rule is shown in the app.
 
 ## Run it yourself

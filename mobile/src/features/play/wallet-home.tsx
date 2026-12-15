@@ -9,6 +9,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { usePlayer } from '@/features/play/use-player'
 import { SeekerLine } from '@/features/play/seeker-line'
 import { setUsername, useUsername } from '@/features/play/profile-store'
+import { CHECKS_FOR_STREAK, useResearch } from '@/features/play/habits-store'
 import { useLeaderboard, usePositions } from '@/features/tailbet/data-access/queries'
 import { PressScale } from '@/features/tailbet/ui/motion'
 import { CoingeckoCredit, Identicon, explorerTx } from '@/features/tailbet/ui/parts'
@@ -44,7 +45,9 @@ export function WalletHome() {
   const { address, kind, connect, startPlaying, forgetPlayWallet } = usePlayer()
   const { data, refetch } = useGetBalance(address as never)
   const { data: pos } = usePositions(address)
-  const { data: lead } = useLeaderboard()
+  const [period, setPeriod] = useState<'week' | 'all'>('week')
+  const { data: lead } = useLeaderboard(period)
+  const research = useResearch()
   const name = useUsername()
   const [busy, setBusy] = useState(false)
   const balance = data ? Number(data.value) : null
@@ -168,6 +171,31 @@ export function WalletHome() {
               {stat('Waiting', waiting.length ? `${waiting.length} (${(stakedWaiting / 1e9).toFixed(2)})` : '0')}
             </View>
           </View>
+
+          <View style={{ ...card, padding: 18, gap: 10 }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+              <Ionicons name="search" size={18} color={c.accent} />
+              <Text style={{ color: c.label, fontSize: 16, fontWeight: '700', flex: 1 }}>Research streak</Text>
+              <Text style={{ color: c.label, fontSize: 20, fontWeight: '800', fontVariant: ['tabular-nums'] }}>
+                {research.streak} {research.streak === 1 ? 'day' : 'days'}
+              </Text>
+            </View>
+            <View style={{ height: 6, borderRadius: 3, backgroundColor: c.fill, overflow: 'hidden' }}>
+              <View
+                style={{
+                  width: `${Math.min(100, (research.today / CHECKS_FOR_STREAK) * 100)}%`,
+                  height: 6,
+                  borderRadius: 3,
+                  backgroundColor: research.today >= CHECKS_FOR_STREAK ? c.green : c.accent,
+                }}
+              />
+            </View>
+            <Text style={{ color: c.secondary, fontSize: 13 }}>
+              {research.today >= CHECKS_FOR_STREAK
+                ? `${research.today} coins checked today. Streak kept.`
+                : `${research.today} of ${CHECKS_FOR_STREAK} coins checked today. Open a market or use Check a coin: research counts, bets don't.`}
+            </Text>
+          </View>
         </>
       ) : (
         <View style={{ ...card, padding: 20, gap: 12 }}>
@@ -221,9 +249,27 @@ export function WalletHome() {
       ) : null}
 
       <Section title="Leaderboard" />
+      <View className="flex-row" style={{ backgroundColor: c.fill, borderRadius: 12, borderCurve: 'continuous', padding: 3 }}>
+        {(['week', 'all'] as const).map((p) => (
+          <PressScale
+            key={p}
+            onPress={() => setPeriod(p)}
+            haptic
+            to={0.98}
+            style={{ flex: 1, minHeight: 36, alignItems: 'center', justifyContent: 'center', borderRadius: 10, borderCurve: 'continuous', backgroundColor: period === p ? c.card : 'transparent' }}
+          >
+            <Text style={{ color: period === p ? c.label : c.secondary, fontWeight: '600' }}>{p === 'week' ? 'This week' : 'All time'}</Text>
+          </PressScale>
+        ))}
+      </View>
+      {period === 'week' ? (
+        <Text style={{ color: c.secondary, fontSize: 13, marginLeft: 4 }}>New season every Monday 00:00 UTC. Everyone starts at zero.</Text>
+      ) : null}
       <View style={{ ...card, overflow: 'hidden' }}>
         {(lead?.leaders ?? []).length === 0 ? (
-          <Text style={{ color: c.secondary, padding: 16 }}>No settled bets yet. Be the first on the board.</Text>
+          <Text style={{ color: c.secondary, padding: 16 }}>
+            {period === 'week' ? 'No settled bets this week yet. The board is open.' : 'No settled bets yet. Be the first on the board.'}
+          </Text>
         ) : (
           lead!.leaders.slice(0, 10).map((l, i) => {
             const me = l.wallet === address
@@ -248,7 +294,7 @@ export function WalletHome() {
       </View>
 
       <View style={{ ...card, overflow: 'hidden', marginTop: 6 }}>
-        <Row icon="settings-outline" title="Settings" onPress={() => router.push('/settings' as never)} />
+        <Row icon="settings-outline" title="Settings and play limits" onPress={() => router.push('/settings' as never)} />
         {kind === 'play' ? <Row icon="trash-outline" title="Reset play wallet" onPress={reset} /> : null}
       </View>
 

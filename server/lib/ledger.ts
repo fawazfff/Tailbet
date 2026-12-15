@@ -81,9 +81,19 @@ async function fetchRecs(sigs: string[]) {
   }
 }
 
+/** One settled market, read from the memo text alone (no transaction download), for stats. */
+export interface Settled {
+  id: string
+  prior: number
+  deadline: number
+  outcome: Outcome
+}
+
 export interface Ledger {
   markets: Market[]
   faucet: FaucetEntry[]
+  /** every settled market in the listed history, for the rug radar */
+  settled: Settled[]
   loadedAt: number
 }
 
@@ -192,5 +202,22 @@ async function build(): Promise<Ledger> {
       for (const t of r.transfers) if (t.from === escrowAddr) faucet.push({ wallet: t.to, time: r.time })
     }
   }
-  return (last = { markets: [...markets.values()].sort((a, b) => b.deadline - a.deadline), faucet, loadedAt: Date.now() })
+  return (last = { markets: [...markets.values()].sort((a, b) => b.deadline - a.deadline), faucet, settled: settledFrom(infos), loadedAt: Date.now() })
+}
+
+function settledFrom(infos: ConfirmedSignatureInfo[]): Settled[] {
+  const specs = new Map<string, { prior: number; deadline: number }>()
+  const outcomes = new Map<string, Outcome>()
+  for (const i of infos) {
+    for (const m of memosOf(i)) {
+      if (m.kind === 'market') specs.set(m.spec.id, { prior: m.spec.prior, deadline: m.spec.deadline })
+      else if (m.kind === 'payout' && !outcomes.has(m.marketId)) outcomes.set(m.marketId, m.outcome)
+    }
+  }
+  const out: Settled[] = []
+  for (const [id, outcome] of outcomes) {
+    const sp = specs.get(id)
+    if (sp) out.push({ id, outcome, ...sp })
+  }
+  return out
 }

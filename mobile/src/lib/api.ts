@@ -47,6 +47,15 @@ export interface MarketsResponse {
   escrow: string
   limits: { min: number; max: number; closeBufferSec: number }
   markets: MarketView[]
+  /** how new coins did over the last day, and how often the odds called it */
+  radar?: Radar
+}
+
+export interface Radar {
+  hours: number
+  settled: number
+  ruggedPct: number | null
+  oddsRightPct: number | null
 }
 
 export interface Position {
@@ -124,7 +133,8 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
 export const api = {
   markets: (wallet?: string) => request<MarketsResponse>(`/api/markets${wallet ? `?wallet=${wallet}` : ''}`),
   positions: (wallet: string) => request<{ positions: Position[] }>(`/api/positions?wallet=${wallet}`),
-  leaderboard: () => request<{ leaders: Leader[] }>('/api/leaderboard'),
+  leaderboard: (period: 'week' | 'all' = 'all') =>
+    request<{ leaders: Leader[]; season: { start: number; end: number } | null }>(`/api/leaderboard?period=${period}`),
   chart: (pool: string) => request<{ points: { t: number; c: number }[] }>(`/api/chart?pool=${pool}`),
   coin: (address: string) => request<CoinResponse>(`/api/coin?address=${address}`),
   faucet: (wallet: string) =>

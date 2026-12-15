@@ -3,9 +3,10 @@ import * as Haptics from 'expo-haptics'
 import { useLocalSearchParams } from 'expo-router'
 import * as Clipboard from 'expo-clipboard'
 import { usePlayer } from '@/features/play/use-player'
+import { checkLimit, recordCheck, recordStake, usePlayLimits } from '@/features/play/habits-store'
 import { useToast } from 'heroui-native/toast'
 import { useEffect, useState } from 'react'
-import { ActivityIndicator, Linking, Pressable, ScrollView, Share, Text, View } from 'react-native'
+import { ActivityIndicator, Alert, Linking, Pressable, ScrollView, Share, Text, View } from 'react-native'
 
 import { useAppCluster } from '@/features/cluster/data-access/cluster-provider'
 import { scheduleResultReminder } from '@/features/tailbet/data-access/notify'
@@ -65,6 +66,13 @@ export function TailbetFeatureMarket() {
     return () => clearInterval(t)
   }, [open, left <= 60, left < 15]) // eslint-disable-line react-hooks/exhaustive-deps
 
+  // opening a coin counts toward your research streak
+  const token = market?.baseToken
+  useEffect(() => {
+    if (token) recordCheck(token)
+  }, [token])
+  const limits = usePlayLimits()
+
   if (!market) {
     return (
       <View className="flex-1 items-center justify-center bg-white p-6 dark:bg-black">
@@ -88,6 +96,7 @@ export function TailbetFeatureMarket() {
     try {
       if (!account) await player.startPlaying()
       await player.bet({ client, escrow: data.escrow, marketId: market.id, side, stakeLamports })
+      recordStake(stakeLamports)
       void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success)
       void scheduleResultReminder(market.symbol, market.deadline).catch(() => undefined)
       toast.show({
@@ -107,6 +116,18 @@ export function TailbetFeatureMarket() {
       setBusy(null)
       setPendingSide(null)
     }
+  }
+
+  /** Your own daily limit (set in Settings) is checked before the confirm sheet opens. */
+  function tryBet(side: Side) {
+    const r = checkLimit(stakeLamports)
+    if (r.ok) return setPendingSide(side)
+    Alert.alert(
+      'Daily limit reached',
+      `You set a daily limit of ${r.limitSol} SOL. ${
+        r.leftLamports > 0 ? `You can still stake ${sol(r.leftLamports)} today.` : 'It resets at midnight UTC.'
+      } You can change it in Settings.`,
+    )
   }
 
   const resolved = market.resolution
@@ -276,7 +297,7 @@ export function TailbetFeatureMarket() {
                   disabled={!open || busy !== null}
                   label="Survives"
                   sub={market.bettors > 0 ? `pays ${multiple('Y').toFixed(2)}x if it keeps its liquidity` : 'if it keeps its liquidity'}
-                  onPress={() => setPendingSide('Y')}
+                  onPress={() => tryBet('Y')}
                 />
                 <BetButton
                   busy={busy === 'N'}
@@ -284,7 +305,7 @@ export function TailbetFeatureMarket() {
                   disabled={!open || busy !== null}
                   label="Rugs"
                   sub={market.bettors > 0 ? `pays ${multiple('N').toFixed(2)}x, hedges a bag you hold` : 'hedges a bag you hold'}
-                  onPress={() => setPendingSide('N')}
+                  onPress={() => tryBet('N')}
                 />
                 {!open ? (
                   <Text className="text-center text-sm text-neutral-500">Betting is closed for this market.</Text>
@@ -339,6 +360,11 @@ export function TailbetFeatureMarket() {
         busy={busy !== null}
         onConfirm={() => pendingSide && void bet(pendingSide)}
         onCancel={() => setPendingSide(null)}
+        note={
+          limits.dailyLimitSol
+            ? `Today: ${sol(limits.stakedTodayLamports + stakeLamports)} of your ${limits.dailyLimitSol} SOL daily limit.`
+            : undefined
+        }
       />
     </ScrollView>
   )

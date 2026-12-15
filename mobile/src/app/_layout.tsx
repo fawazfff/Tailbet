@@ -12,6 +12,7 @@ import { AppProviders } from '@/features/core/data-access/app-providers'
 import { usePlayer } from '@/features/play/use-player'
 import { Tour, useToured } from '@/features/play/tour'
 import { useAlerts } from '@/features/tailbet/data-access/alerts'
+import { useBreakReminder } from '@/features/play/use-break-reminder'
 import { Welcome } from '@/features/play/welcome'
 import { useWelcomed } from '@/features/play/welcome-store'
 import { useTheme } from '@/features/shell/data-access/use-theme'
@@ -34,6 +35,7 @@ function Gate() {
   const { address } = usePlayer()
   const toured = useToured()
   useAlerts(address)
+  useBreakReminder()
   if (!(welcomed || address)) return <Welcome />
   if (!toured) return <Tour />
   return <AppTabs />

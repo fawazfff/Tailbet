@@ -4,6 +4,7 @@ import { Link } from 'expo-router'
 import { Card } from 'heroui-native/card'
 import { Pressable, Text, View } from 'react-native'
 
+import { PlayLimitsCard } from '@/features/play/play-limits-card'
 import { useTheme } from '@/features/shell/data-access/use-theme'
 import { ShellUiPage } from '@/features/shell/ui/shell-ui-page'
 import { ShellUiThemeSwitcher } from '@/features/shell/ui/shell-ui-theme-switcher'
@@ -17,6 +18,7 @@ export function SettingsFeatureEntry() {
   return (
     <ShellUiPage contentClassName="flex-1 justify-between gap-0">
       <View className="gap-6">
+        <PlayLimitsCard />
         <Link asChild href="/settings/cluster">
           <Pressable accessibilityRole="button">
             <Card className="gap-2 p-5">

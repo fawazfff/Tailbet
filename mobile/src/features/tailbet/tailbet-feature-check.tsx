@@ -6,6 +6,7 @@ import { useShareIntentContext } from 'expo-share-intent'
 import { useEffect, useState } from 'react'
 import { ActivityIndicator, Pressable, ScrollView, Text, TextInput, View } from 'react-native'
 
+import { recordCheck } from '@/features/play/habits-store'
 import { useCoin } from '@/features/tailbet/data-access/queries'
 import { AMBER, Badge, CoingeckoCredit, GREEN, OddsBar, Panel, RED, Stat } from '@/features/tailbet/ui/parts'
 import { extractAddress, pct, usd } from '@/features/tailbet/util/format'
@@ -55,6 +56,11 @@ export function TailbetFeatureCheck() {
   const address = extractAddress(input) ?? undefined
   const { data, isFetching, error } = useCoin(address)
   const flags = data ? redFlags(data.vitals) : []
+  // checking a coin counts toward your research streak
+  const checked = data?.vitals.address
+  useEffect(() => {
+    if (checked) recordCheck(checked)
+  }, [checked])
   const bad = flags.filter((f) => f.level === 'bad').length
   const verdict = bad >= 2 || flags.length >= 4 ? 'HIGH RUG RISK' : flags.length >= 1 ? 'BE CAREFUL' : 'LOOKS HEALTHY'
   const vColor = verdict === 'HIGH RUG RISK' ? RED : verdict === 'BE CAREFUL' ? AMBER : GREEN

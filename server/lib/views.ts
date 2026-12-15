@@ -2,7 +2,7 @@ import { cfg } from './config.js'
 import { poolSnapshot, type PoolSnap } from './coingecko.js'
 import { computePayouts, pools, quote, type BetLike } from './math.js'
 import { isOpen } from './engine.js'
-import type { Market } from './ledger.js'
+import type { Ledger, Market } from './ledger.js'
 
 const t = () => Math.floor(Date.now() / 1000)
 const liveCache = new Map<string, { at: number; snap: PoolSnap | null }>()
@@ -107,10 +107,10 @@ export function positions(markets: Market[], wallet: string) {
 }
 
 /** Top players by play-money profit on settled markets. Refunds count as zero. */
-export function leaderboard(markets: Market[], limit = 20) {
+export function leaderboard(markets: Market[], limit = 20, since = 0) {
   const by = new Map<string, { wallet: string; net: number; wins: number; losses: number }>()
   for (const m of markets) {
-    if (!m.resolution) continue
+    if (!m.resolution || m.resolution.time < since) continue
     const due = computePayouts(toBets(m), m.seed, m.resolution.outcome, m.prior)
     const staked = new Map<string, number>()
     for (const b of m.bets) if (!b.late) staked.set(b.wallet, (staked.get(b.wallet) ?? 0) + b.lamports)
@@ -144,4 +144,39 @@ export function hideEmptyTwins<T extends { id: string; baseToken: string; deadli
     else keep.push(m)
   }
   return keep
+}
+
+/** Start of the current leaderboard season: Monday 00:00 UTC. */
+export function seasonStart(nowSec = t()): number {
+  const d = new Date(nowSec * 1000)
+  const daysSinceMonday = (d.getUTCDay() + 6) % 7
+  return Math.floor(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate() - daysSinceMonday) / 1000)
+}
+
+/**
+ * Rug radar: how new coins did over the last `hours`, and how often the odds called it.
+ * The odds' call is the side above 50% at the deadline: the crowd's bets on top of the
+ * CoinGecko-based opening odds. Refunded markets are left out.
+ */
+export function radar(ledger: Pick<Ledger, 'markets' | 'settled'>, hours = 24, nowSec = t()) {
+  const from = nowSec - hours * 3600
+  const withBets = new Map(ledger.markets.filter((m) => m.bets.length).map((m) => [m.id, m]))
+  let settled = 0
+  let rugged = 0
+  let right = 0
+  for (const s of ledger.settled) {
+    if (s.deadline < from || s.outcome === 'V') continue
+    const m = withBets.get(s.id)
+    const pYes = m ? pools(toBets(m), m.seed, m.prior).pYes : s.prior
+    const call = pYes >= 0.5 ? 'Y' : 'N'
+    settled++
+    if (s.outcome === 'N') rugged++
+    if (call === s.outcome) right++
+  }
+  return {
+    hours,
+    settled,
+    ruggedPct: settled ? Math.round((rugged / settled) * 100) : null,
+    oddsRightPct: settled ? Math.round((right / settled) * 100) : null,
+  }
 }
