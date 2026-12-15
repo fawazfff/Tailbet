@@ -44,7 +44,7 @@ probability for every new coin.
 
 | | |
 |---|---|
-| **1. Download the APK** | **[tailbet.apk](https://github.com/fawazfff/Tailbet/releases/download/apk-latest/tailbet.apk)** (about 50 MB: Seeker, any modern Android phone, or an Android emulator with the Fake Wallet). Allow "install unknown apps" if Android asks. |
+| **1. Download the APK** | **[tailbet.apk](https://github.com/fawazfff/Tailbet/releases/download/apk-latest/tailbet.apk)** (about 43 MB: Seeker, any modern Android phone, or an Android emulator with the Fake Wallet). Allow "install unknown apps" if Android asks. |
 | **2. Open it** | Welcome screen, then a 3-card intro. The app runs on **Solana devnet** with play money. |
 | **3. Connect and sign with Mobile Wallet Adapter** | Tap **Connect Phantom, Solflare or Seeker**, approve, then open any live market, tap **Survives** or **Rugs**, **Confirm bet** and approve in your wallet. Using the Fake Wallet from the template? It works the same: switch it to devnet. |
 | **No wallet handy?** | Tap **Play instantly**. The app makes a devnet play wallet on the phone and funds it, so you can bet in one tap. Same bet transaction, signed on-device. |
