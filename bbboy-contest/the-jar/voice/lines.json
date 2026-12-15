@@ -1,0 +1,77 @@
+{
+ "bb_laugh1": {
+  "who": "bb",
+  "text": "Ha ha!",
+  "dur": 0.64
+ },
+ "pip_laugh1": {
+  "who": "pip",
+  "text": "Hee hee!",
+  "dur": 1.04
+ },
+ "bb_ooh": {
+  "who": "bb",
+  "text": "Ooooh...",
+  "dur": 0.67
+ },
+ "pip_noodles1": {
+  "who": "pip",
+  "text": "Noodles?",
+  "dur": 1.08
+ },
+ "bb_saving1": {
+  "who": "bb",
+  "text": "Saving!",
+  "dur": 0.68
+ },
+ "pip_noodles2": {
+  "who": "pip",
+  "text": "Noodles?",
+  "dur": 1.13
+ },
+ "bb_saving2": {
+  "who": "bb",
+  "text": "Saving!",
+  "dur": 0.59
+ },
+ "bb_hello": {
+  "who": "bb",
+  "text": "Hello?",
+  "dur": 0.66
+ },
+ "bb_hi": {
+  "who": "bb",
+  "text": "Hi...?",
+  "dur": 0.73
+ },
+ "bb_laugh2": {
+  "who": "bb",
+  "text": "Ha ha ha!",
+  "dur": 0.8
+ },
+ "bb_pip": {
+  "who": "bb",
+  "text": "Pip!",
+  "dur": 0.55
+ },
+ "pip_back": {
+  "who": "pip",
+  "text": "You're back!",
+  "dur": 1.06
+ },
+ "bb_mmm": {
+  "who": "bb",
+  "text": "Mmm!",
+  "dur": 0.72
+ },
+ "bb_laugh3": {
+  "who": "bb",
+  "text": "Ha ha ha!",
+  "dur": 0.85
+ },
+ "pip_laugh2": {
+  "who": "pip",
+  "text": "Hee hee hee!",
+  "dur": 0.99
+ }
+}
