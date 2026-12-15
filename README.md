@@ -16,6 +16,30 @@ built from 1 December 2026; it is a new project.
 
 > Devnet play money only. Nothing in Tailbet has real monetary value.
 
+## How it works in 30 seconds
+
+<table>
+<tr>
+<td width="300"><img src="docs/bet-flow.gif" width="280" alt="Placing a bet on $PRINTER, signing in Phantom, the market settling as rugged and the win being paid"></td>
+<td>
+
+1. **A new coin launches.** CoinGecko lists a fresh Solana pool with real liquidity, and Tailbet opens a 15-minute
+   market on it: *will it keep at least half of its starting liquidity?*
+2. **You pick a side.** **Survives** or **Rugs**, with a stake from 0.01 SOL. The app shows what you'd win before you
+   confirm, and you sign one transaction with Mobile Wallet Adapter (Phantom, Solflare, Seeker) or the built-in play
+   wallet.
+3. **CoinGecko is the referee.** At the deadline the server reads the pool's liquidity from CoinGecko again. Below
+   50% of the start means **Rugged**; otherwise **Survived**. No reading means everyone is refunded.
+4. **Winners get paid automatically.** The payout is sent from the escrow wallet to your wallet. No claim button,
+   and every step is a public devnet transaction.
+
+*Why bet that a coin rugs?* If you hold it, a "Rugs" bet is cheap insurance. And the crowd's odds become a live rug
+probability for every new coin.
+
+</td>
+</tr>
+</table>
+
 ## For judges: try it in 2 minutes
 
 | | |
@@ -31,6 +55,22 @@ built from 1 December 2026; it is a new project.
 Every market, bet and payout is a public devnet transaction from the escrow wallet
 [`H1Gc7wdRa7yeWeSLpcjSZ6XpfTej3WMFY3QnyF2DsfpS`](https://explorer.solana.com/address/H1Gc7wdRa7yeWeSLpcjSZ6XpfTej3WMFY3QnyF2DsfpS?cluster=devnet),
 so you can audit all of it on an explorer.
+
+### Hackathon requirements, and where to find them
+
+| Requirement | Where it is |
+|---|---|
+| Official Solana Mobile template | Scaffolded from `expo-kit-wallet`; the template's wallet code is kept in [`mobile/src/features/wallet/`](mobile/src/features/wallet) |
+| Native Android app (not a web wrapper) | Expo / React Native, built to an APK by [`.github/workflows/android.yml`](.github/workflows/android.yml) |
+| Connect and sign with Mobile Wallet Adapter | Connect on the welcome screen; every bet is signed in [`place-bet.ts`](mobile/src/features/tailbet/data-access/place-bet.ts) |
+| CoinGecko API at the core | Creates, prices and settles every market: [`server/lib/coingecko.ts`](server/lib/coingecko.ts), [`server/lib/engine.ts`](server/lib/engine.ts). Endpoint list [below](#how-coingecko-api-is-used) |
+| CoinGecko attribution | "Data by Coingecko API" on every screen with CoinGecko data, linking to coingecko.com/en/api |
+| No API key in the APK or repo | The app only calls our backend; the key is a Vercel environment variable. See [`server/.env.example`](server/.env.example) and [`mobile/.env.example`](mobile/.env.example) |
+| Deployed | Solana devnet, backend at https://tailbet.vercel.app |
+| Installable APK | [tailbet.apk](https://github.com/fawazfff/Tailbet/releases/download/apk-latest/tailbet.apk) (phones and emulators) |
+| Demo video (under 3 minutes) | [2:19 on X](https://x.com/fawaztechyt_/status/2132081727245779170) |
+| Built during the hackathon | New project, first commit 12 Dec 2026 |
+| Seeker bonus | `.skr` name and Seeker Genesis Token badge for connected Seeker wallets ([`seeker-line.tsx`](mobile/src/features/play/seeker-line.tsx)); dApp Store listing ready in [`docs/DAPP_STORE.md`](docs/DAPP_STORE.md) |
 
 <p align="center">
   <img src="docs/screenshots/markets.png" width="23%" alt="Live markets with chance of surviving, liquidity kept and payouts">
@@ -94,15 +134,6 @@ CoinGecko is the engine, not decoration. Without it there are no markets, no odd
 * **Seeker**: when you connect a Seeker wallet, the Wallet tab shows your `.skr` name (your primary name, or the first `.skr` name you own, since most owners never pick a primary) and a Seeker Genesis holder badge, read from mainnet with the official `@solana-mobile/skr-domain` and `@solana-mobile/skr-genesis-token` packages (`mobile/src/features/play/seeker-line.tsx`).
 * **Phone-only hardware**: camera QR scanning (`expo-camera`), haptics (`expo-haptics`), local notifications (`expo-notifications`) and the Android share sheet (`expo-share-intent`).
 
-## Build it yourself
-
-```bash
-cd mobile && npm ci --legacy-peer-deps && cp .env.example .env   # set EXPO_PUBLIC_API_URL
-npx expo prebuild --platform android && cd android && ./gradlew assembleRelease
-```
-
-The server (`server/`) is a set of Vercel functions. Set `COINGECKO_API_KEY`, `ESCROW_SECRET_KEY` (a throwaway devnet key) and `SOLANA_RPC_URL`, then `npm run smoke` runs a full market, bet, settle and payout cycle on devnet. CI builds the APK on every push (`.github/workflows/android.yml`) and keeps the market engine ticking every 3 minutes (`heartbeat.yml`).
-
 ## Architecture
 
 ```
@@ -114,7 +145,7 @@ Android app (Expo)  --HTTPS-->  Vercel serverless API (server/)  --->  CoinGecko
 ```
 
 State lives on chain. `GET /api/markets` nudges the engine (open new markets, settle due ones), and a scheduled GitHub
-Actions ping (`.github/workflows/heartbeat.yml`) keeps it moving when nobody has the app open.
+Actions job (`.github/workflows/heartbeat.yml`) pings it every 3 minutes so markets keep opening and settling when nobody has the app open.
 
 ### Honest notes
 
@@ -143,6 +174,7 @@ npm test
 | `SYNC_SECRET` | Optional shared secret for the heartbeat endpoint. |
 
 Deploy to Vercel: import the repo, set **Root Directory** to `server`, add the variables above. No build step is needed.
+`npm run smoke` runs a full market, bet, settle and payout cycle on devnet.
 
 ### 2. App (`mobile/`)
 
@@ -155,7 +187,7 @@ npm run android         # needs the Android SDK, or just install the APK below
 
 ### 3. Install the APK
 
-GitHub Actions builds an installable APK on every change: see **Releases > Tailbet APK (latest build)**
+GitHub Actions builds an installable APK on every app change: see **Releases > Tailbet APK (latest build)**
 (`tailbet.apk`). Install it on a Seeker or any Android phone, or an emulator.
 
 To test without a real wallet, install the **Fake Wallet** from the
