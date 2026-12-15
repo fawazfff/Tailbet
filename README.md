@@ -47,7 +47,7 @@ probability for every new coin.
 | **1. Download the APK** | **[tailbet.apk](https://github.com/fawazfff/Tailbet/releases/download/apk-latest/tailbet.apk)** (about 43 MB: Seeker, any modern Android phone, or an Android emulator with the Fake Wallet). Allow "install unknown apps" if Android asks. |
 | **2. Open it** | Welcome screen, then a 3-card intro. The app runs on **Solana devnet** with play money. |
 | **3. Connect and sign with Mobile Wallet Adapter** | Tap **Connect Phantom, Solflare or Seeker**, approve, then open any live market, tap **Survives** or **Rugs**, **Confirm bet** and approve in your wallet. Using the Fake Wallet from the template? It works the same: switch it to devnet. |
-| **No wallet handy?** | Tap **Play instantly**. The app makes a devnet play wallet on the phone and funds it, so you can bet in one tap. Same bet transaction, signed on-device. |
+| **No wallet handy?** | Tap **Play without a wallet**. The app makes a devnet play wallet on the phone and funds it, so you can bet in one tap. Same bet transaction, signed on-device. |
 | **4. See CoinGecko at work** | Open a market: one-hour price chart, contract address, risk check, live liquidity kept. Markets settle by themselves 15 minutes after they open, 1 to 2 minutes after the deadline. |
 | **5. Get paid** | Winners are paid automatically from the escrow wallet. Check **My bets** or the **Wallet** tab for the result, and tap **Share your win**. |
 | **Backend** | https://tailbet.vercel.app (health: `/api/health`, markets: `/api/markets`). The CoinGecko key lives only on that server, never in the APK or this repo. |
@@ -97,7 +97,7 @@ second.
 
 | | |
 |---|---|
-| **Play in one tap** | No wallet needed: tap *Play instantly* and the app makes a devnet play wallet on the phone and funds it. Or connect Phantom, Solflare or Seeker through Mobile Wallet Adapter. |
+| **Play in one tap** | No wallet needed: tap *Play without a wallet* and the app makes a devnet play wallet on the phone and funds it. Or connect Phantom, Solflare or Seeker through Mobile Wallet Adapter. |
 | **Markets** | 15-minute flash markets auto-created from CoinGecko's newest Solana pools with real liquidity. Live liquidity kept, crowd odds, payouts, countdown and a coin picture or generated avatar on every card. Star a coin to watch it. |
 | **Coin page** | One-hour price chart, contract address (copy, GeckoTerminal, Solscan), and a plain-words **risk check** from CoinGecko token data (top-10 holders, mint and freeze authority, liquidity, GT score). |
 | **Bet** | Pick a stake, tap *Survives* or *Rugs*, confirm. One transaction moves your stake to escrow and records the bet on-chain. |
@@ -198,7 +198,7 @@ GitHub Actions builds an installable APK on every app change: see **Releases > T
 To test without a real wallet, install the **Fake Wallet** from the
 [mobile-wallet-adapter releases](https://github.com/solana-mobile/mobile-wallet-adapter/releases) and set its cluster to
 Devnet. Open Tailbet, tap **Connect Phantom, Solflare or Seeker** and approve in the Fake Wallet. Then open the
-**Wallet** tab and tap **Instant top up** for free play SOL, and place a bet from any live market.
+**Wallet** tab and tap **Get free SOL** (if the house is busy it opens the public Solana faucet) for free play SOL, and place a bet from any live market.
 
 ## Repo layout
 

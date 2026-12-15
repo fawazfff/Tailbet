@@ -33,7 +33,7 @@ Every bet is one transaction signed through Mobile Wallet Adapter (Phantom, Solf
 escrow wallet plus a memo that records the market and side. Payouts are SOL transfers back to winners, sent
 automatically. The backend has no database: it rebuilds every market, bet and payout from the escrow wallet's devnet
 history, so the whole ledger is auditable on any explorer. A connected Seeker wallet shows its `.skr` name and a Seeker
-Genesis holder badge. "Play instantly" creates an on-device devnet wallet for people without one, using the same bet
+Genesis holder badge. "Play without a wallet" creates an on-device devnet wallet for people without one, using the same bet
 transaction. Phone-only features: QR scanning with the camera, share a coin into Tailbet from any app, win/loss and
 "starred coin is dumping" notifications, haptics, and a shareable win card. Runs on devnet with play money.
 
@@ -46,5 +46,5 @@ docs examples for brand-new pools would help.
 
 ## Try it in 2 minutes
 
-Install the APK, tap **Play instantly** (or connect Phantom, Solflare, Seeker or the Fake Wallet on devnet), open a live
+Install the APK, connect a wallet or tap **Play without a wallet** (or connect Phantom, Solflare, Seeker or the Fake Wallet on devnet), open a live
 market, bet **Survives** or **Rugs**, and the market settles itself about 15 minutes later with an automatic payout.

@@ -67,14 +67,19 @@ export function WalletHome() {
     setBusy(true)
     try {
       const r = await api.faucet(address)
+      if (r.sent === 0 && !r.reason?.includes('already have enough')) {
+        // house is empty or you hit its daily limit: hand over to the public Solana faucet
+        await openFaucet()
+        return
+      }
       toast.show({
         label: r.sent > 0 ? 'Play SOL added' : 'You are topped up',
         description: r.sent > 0 ? `${sol(r.sent)} on the way.` : (r.reason ?? 'Nothing needed.'),
         variant: r.sent > 0 ? 'success' : 'default',
       })
       setTimeout(() => void refetch(), 2500)
-    } catch (e) {
-      toast.show({ label: 'Could not top up', description: e instanceof Error ? e.message : String(e), variant: 'danger' })
+    } catch {
+      await openFaucet()
     } finally {
       setBusy(false)
     }
@@ -83,7 +88,7 @@ export function WalletHome() {
   async function openFaucet() {
     if (!address) return
     await Clipboard.setStringAsync(address)
-    toast.show({ label: 'Address copied', description: 'Paste it on the faucet page and pick Devnet.', variant: 'success' })
+    toast.show({ label: 'Opening the Solana faucet', description: 'Your address is copied. Paste it there and pick Devnet.', variant: 'success' })
     void Linking.openURL('https://faucet.solana.com')
   }
 
@@ -94,7 +99,7 @@ export function WalletHome() {
   }
 
   function reset() {
-    Alert.alert('Reset play wallet?', 'You will lose this play wallet and its devnet SOL. A new one is made when you tap Play instantly.', [
+    Alert.alert('Reset play wallet?', 'You will lose this play wallet and its devnet SOL. A new one is made when you tap Play without a wallet.', [
       { text: 'Cancel', style: 'cancel' },
       { text: 'Reset', style: 'destructive', onPress: forgetPlayWallet },
     ])
@@ -143,19 +148,19 @@ export function WalletHome() {
             </Text>
             <View style={{ flexDirection: 'row', gap: 10, marginTop: 8 }}>
               <PressScale
-                onPress={() => void openFaucet()}
-                label="Get free SOL on the Solana faucet"
-                style={{ flex: 1, minHeight: 48, borderRadius: 14, borderCurve: 'continuous', backgroundColor: c.accent, alignItems: 'center', justifyContent: 'center' }}
-              >
-                <Text style={{ color: c.onAccent, fontWeight: '700', fontSize: 15 }}>Get free SOL</Text>
-              </PressScale>
-              <PressScale
                 onPress={() => void topUp()}
                 disabled={busy}
-                label="Instant top up"
+                label="Get free play SOL"
+                style={{ flex: 1, minHeight: 48, borderRadius: 14, borderCurve: 'continuous', backgroundColor: c.accent, alignItems: 'center', justifyContent: 'center' }}
+              >
+                {busy ? <ActivityIndicator color={c.onAccent} /> : <Text style={{ color: c.onAccent, fontWeight: '700', fontSize: 15 }}>Get free SOL</Text>}
+              </PressScale>
+              <PressScale
+                onPress={() => void openFaucet()}
+                label="Use the Solana faucet"
                 style={{ flex: 1, minHeight: 48, borderRadius: 14, borderCurve: 'continuous', backgroundColor: c.fill, alignItems: 'center', justifyContent: 'center' }}
               >
-                {busy ? <ActivityIndicator color={c.label} /> : <Text style={{ color: c.label, fontWeight: '600', fontSize: 15 }}>Instant top up</Text>}
+                <Text style={{ color: c.label, fontWeight: '600', fontSize: 15 }}>Solana faucet</Text>
               </PressScale>
             </View>
           </View>

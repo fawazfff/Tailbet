@@ -52,19 +52,19 @@ export function Welcome() {
 
       <Animated.View entering={FadeInDown.delay(150).duration(500)} style={{ gap: 12 }}>
         <PressScale
-          onPress={() => void play()}
-          disabled={busy}
-          label="Play instantly"
-          style={{ backgroundColor: c.accent, borderRadius: 16, borderCurve: 'continuous', minHeight: 56, alignItems: 'center', justifyContent: 'center' }}
-        >
-          {busy ? <ActivityIndicator color={c.onAccent} /> : <Text style={{ color: c.onAccent, fontSize: 17, fontWeight: '700' }}>Play instantly</Text>}
-        </PressScale>
-        <PressScale
           onPress={() => void wallet()}
           label="Connect a wallet"
+          style={{ backgroundColor: c.accent, borderRadius: 16, borderCurve: 'continuous', minHeight: 56, alignItems: 'center', justifyContent: 'center' }}
+        >
+          <Text style={{ color: c.onAccent, fontSize: 17, fontWeight: '700' }}>Connect wallet (Phantom, Solflare, Seeker)</Text>
+        </PressScale>
+        <PressScale
+          onPress={() => void play()}
+          disabled={busy}
+          label="Play without a wallet"
           style={{ backgroundColor: c.fill, borderRadius: 16, borderCurve: 'continuous', minHeight: 56, alignItems: 'center', justifyContent: 'center' }}
         >
-          <Text style={{ color: c.label, fontSize: 17, fontWeight: '600' }}>Connect Phantom, Solflare or Seeker</Text>
+          {busy ? <ActivityIndicator color={c.label} /> : <Text style={{ color: c.label, fontSize: 17, fontWeight: '600' }}>Play without a wallet</Text>}
         </PressScale>
         <PressScale
           onPress={() => {
