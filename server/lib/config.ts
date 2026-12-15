@@ -22,8 +22,8 @@ export const cfg = {
   voidAfterSec: 900,
   /** A pool "survives" if it keeps at least this fraction of its starting liquidity. */
   survivalRatio: 0.5,
-  faucetLamports: 500_000_000, // 0.5 SOL of play money
-  faucetBelowLamports: 300_000_000,
+  faucetLamports: 250_000_000, // 0.25 SOL of play money: five 0.05 bets, and the escrow serves twice as many players
+  faucetBelowLamports: 150_000_000,
   faucetPerDay: 2,
 }
 

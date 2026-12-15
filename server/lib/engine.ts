@@ -130,7 +130,8 @@ export async function faucet(wallet: string) {
   const recent = ledger.faucet.filter((f) => f.wallet === to && now() - f.time < 86400).length
   if (recent >= cfg.faucetPerDay) return { sent: 0, reason: 'Daily play-SOL limit reached.' }
   const treasury = await c.getBalance(escrow().publicKey, 'confirmed')
-  if (treasury < cfg.faucetLamports + 20_000_000) return { sent: 0, reason: 'The house is out of play SOL. Try the public devnet faucet.' }
+  // keep at least 1 SOL in escrow so winners can always be paid
+  if (treasury < cfg.faucetLamports + 1_000_000_000) return { sent: 0, reason: 'The house is low on play SOL. Tap Get free SOL to use the public devnet faucet.' }
   const sig = await sendFromEscrow(encodeFaucet(), [{ to, lamports: cfg.faucetLamports }])
   invalidateLedger()
   return { sent: cfg.faucetLamports, sig }
