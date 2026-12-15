@@ -2,7 +2,7 @@ import { PublicKey } from '@solana/web3.js'
 import { cfg } from './config.js'
 import { freshPools, poolSnapshot, tokenVitals, type PoolSnap } from './coingecko.js'
 import { computePayouts, decideOutcome, pools, survivalPrior, type BetLike } from './math.js'
-import { encodeFaucet, encodeMarket, encodePayout, marketId } from './memo.js'
+import { encodeFaucet, encodeMarket, encodePayout, marketId, safeSymbol } from './memo.js'
 import { escrow, connection, sendFromEscrow } from './solana.js'
 import { invalidateLedger, loadLedger, type Market } from './ledger.js'
 import { hideEmptyTwins } from './views.js'
@@ -26,10 +26,13 @@ export async function createMarkets(): Promise<string[]> {
   )
   const created: string[] = []
   const seen = new Set<string>()
+  // copycat coins reuse popular names: never list two open markets with the same name
+  const names = new Set(open.map((m) => m.symbol.toLowerCase()))
   for (const p of candidates) {
     if (created.length >= need) break
-    if (seen.has(p.baseToken)) continue
+    if (seen.has(p.baseToken) || names.has(safeSymbol(p.symbol).toLowerCase())) continue
     seen.add(p.baseToken)
+    names.add(safeSymbol(p.symbol).toLowerCase())
     // another server instance may have opened this coin a moment ago
     invalidateLedger()
     if ((await loadLedger(0)).markets.some((m) => m.baseToken === p.baseToken && !m.resolution)) continue
