@@ -69,6 +69,7 @@ so you can audit all of it on an explorer.
 | Deployed | Solana devnet, backend at https://tailbet.vercel.app |
 | Installable APK | [tailbet.apk](https://github.com/fawazfff/Tailbet/releases/download/apk-latest/tailbet.apk) (phones and emulators) |
 | Demo video (under 3 minutes) | [2:19 on X](https://x.com/fawaztechyt_/status/2132081727245779170) |
+| Update: new features demo (about 100 s) | [On X](https://x.com/fawaztechyt_/status/2132754345707917697) |
 | Built during the hackathon | New project, first commit 12 Dec 2026 |
 | Seeker bonus | `.skr` name and Seeker Genesis Token badge for connected Seeker wallets ([`seeker-line.tsx`](mobile/src/features/play/seeker-line.tsx)); dApp Store listing ready in [`docs/DAPP_STORE.md`](docs/DAPP_STORE.md) |
 

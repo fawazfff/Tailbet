@@ -5,6 +5,7 @@ Track: Long Tail: Seeker Mobile Apps with Coingecko Data.
 | | |
 |---|---|
 | Demo video | https://x.com/fawaztechyt_/status/2132081727245779170 |
+| Update: new features demo | https://x.com/fawaztechyt_/status/2132754345707917697 |
 | Public repo | https://github.com/fawazfff/Tailbet |
 | Installable APK | https://github.com/fawazfff/Tailbet/releases/download/apk-latest/tailbet.apk |
 | Backend | https://tailbet.vercel.app |
