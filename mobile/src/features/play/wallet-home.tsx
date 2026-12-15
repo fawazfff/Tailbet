@@ -45,7 +45,7 @@ export function WalletHome() {
   const { address, kind, connect, startPlaying, forgetPlayWallet } = usePlayer()
   const { data, refetch } = useGetBalance(address as never)
   const { data: pos } = usePositions(address)
-  const [period, setPeriod] = useState<'week' | 'all'>('week')
+  const [period, setPeriod] = useState<'week' | 'all'>('all')
   const { data: lead } = useLeaderboard(period)
   const research = useResearch()
   const name = useUsername()
@@ -250,7 +250,7 @@ export function WalletHome() {
 
       <Section title="Leaderboard" />
       <View className="flex-row" style={{ backgroundColor: c.fill, borderRadius: 12, borderCurve: 'continuous', padding: 3 }}>
-        {(['week', 'all'] as const).map((p) => (
+        {(['all', 'week'] as const).map((p) => (
           <PressScale
             key={p}
             onPress={() => setPeriod(p)}
