@@ -34,6 +34,9 @@ export function autopsy(m: Market): string | null {
   return `${head} Liquidity $${Math.round(m.l0).toLocaleString('en-US')} to $${Math.round(fin).toLocaleString('en-US')} (${sign}${pct.toFixed(0)}%).`
 }
 
+/** A readable name even for coins whose symbol was lost: the start of the token address. */
+const displaySymbol = (m: Market) => (m.symbol && m.symbol !== '?' ? m.symbol : m.baseToken.slice(0, 5).toUpperCase())
+
 export async function marketView(m: Market, wallet?: string) {
   const open = isOpen(m)
   const status = m.resolution ? 'resolved' : open ? 'open' : 'closed'
@@ -44,9 +47,9 @@ export async function marketView(m: Market, wallet?: string) {
     id: m.id,
     pool: m.pool,
     baseToken: m.baseToken,
-    symbol: m.symbol,
+    symbol: displaySymbol(m),
     image: snap?.image ?? null,
-    question: `Will ${m.symbol} keep at least ${Math.round(cfg.survivalRatio * 100)}% of its liquidity?`,
+    question: `Will ${displaySymbol(m)} keep at least ${Math.round(cfg.survivalRatio * 100)}% of its liquidity?`,
     createdAt: m.createdAt,
     deadline: m.deadline,
     closesAt: m.deadline - cfg.closeBufferSec,
@@ -89,7 +92,7 @@ export function positions(markets: Market[], wallet: string) {
     if (m.resolution) result = m.resolution.outcome === 'V' ? 'refunded' : due > staked ? 'won' : due >= staked && due > 0 ? 'refunded' : 'lost'
     out.push({
       marketId: m.id,
-      symbol: m.symbol,
+      symbol: displaySymbol(m),
       deadline: m.deadline,
       bets: mine.map((b) => ({ sig: b.sig, side: b.side, lamports: b.lamports, late: b.late })),
       staked,

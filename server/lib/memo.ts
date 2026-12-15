@@ -21,7 +21,8 @@ export interface MarketSpec {
 export const marketId = (pool: string, deadline: number) => `${pool.slice(0, 8)}${deadline.toString(36)}`
 
 export function safeSymbol(s: string): string {
-  return (s || '?').replace(/[^A-Za-z0-9$._-]/g, '').slice(0, 12) || '?'
+  // keep letters and digits from any alphabet (many new coins have Chinese or other non-Latin names)
+  return Array.from((s || '?').replace(/[^\p{L}\p{N}$._-]/gu, '')).slice(0, 12).join('') || '?'
 }
 
 export const encodeMarket = (m: Omit<MarketSpec, 'id'>) =>

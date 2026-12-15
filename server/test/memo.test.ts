@@ -32,3 +32,11 @@ describe('memo format', () => {
     expect(p?.kind === 'market' && p.spec.prior).toBe(0.5)
   })
 })
+
+describe('safeSymbol', () => {
+  it('keeps non-Latin names and drops separators', () => {
+    expect(safeSymbol('狗狗币')).toBe('狗狗币')
+    expect(safeSymbol('A|B C')).toBe('ABC')
+    expect(safeSymbol('')).toBe('?')
+  })
+})
