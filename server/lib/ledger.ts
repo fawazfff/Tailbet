@@ -1,6 +1,6 @@
 // The ledger IS the chain. We rebuild every market, bet and payout from the escrow wallet's
 // transaction history, so the server needs no database and anyone can audit it on an explorer.
-import type { ParsedTransactionWithMeta } from '@solana/web3.js'
+import type { ConfirmedSignatureInfo, ParsedTransactionWithMeta, PublicKey } from '@solana/web3.js'
 import bs58 from 'bs58'
 import { cfg, MEMO_PROGRAMS } from './config.js'
 import { connection, escrow } from './solana.js'
@@ -96,10 +96,64 @@ export function loadLedger(maxAgeMs = 8000): Promise<Ledger> {
 }
 export const invalidateLedger = () => (last = null)
 
+/** Newest-first signature list of the escrow wallet, kept between requests. Old pages never change. */
+let knownSigs: ConfirmedSignatureInfo[] = []
+const RECENT = 500 // read every transaction in this window
+const MAX_HISTORY = 20_000 // and look this far back for bets
+
+async function listSignatures(me: PublicKey): Promise<ConfirmedSignatureInfo[]> {
+  const known = new Set(knownSigs.map((i) => i.signature))
+  const fresh: ConfirmedSignatureInfo[] = []
+  let before: string | undefined
+  for (;;) {
+    let page: ConfirmedSignatureInfo[] = []
+    for (let attempt = 0; ; attempt++) {
+      try {
+        page = await connection().getSignaturesForAddress(me, { limit: 1000, before }, 'confirmed')
+        break
+      } catch (e) {
+        if (attempt >= 4) throw e
+        await new Promise((r) => setTimeout(r, 700 * 2 ** attempt))
+      }
+    }
+    const cut = page.findIndex((i) => known.has(i.signature))
+    fresh.push(...(cut === -1 ? page : page.slice(0, cut)))
+    if (cut !== -1 || page.length < 1000 || fresh.length + knownSigs.length >= MAX_HISTORY) break
+    before = page[page.length - 1].signature
+  }
+  knownSigs = [...fresh, ...knownSigs].slice(0, MAX_HISTORY)
+  return knownSigs
+}
+
+/** The Tailbet memos a signature list entry carries, read without fetching the transaction. */
+function memosOf(i: ConfirmedSignatureInfo) {
+  return (i.memo ?? '').split('; ').map((t) => parseMemo(t)).filter((m) => m !== null)
+}
+
 async function build(): Promise<Ledger> {
   const me = escrow().publicKey
-  const infos = await connection().getSignaturesForAddress(me, { limit: 500 }, 'confirmed')
-  const ok = infos.filter((i) => !i.err).map((i) => i.signature)
+  const infos = (await listSignatures(me)).filter((i) => !i.err)
+  // Every market opens and settles on-chain, so the history fills fast. Read the recent window in
+  // full; further back, only what history needs: bets, and the markets and payouts they belong to.
+  // Memos from the newer memo program are not listed, so read those few transactions first.
+  const unlisted = infos.filter((i) => !i.memo).map((i) => i.signature)
+  await fetchRecs(unlisted.filter((s) => !cache.has(s)))
+  const betMarkets = new Set<string>()
+  for (const i of infos) for (const m of memosOf(i)) if (m.kind === 'bet') betMarkets.add(m.marketId)
+  for (const s of unlisted) {
+    const m = cache.get(s)?.memo
+    const parsed = m ? parseMemo(m) : null
+    if (parsed?.kind === 'bet') betMarkets.add(parsed.marketId)
+  }
+  const wanted = infos.filter(
+    (i, n) =>
+      n < RECENT ||
+      !i.memo ||
+      memosOf(i).some(
+        (m) => m.kind === 'bet' || (m.kind === 'market' && betMarkets.has(m.spec.id)) || (m.kind === 'payout' && betMarkets.has(m.marketId)),
+      ),
+  )
+  const ok = wanted.map((i) => i.signature)
   await fetchRecs(ok.filter((s) => !cache.has(s)))
   const recs = ok
     .map((s) => cache.get(s))
