@@ -112,10 +112,10 @@ def build(tl, out, stems=False):
                 drums(s, b, kick_v=0.6, slap_v=0.55, shaker_v=0.45, tamb_v=0.3)
                 melody(s, b, [(0, 72, 1), (1, 74, 1), (2, 77, 2), (4, 79, 1), (5, 77, 1), (6, 81, 2)], inst="钢琴", vel=0.7)
             elif st == "reprise":
-                melody(s, b, THEME[ph % 4], inst="钢琴", vel=0.84, legato=0.95)
-                melody(s, b, THEME[ph % 4], inst="钟琴", oct=12, vel=0.42, lead=False); ph += 1
+                melody(s, b, THEME[ph % 4], inst="钢琴", vel=0.72, legato=0.95)
+                melody(s, b, THEME[ph % 4], inst="钟琴", oct=12, vel=0.34, lead=False); ph += 1
                 harp_arp(s, b, tri, vel=0.4, top=64); string_pad(s, b, tri, vel=0.4)
-                bass_line(s, b, root, vel=0.7, busy=True); drums(s, b, kick_v=0.5, slap_v=0.45, shaker_v=0.35)
+                bass_line(s, b, root, vel=0.6, busy=True); drums(s, b, kick_v=0.42, slap_v=0.36, shaker_v=0.28)
             elif st == "end":
                 if b == bars[0]:
                     melody(s, b, THEME[3], inst="钢琴", vel=0.6, legato=1.0); string_pad(s, b, I_[0], vel=0.34)

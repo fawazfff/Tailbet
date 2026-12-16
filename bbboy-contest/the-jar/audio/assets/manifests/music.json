@@ -1,0 +1,18 @@
+[
+ {
+  "id": "score-the-jar",
+  "category": "music",
+  "file": "out/audio/score.wav",
+  "title": "The Jar (original score)",
+  "author": "Original score made for this film from CC0 instrument samples (VCSL, VSCO-2-CE)",
+  "source": "own",
+  "page_url": "https://github.com/sgossner/VCSL",
+  "download_url": null,
+  "license": "CC0 1.0",
+  "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "attribution": null,
+  "need": "score",
+  "rank": 1,
+  "notes": "composed in music2/score3.py with the real-music skill; every note is a CC0 real-instrument recording"
+ }
+]

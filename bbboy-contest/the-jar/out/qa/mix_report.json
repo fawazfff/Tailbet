@@ -1,0 +1,646 @@
+{
+ "placements": [
+  {
+   "t": 12.55,
+   "event": "market:wok:flame",
+   "kind": "flame",
+   "rule": "fx.flame",
+   "sample": "fx.flame",
+   "gain_db": -3.99,
+   "pitch": 0,
+   "pitch_total": 0,
+   "pan": -0.35,
+   "align": "peak"
+  },
+  {
+   "t": 14.3,
+   "event": "market:bowl:grandma",
+   "kind": "bowl",
+   "rule": "fx.bowl",
+   "sample": "fx.bowl",
+   "gain_db": -6.31,
+   "pitch": 0,
+   "pitch_total": 0,
+   "pan": 0.25,
+   "align": "attack"
+  },
+  {
+   "t": 25.95,
+   "event": "attic:label:0",
+   "kind": "write",
+   "rule": "fx.write",
+   "sample": "fx.write0",
+   "gain_db": -11.82,
+   "pitch": 0.2,
+   "pitch_total": 0.2,
+   "pan": 0.1,
+   "align": "attack"
+  },
+  {
+   "t": 26.45,
+   "event": "attic:label:1",
+   "kind": "write",
+   "rule": "fx.write",
+   "sample": "fx.write0",
+   "gain_db": -11.04,
+   "pitch": -0.96,
+   "pitch_total": -0.96,
+   "pan": 0.1,
+   "align": "attack"
+  },
+  {
+   "t": 28.3,
+   "event": "attic:coin:first",
+   "kind": "coin",
+   "rule": "fx.coin.solo",
+   "sample": "fx.coin",
+   "gain_db": -2.02,
+   "pitch": 0,
+   "pitch_total": 0,
+   "pan": 0.15,
+   "align": "attack"
+  },
+  {
+   "t": 36.6,
+   "event": "seasons:coin:rain",
+   "kind": "coin",
+   "rule": "fx.coin.solo",
+   "sample": "fx.coin",
+   "gain_db": -4.46,
+   "pitch": 0,
+   "pitch_total": 0,
+   "pan": 0.2,
+   "align": "attack"
+  },
+  {
+   "t": 42.5,
+   "event": "seasons:coin:summer",
+   "kind": "coin",
+   "rule": "fx.coin.solo",
+   "sample": "fx.coin",
+   "gain_db": -3.94,
+   "pitch": 0,
+   "pitch_total": 0,
+   "pan": 0.2,
+   "align": "attack"
+  },
+  {
+   "t": 45.9,
+   "event": "seasons:coin:winter",
+   "kind": "coin",
+   "rule": "fx.coin.solo",
+   "sample": "fx.coin",
+   "gain_db": -2.93,
+   "pitch": 0,
+   "pitch_total": 0,
+   "pan": 0.0,
+   "align": "attack"
+  },
+  {
+   "t": 80.05,
+   "event": "cart:tipjar:0",
+   "kind": "coin",
+   "rule": "fx.coin.cascade",
+   "sample": "fx.coin",
+   "gain_db": -7.08,
+   "pitch": 0.29,
+   "pitch_total": 0.29,
+   "pan": 0.15,
+   "align": "attack"
+  },
+  {
+   "t": 80.16,
+   "event": "cart:tipjar:1",
+   "kind": "coin",
+   "rule": "fx.coin.cascade",
+   "sample": "fx.coin2",
+   "gain_db": -6.21,
+   "pitch": -0.6,
+   "pitch_total": -0.6,
+   "pan": 0.15,
+   "align": "attack"
+  },
+  {
+   "t": 80.27,
+   "event": "cart:tipjar:2",
+   "kind": "coin",
+   "rule": "fx.coin.cascade",
+   "sample": "fx.coin",
+   "gain_db": -4.4,
+   "pitch": 1.07,
+   "pitch_total": 1.07,
+   "pan": 0.15,
+   "align": "attack"
+  },
+  {
+   "t": 80.38,
+   "event": "cart:tipjar:3",
+   "kind": "coin",
+   "rule": "fx.coin.cascade",
+   "sample": "fx.coin2",
+   "gain_db": -4.59,
+   "pitch": 0.99,
+   "pitch_total": 0.99,
+   "pan": 0.15,
+   "align": "attack"
+  },
+  {
+   "t": 80.49,
+   "event": "cart:tipjar:4",
+   "kind": "coin",
+   "rule": "fx.coin.cascade",
+   "sample": "fx.coin",
+   "gain_db": -4.75,
+   "pitch": -0.31,
+   "pitch_total": -0.31,
+   "pan": 0.15,
+   "align": "attack"
+  },
+  {
+   "t": 80.6,
+   "event": "cart:tipjar:5",
+   "kind": "coin",
+   "rule": "fx.coin.cascade",
+   "sample": "fx.coin2",
+   "gain_db": -4.45,
+   "pitch": 0.15,
+   "pitch_total": 0.15,
+   "pan": 0.15,
+   "align": "attack"
+  },
+  {
+   "t": 80.71,
+   "event": "cart:tipjar:6",
+   "kind": "coin",
+   "rule": "fx.coin.cascade",
+   "sample": "fx.coin",
+   "gain_db": -4.43,
+   "pitch": -0.69,
+   "pitch_total": -0.69,
+   "pan": 0.15,
+   "align": "attack"
+  },
+  {
+   "t": 80.82,
+   "event": "cart:tipjar:7",
+   "kind": "coin",
+   "rule": "fx.coin.cascade",
+   "sample": "fx.coin2",
+   "gain_db": -3.47,
+   "pitch": -0.33,
+   "pitch_total": -0.33,
+   "pan": 0.15,
+   "align": "attack"
+  },
+  {
+   "t": 43.8,
+   "event": "seasons:snow:0",
+   "kind": "snow",
+   "rule": "fx.snow",
+   "sample": "fx.snow#0",
+   "gain_db": -10.43,
+   "pitch": 0,
+   "pitch_total": 2.0,
+   "pan": -0.2,
+   "align": "attack"
+  },
+  {
+   "t": 44.35,
+   "event": "seasons:snow:1",
+   "kind": "snow",
+   "rule": "fx.snow",
+   "sample": "fx.snow#1",
+   "gain_db": -9.71,
+   "pitch": 0,
+   "pitch_total": 2.0,
+   "pan": -0.15,
+   "align": "attack"
+  },
+  {
+   "t": 48.3,
+   "event": "entrance:step:0",
+   "kind": "step",
+   "rule": "fx.step.street",
+   "sample": "fx.steps#0",
+   "gain_db": -6.23,
+   "pitch": 0,
+   "pitch_total": 3.0,
+   "pan": 0.1,
+   "align": "attack"
+  },
+  {
+   "t": 48.72,
+   "event": "entrance:step:1",
+   "kind": "step",
+   "rule": "fx.step.street",
+   "sample": "fx.steps#1",
+   "gain_db": -7.2,
+   "pitch": 0,
+   "pitch_total": 3.0,
+   "pan": 0.05,
+   "align": "attack"
+  },
+  {
+   "t": 49.14,
+   "event": "entrance:step:2",
+   "kind": "step",
+   "rule": "fx.step.street",
+   "sample": "fx.steps#2",
+   "gain_db": -6.0,
+   "pitch": 0,
+   "pitch_total": 3.0,
+   "pan": 0.0,
+   "align": "attack"
+  },
+  {
+   "t": 49.56,
+   "event": "entrance:step:3",
+   "kind": "step",
+   "rule": "fx.step.street",
+   "sample": "fx.steps#3",
+   "gain_db": -5.7,
+   "pitch": 0,
+   "pitch_total": 3.0,
+   "pan": -0.05,
+   "align": "attack"
+  },
+  {
+   "t": 49.98,
+   "event": "entrance:step:4",
+   "kind": "step",
+   "rule": "fx.step.street",
+   "sample": "fx.steps#4",
+   "gain_db": -6.7,
+   "pitch": 0,
+   "pitch_total": 3.0,
+   "pan": -0.1,
+   "align": "attack"
+  },
+  {
+   "t": 66.4,
+   "event": "lounge:step:0",
+   "kind": "step",
+   "rule": "fx.step.marble",
+   "sample": "fx.heels#0",
+   "gain_db": -18.36,
+   "pitch": 0,
+   "pitch_total": 2.0,
+   "pan": 0.3,
+   "align": "attack"
+  },
+  {
+   "t": 67.1,
+   "event": "lounge:step:1",
+   "kind": "step",
+   "rule": "fx.step.marble",
+   "sample": "fx.heels#1",
+   "gain_db": -18.74,
+   "pitch": 0,
+   "pitch_total": 2.0,
+   "pan": 0.35,
+   "align": "attack"
+  },
+  {
+   "t": 50.9,
+   "event": "entrance:revolving",
+   "kind": "door",
+   "rule": "fx.door",
+   "sample": "fx.door",
+   "gain_db": -6.78,
+   "pitch": 0,
+   "pitch_total": 0,
+   "pan": -0.1,
+   "align": "attack"
+  },
+  {
+   "t": 76.45,
+   "event": "run:door:burst",
+   "kind": "door",
+   "rule": "fx.door.burst",
+   "sample": "fx.door",
+   "gain_db": -1.28,
+   "pitch": 0,
+   "pitch_total": 0,
+   "pan": 0.3,
+   "align": "attack"
+  },
+  {
+   "t": 55.35,
+   "event": "elevator:ding",
+   "kind": "ding",
+   "rule": "fx.ding",
+   "sample": "fx.ding",
+   "gain_db": -5.36,
+   "pitch": 0,
+   "pitch_total": 0,
+   "pan": 0.0,
+   "align": "attack"
+  },
+  {
+   "t": 55.55,
+   "event": "lounge:doors:open",
+   "kind": "doors",
+   "rule": "fx.doors",
+   "sample": "fx.lift_doors",
+   "gain_db": -7.3,
+   "pitch": 0,
+   "pitch_total": 0,
+   "pan": 0.0,
+   "align": "attack"
+  },
+  {
+   "t": 58.1,
+   "event": "lounge:glass:0",
+   "kind": "clink",
+   "rule": "fx.clink",
+   "sample": "fx.clink",
+   "gain_db": -12.26,
+   "pitch": -0.03,
+   "pitch_total": -0.03,
+   "pan": -0.4,
+   "align": "attack"
+  },
+  {
+   "t": 60.9,
+   "event": "lounge:glass:1",
+   "kind": "clink",
+   "rule": "fx.clink",
+   "sample": "fx.clink",
+   "gain_db": -13.74,
+   "pitch": -0.47,
+   "pitch_total": -0.47,
+   "pan": 0.45,
+   "align": "attack"
+  },
+  {
+   "t": 62.3,
+   "event": "lounge:dish:tiny",
+   "kind": "dish",
+   "rule": "fx.dish",
+   "sample": "fx.dish",
+   "gain_db": -10.38,
+   "pitch": 2,
+   "pitch_total": 2,
+   "pan": 0.2,
+   "align": "attack"
+  },
+  {
+   "t": 75.1,
+   "event": "run:bowtie",
+   "kind": "cloth",
+   "rule": "fx.cloth",
+   "sample": "fx.cloth",
+   "gain_db": -3.11,
+   "pitch": 0,
+   "pitch_total": 0,
+   "pan": 0.0,
+   "align": "attack"
+  },
+  {
+   "t": 75.75,
+   "event": "run:elevator:drop",
+   "kind": "whoosh",
+   "rule": "fx.whoosh",
+   "sample": "fx.whoosh",
+   "gain_db": -3.35,
+   "pitch": 0,
+   "pitch_total": 0,
+   "pan": 0.0,
+   "align": "peak"
+  },
+  {
+   "t": 79.5,
+   "event": "cart:stool:sit",
+   "kind": "stool",
+   "rule": "fx.stool",
+   "sample": "fx.stool",
+   "gain_db": -10.62,
+   "pitch": 0,
+   "pitch_total": 0,
+   "pan": -0.1,
+   "align": "attack"
+  },
+  {
+   "t": 82.85,
+   "event": "cart:slurp:bb",
+   "kind": "slurp",
+   "rule": "fx.slurp",
+   "sample": "fx.slurp",
+   "gain_db": -1.93,
+   "pitch": 1.02,
+   "pitch_total": 1.02,
+   "pan": -0.15,
+   "align": "attack"
+  },
+  {
+   "t": 84.25,
+   "event": "cart:slurp:pip",
+   "kind": "slurp",
+   "rule": "fx.slurp",
+   "sample": "fx.slurp",
+   "gain_db": -3.46,
+   "pitch": 2.35,
+   "pitch_total": 2.35,
+   "pan": 0.2,
+   "align": "attack"
+  },
+  {
+   "t": 12.5,
+   "event": null,
+   "kind": "place",
+   "sample": "fx.wok",
+   "gain_db": -6,
+   "bus": "sfx"
+  },
+  {
+   "t": 76.9,
+   "event": null,
+   "kind": "place",
+   "sample": "fx.run",
+   "gain_db": 0,
+   "bus": "sfx"
+  }
+ ],
+ "unsounded_events": [],
+ "buses": {
+  "sfx": {
+   "peak_dbfs": -4.87,
+   "rms_dbfs": -34.05
+  },
+  "amb": {
+   "peak_dbfs": -16.57,
+   "rms_dbfs": -40.24
+  },
+  "music": {
+   "peak_dbfs": -0.92,
+   "rms_dbfs": -22.39
+  }
+ },
+ "ambience": [
+  {
+   "name": "am.rain.open",
+   "file": "audio/assets/ambience/mk-1247.wav",
+   "at": 0.0,
+   "until": 9.5,
+   "looped": false,
+   "body_rms_dbfs": -50.9
+  },
+  {
+   "name": "am.city.open",
+   "file": "audio/assets/ambience/mk-2678.wav",
+   "at": 0.0,
+   "until": 8.0,
+   "looped": false,
+   "body_rms_dbfs": -52.4
+  },
+  {
+   "name": "am.market",
+   "file": "audio/assets/ambience/mk-981.wav",
+   "at": 7.5,
+   "until": 25.5,
+   "looped": false,
+   "body_rms_dbfs": -40.5
+  },
+  {
+   "name": "am.attic.rain",
+   "file": "audio/assets/ambience/mk-1249.wav",
+   "at": 25.5,
+   "until": 33.0,
+   "looped": false,
+   "body_rms_dbfs": -69.0
+  },
+  {
+   "name": "am.umbrella",
+   "file": "audio/assets/ambience/mk-1263.wav",
+   "at": 33.0,
+   "until": 39.0,
+   "looped": false,
+   "body_rms_dbfs": -49.9
+  },
+  {
+   "name": "am.market.rain",
+   "file": "audio/assets/ambience/mk-981.wav",
+   "at": 33.0,
+   "until": 39.0,
+   "looped": false,
+   "body_rms_dbfs": -47.3
+  },
+  {
+   "name": "am.summer",
+   "file": "audio/assets/ambience/mk-1787.wav",
+   "at": 39.0,
+   "until": 43.5,
+   "looped": false,
+   "body_rms_dbfs": -57.8
+  },
+  {
+   "name": "am.winter",
+   "file": "audio/assets/ambience/mk-1237.wav",
+   "at": 43.5,
+   "until": 48.0,
+   "looped": false,
+   "body_rms_dbfs": -65.1
+  },
+  {
+   "name": "am.street",
+   "file": "audio/assets/ambience/mk-2678.wav",
+   "at": 48.0,
+   "until": 52.8,
+   "looped": false,
+   "body_rms_dbfs": -51.4
+  },
+  {
+   "name": "am.lift",
+   "file": "audio/assets/motion/mk-2504.wav",
+   "at": 52.5,
+   "until": 55.7,
+   "looped": false,
+   "body_rms_dbfs": -38.6
+  },
+  {
+   "name": "am.lounge",
+   "file": "audio/assets/ambience/mk-453.wav",
+   "at": 55.5,
+   "until": 65.253,
+   "looped": false,
+   "body_rms_dbfs": -48.0
+  },
+  {
+   "name": "am.market.far",
+   "file": "audio/assets/ambience/mk-981.wav",
+   "at": 71.0,
+   "until": 75.0,
+   "looped": false,
+   "body_rms_dbfs": -56.2
+  },
+  {
+   "name": "am.street.run",
+   "file": "audio/assets/ambience/mk-1264.wav",
+   "at": 76.4,
+   "until": 78.0,
+   "looped": false,
+   "body_rms_dbfs": -48.6
+  },
+  {
+   "name": "am.market.end",
+   "file": "audio/assets/ambience/mk-981.wav",
+   "at": 78.0,
+   "until": 87.0,
+   "looped": false,
+   "body_rms_dbfs": -42.7
+  },
+  {
+   "name": "am.rain.end",
+   "file": "audio/assets/ambience/mk-1247.wav",
+   "at": 85.5,
+   "until": 95.7,
+   "looped": false,
+   "body_rms_dbfs": -52.9
+  }
+ ],
+ "music_segments": [
+  {
+   "label": "whole score, already cut to the timeline",
+   "src_from": 0.0,
+   "src_to": 96.0,
+   "at": 0.0,
+   "fade_in_at_start": false,
+   "qa_ok": "score is cut dead on purpose at the laugh",
+   "stretched_from": 0.0,
+   "film_start": 0.0
+  }
+ ],
+ "files_used": [
+  "audio/assets/ambience/mk-1237.wav",
+  "audio/assets/ambience/mk-1247.wav",
+  "audio/assets/ambience/mk-1249.wav",
+  "audio/assets/ambience/mk-1263.wav",
+  "audio/assets/ambience/mk-1264.wav",
+  "audio/assets/ambience/mk-1787.wav",
+  "audio/assets/ambience/mk-2678.wav",
+  "audio/assets/ambience/mk-453.wav",
+  "audio/assets/ambience/mk-981.wav",
+  "audio/assets/foley/mk-1016.wav",
+  "audio/assets/foley/mk-1192.wav",
+  "audio/assets/foley/mk-121.wav",
+  "audio/assets/foley/mk-1274.wav",
+  "audio/assets/foley/mk-1346.wav",
+  "audio/assets/foley/mk-153.wav",
+  "audio/assets/foley/mk-1898.wav",
+  "audio/assets/foley/mk-191.wav",
+  "audio/assets/foley/mk-1939.wav",
+  "audio/assets/foley/mk-1993.wav",
+  "audio/assets/foley/mk-2709.wav",
+  "audio/assets/foley/mk-2934.wav",
+  "audio/assets/foley/mk-2935.wav",
+  "audio/assets/foley/mk-2936.wav",
+  "audio/assets/foley/mk-3194.wav",
+  "audio/assets/foley/mk-539.wav",
+  "audio/assets/foley/mk-542.wav",
+  "audio/assets/motion/mk-1490.wav",
+  "audio/assets/motion/mk-1791.wav",
+  "audio/assets/motion/mk-2504.wav",
+  "out/audio/score.wav"
+ ],
+ "premaster_peak_dbfs": 0.05
+}

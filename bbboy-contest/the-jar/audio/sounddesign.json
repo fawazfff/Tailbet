@@ -1,0 +1,1625 @@
+{
+ "_doc": "The Jar v2 soundtrack: real Mixkit recordings (audit.json) + our CC0 real-instrument score + the dialogue (added after this mix by voice2/final_mix.py). Every effect has an on-screen cause (out/cues.json).",
+ "duration": 96.0,
+ "cues": "out/cues.json",
+ "samples": {
+  "fx.flame": {
+   "file": "audio/assets/foley/mk-1346.wav",
+   "end": 2.4,
+   "fade_out": 0.4,
+   "norm_peak_db": -6
+  },
+  "fx.bowl": {
+   "file": "audio/assets/foley/mk-2934.wav",
+   "mono": true,
+   "norm_peak_db": -6
+  },
+  "fx.write0": {
+   "file": "audio/assets/foley/mk-3194.wav",
+   "start": 1.45,
+   "mono": true,
+   "norm_peak_db": -8
+  },
+  "fx.coin": {
+   "file": "audio/assets/foley/mk-1993.wav",
+   "start": 0.035,
+   "mono": true,
+   "norm_peak_db": -4
+  },
+  "fx.coin2": {
+   "file": "audio/assets/foley/mk-1939.wav",
+   "start": 0.035,
+   "mono": true,
+   "norm_peak_db": -5
+  },
+  "fx.door": {
+   "file": "audio/assets/foley/mk-191.wav",
+   "norm_peak_db": -6,
+   "fade_out": 0.3
+  },
+  "fx.lift_doors": {
+   "file": "audio/assets/foley/mk-2709.wav",
+   "norm_peak_db": -7,
+   "eq": {
+    "hp": 120
+   }
+  },
+  "fx.ding": {
+   "file": "audio/assets/motion/mk-1791.wav",
+   "mono": true,
+   "norm_peak_db": -6
+  },
+  "fx.clink": {
+   "file": "audio/assets/foley/mk-2936.wav",
+   "mono": true,
+   "norm_peak_db": -8
+  },
+  "fx.dish": {
+   "file": "audio/assets/foley/mk-2935.wav",
+   "mono": true,
+   "norm_peak_db": -8
+  },
+  "fx.cloth": {
+   "file": "audio/assets/foley/mk-1898.wav",
+   "start": 1.3,
+   "mono": true,
+   "norm_peak_db": -8
+  },
+  "fx.whoosh": {
+   "file": "audio/assets/motion/mk-1490.wav",
+   "norm_peak_db": -5
+  },
+  "fx.stool": {
+   "file": "audio/assets/foley/mk-1016.wav",
+   "mono": true,
+   "norm_peak_db": -9
+  },
+  "fx.slurp": {
+   "file": "audio/assets/foley/mk-153.wav",
+   "start": 1.45,
+   "end": 2.45,
+   "mono": true,
+   "norm_peak_db": -6
+  },
+  "fx.wok": {
+   "file": "audio/assets/foley/mk-121.wav",
+   "start": 3.0,
+   "end": 6.2,
+   "fade_in": 0.15,
+   "fade_out": 0.6,
+   "norm_peak_db": -12
+  },
+  "fx.run": {
+   "file": "audio/assets/foley/mk-1192.wav",
+   "start": 0.0,
+   "end": 3.0,
+   "fade_out": 0.5,
+   "norm_peak_db": -9
+  }
+ },
+ "slices": {
+  "fx.steps": {
+   "file": "audio/assets/foley/mk-1274.wav",
+   "start": 0.5,
+   "end": 12.0,
+   "len": 0.3,
+   "min_gap": 0.18,
+   "gate_db": -10,
+   "max": 8,
+   "mono": true,
+   "norm_peak_db": -8,
+   "fade_out": 0.05,
+   "pitch": 3.0
+  },
+  "fx.heels": {
+   "file": "audio/assets/foley/mk-542.wav",
+   "len": 0.35,
+   "min_gap": 0.2,
+   "gate_db": -10,
+   "max": 4,
+   "mono": true,
+   "norm_peak_db": -10,
+   "fade_out": 0.08,
+   "pitch": 2.0,
+   "eq": {
+    "lp": 7000
+   }
+  },
+  "fx.snow": {
+   "file": "audio/assets/foley/mk-539.wav",
+   "len": 0.5,
+   "min_gap": 0.3,
+   "gate_db": -10,
+   "max": 4,
+   "mono": true,
+   "norm_peak_db": -9,
+   "fade_out": 0.1,
+   "pitch": 2.0
+  }
+ },
+ "pools": {
+  "fx.flame": [
+   "fx.flame"
+  ],
+  "fx.bowl": [
+   "fx.bowl"
+  ],
+  "fx.write": [
+   "fx.write0"
+  ],
+  "fx.coin": [
+   "fx.coin",
+   "fx.coin2"
+  ],
+  "fx.door": [
+   "fx.door"
+  ],
+  "fx.lift_doors": [
+   "fx.lift_doors"
+  ],
+  "fx.ding": [
+   "fx.ding"
+  ],
+  "fx.clink": [
+   "fx.clink"
+  ],
+  "fx.dish": [
+   "fx.dish"
+  ],
+  "fx.cloth": [
+   "fx.cloth"
+  ],
+  "fx.whoosh": [
+   "fx.whoosh"
+  ],
+  "fx.stool": [
+   "fx.stool"
+  ],
+  "fx.slurp": [
+   "fx.slurp"
+  ],
+  "fx.steps": [
+   "fx.steps#*"
+  ],
+  "fx.heels": [
+   "fx.heels#*"
+  ],
+  "fx.snow": [
+   "fx.snow#*"
+  ]
+ },
+ "rules": [
+  {
+   "name": "fx.flame",
+   "match": {
+    "kind": "flame"
+   },
+   "pool": "fx.flame",
+   "gain_db": -4,
+   "weight_db": 3,
+   "jitter_db": 1.0,
+   "align": "peak"
+  },
+  {
+   "name": "fx.bowl",
+   "match": {
+    "kind": "bowl"
+   },
+   "pool": "fx.bowl",
+   "gain_db": -6,
+   "weight_db": 3,
+   "jitter_db": 1.0
+  },
+  {
+   "name": "fx.write",
+   "match": {
+    "kind": "write"
+   },
+   "pool": "fx.write",
+   "gain_db": -10,
+   "weight_db": 3,
+   "jitter_db": 1.0,
+   "pitch": [
+    -1,
+    1
+   ],
+   "qa_ok": "a scribble: the first stroke lands on the cue, the animation keys the pen to it"
+  },
+  {
+   "name": "fx.coin.solo",
+   "match": {
+    "kind": "coin",
+    "id": "^(attic|seasons)"
+   },
+   "pool": "fx.coin",
+   "gain_db": -3,
+   "weight_db": 3,
+   "jitter_db": 1.0,
+   "mode": "fixed",
+   "qa_ok": "coins tumbling: first contact on the cue, the rattle follows; animation keys the coin to the first contact"
+  },
+  {
+   "name": "fx.coin.cascade",
+   "match": {
+    "kind": "coin",
+    "id": "^cart:tipjar"
+   },
+   "pool": "fx.coin",
+   "gain_db": -3,
+   "weight_db": 3,
+   "jitter_db": 1.0,
+   "pitch": [
+    -1.5,
+    1.5
+   ],
+   "gain_ramp": [
+    -2,
+    1
+   ]
+  },
+  {
+   "name": "fx.snow",
+   "match": {
+    "kind": "snow"
+   },
+   "pool": "fx.snow",
+   "gain_db": -8,
+   "weight_db": 3,
+   "jitter_db": 1.0,
+   "qa_ok": "a crunch builds over 150 ms as the foot settles"
+  },
+  {
+   "name": "fx.step.street",
+   "match": {
+    "kind": "step",
+    "id": "^entrance"
+   },
+   "pool": "fx.steps",
+   "gain_db": -4,
+   "weight_db": 3,
+   "jitter_db": 1.0
+  },
+  {
+   "name": "fx.step.marble",
+   "match": {
+    "kind": "step",
+    "id": "^lounge"
+   },
+   "pool": "fx.heels",
+   "gain_db": -14,
+   "weight_db": 3,
+   "jitter_db": 1.0
+  },
+  {
+   "name": "fx.door",
+   "match": {
+    "kind": "door",
+    "id": "^entrance"
+   },
+   "pool": "fx.door",
+   "gain_db": -6,
+   "weight_db": 3,
+   "jitter_db": 1.0,
+   "qa_ok": "a sliding door: the slide starts on the cue and peaks as it stops; the door animation follows"
+  },
+  {
+   "name": "fx.door.burst",
+   "match": {
+    "kind": "door",
+    "id": "^run"
+   },
+   "pool": "fx.door",
+   "gain_db": -1,
+   "weight_db": 3,
+   "jitter_db": 1.0,
+   "qa_ok": "the door swings open from the cue; peak as it stops"
+  },
+  {
+   "name": "fx.ding",
+   "match": {
+    "kind": "ding"
+   },
+   "pool": "fx.ding",
+   "gain_db": -6,
+   "weight_db": 3,
+   "jitter_db": 1.0
+  },
+  {
+   "name": "fx.doors",
+   "match": {
+    "kind": "doors"
+   },
+   "pool": "fx.lift_doors",
+   "gain_db": -8,
+   "weight_db": 3,
+   "jitter_db": 1.0
+  },
+  {
+   "name": "fx.clink",
+   "match": {
+    "kind": "clink"
+   },
+   "pool": "fx.clink",
+   "gain_db": -11,
+   "weight_db": 3,
+   "jitter_db": 1.0,
+   "pitch": [
+    -0.5,
+    0.8
+   ]
+  },
+  {
+   "name": "fx.dish",
+   "match": {
+    "kind": "dish"
+   },
+   "pool": "fx.dish",
+   "gain_db": -9,
+   "weight_db": 3,
+   "jitter_db": 1.0,
+   "pitch": [
+    2,
+    2
+   ]
+  },
+  {
+   "name": "fx.cloth",
+   "match": {
+    "kind": "cloth"
+   },
+   "pool": "fx.cloth",
+   "gain_db": -2,
+   "weight_db": 3,
+   "jitter_db": 1.0
+  },
+  {
+   "name": "fx.whoosh",
+   "match": {
+    "kind": "whoosh"
+   },
+   "pool": "fx.whoosh",
+   "gain_db": -5,
+   "weight_db": 3,
+   "jitter_db": 1.0,
+   "align": "peak"
+  },
+  {
+   "name": "fx.stool",
+   "match": {
+    "kind": "stool"
+   },
+   "pool": "fx.stool",
+   "gain_db": -10,
+   "weight_db": 3,
+   "jitter_db": 1.0
+  },
+  {
+   "name": "fx.slurp",
+   "match": {
+    "kind": "slurp"
+   },
+   "pool": "fx.slurp",
+   "gain_db": -2,
+   "weight_db": 3,
+   "jitter_db": 1.0,
+   "pitch": [
+    1,
+    2.5
+   ]
+  }
+ ],
+ "place": [
+  {
+   "sample": "fx.wok",
+   "at": 12.5,
+   "gain_db": -6,
+   "pan": -0.35,
+   "qa_ok": "a sizzle bed, not a hit"
+  },
+  {
+   "sample": "fx.run",
+   "at": 76.9,
+   "gain_db": 0,
+   "qa_ok": "a run of splashing steps, a bed"
+  }
+ ],
+ "ambience": [
+  {
+   "name": "am.rain.open",
+   "file": "audio/assets/ambience/mk-1247.wav",
+   "at": 0.0,
+   "until": 9.5,
+   "gain_db": -16,
+   "fade_in": 0.8,
+   "fade_out": 2.5,
+   "src_start": 20
+  },
+  {
+   "name": "am.city.open",
+   "file": "audio/assets/ambience/mk-2678.wav",
+   "at": 0.0,
+   "until": 8.0,
+   "gain_db": -24,
+   "fade_out": 2.0,
+   "eq": {
+    "hp": 150
+   }
+  },
+  {
+   "name": "am.market",
+   "file": "audio/assets/ambience/mk-981.wav",
+   "at": 7.5,
+   "until": 25.5,
+   "gain_db": -20,
+   "fade_in": 2.5,
+   "fade_out": 0.25,
+   "eq": {
+    "hp": 180,
+    "lp": 9000
+   }
+  },
+  {
+   "name": "am.attic.rain",
+   "file": "audio/assets/ambience/mk-1249.wav",
+   "at": 25.5,
+   "until": 33.0,
+   "gain_db": -30,
+   "fade_in": 0.5,
+   "fade_out": 0.3,
+   "eq": {
+    "lp": 2500
+   }
+  },
+  {
+   "name": "am.umbrella",
+   "file": "audio/assets/ambience/mk-1263.wav",
+   "at": 33.0,
+   "until": 39.0,
+   "gain_db": -16,
+   "fade_in": 0.1,
+   "fade_out": 0.1
+  },
+  {
+   "name": "am.market.rain",
+   "file": "audio/assets/ambience/mk-981.wav",
+   "at": 33.0,
+   "until": 39.0,
+   "gain_db": -27,
+   "fade_in": 0.1,
+   "fade_out": 0.1,
+   "src_start": 60,
+   "eq": {
+    "hp": 200,
+    "lp": 7000
+   }
+  },
+  {
+   "name": "am.summer",
+   "file": "audio/assets/ambience/mk-1787.wav",
+   "at": 39.0,
+   "until": 43.5,
+   "gain_db": -19,
+   "fade_in": 0.1,
+   "fade_out": 0.1
+  },
+  {
+   "name": "am.winter",
+   "file": "audio/assets/ambience/mk-1237.wav",
+   "at": 43.5,
+   "until": 48.0,
+   "gain_db": -20,
+   "fade_in": 0.1,
+   "fade_out": 0.6,
+   "eq": {
+    "hp": 200
+   }
+  },
+  {
+   "name": "am.street",
+   "file": "audio/assets/ambience/mk-2678.wav",
+   "at": 48.0,
+   "until": 52.8,
+   "gain_db": -22,
+   "fade_in": 0.3,
+   "fade_out": 0.4,
+   "src_start": 40
+  },
+  {
+   "name": "am.lift",
+   "file": "audio/assets/motion/mk-2504.wav",
+   "at": 52.5,
+   "until": 55.7,
+   "gain_db": -24,
+   "fade_in": 0.6,
+   "fade_out": 0.2,
+   "eq": {
+    "hp": 60,
+    "lp": 1200
+   }
+  },
+  {
+   "name": "am.lounge",
+   "file": "audio/assets/ambience/mk-453.wav",
+   "at": 55.5,
+   "until": 65.253,
+   "gain_db": -19,
+   "fade_in": 0.4,
+   "fade_out": 0.015
+  },
+  {
+   "name": "am.market.far",
+   "file": "audio/assets/ambience/mk-981.wav",
+   "at": 71.0,
+   "until": 75.0,
+   "gain_db": -34,
+   "fade_in": 1.5,
+   "fade_out": 0.3,
+   "eq": {
+    "hp": 300,
+    "lp": 3000
+   }
+  },
+  {
+   "name": "am.street.run",
+   "file": "audio/assets/ambience/mk-1264.wav",
+   "at": 76.4,
+   "until": 78.0,
+   "gain_db": -18,
+   "fade_in": 0.2,
+   "fade_out": 0.3
+  },
+  {
+   "name": "am.market.end",
+   "file": "audio/assets/ambience/mk-981.wav",
+   "at": 78.0,
+   "until": 87.0,
+   "gain_db": -21,
+   "fade_in": 0.4,
+   "fade_out": 2.0,
+   "src_start": 100,
+   "eq": {
+    "hp": 180,
+    "lp": 9000
+   }
+  },
+  {
+   "name": "am.rain.end",
+   "file": "audio/assets/ambience/mk-1247.wav",
+   "at": 85.5,
+   "until": 95.7,
+   "gain_db": -18,
+   "fade_in": 1.5,
+   "fade_out": 4.0,
+   "src_start": 120
+  }
+ ],
+ "music": {
+  "file": "out/audio/score.wav",
+  "src_bpm": 80,
+  "target_bpm": 80,
+  "stretch": "none",
+  "gain_db": 0,
+  "segments": [
+   {
+    "label": "whole score, already cut to the timeline",
+    "src_from": 0.0,
+    "src_to": 96.0,
+    "at": 0.0,
+    "fade_in_at_start": false,
+    "qa_ok": "score is cut dead on purpose at the laugh"
+   }
+  ]
+ },
+ "_buses_doc": "music ducks 11 dB under every spoken line (v1 premix: the ending reprise covered the words); ambience ducks 6 dB under lines so voices stay on top.",
+ "buses": {
+  "music": {
+   "auto": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     0.1,
+     -11.0
+    ],
+    [
+     4.847,
+     -11.0
+    ],
+    [
+     5.097,
+     0.0
+    ],
+    [
+     6.0,
+     0.0
+    ],
+    [
+     6.1,
+     -11.0
+    ],
+    [
+     11.068,
+     -11.0
+    ],
+    [
+     11.318,
+     0.0
+    ],
+    [
+     12.0,
+     0.0
+    ],
+    [
+     12.1,
+     -11.0
+    ],
+    [
+     15.512,
+     0.0
+    ],
+    [
+     15.612,
+     -16.0
+    ],
+    [
+     15.812,
+     -11.0
+    ],
+    [
+     16.062,
+     0.0
+    ],
+    [
+     16.756,
+     0.0
+    ],
+    [
+     16.856,
+     -16.0
+    ],
+    [
+     17.056,
+     -16.0
+    ],
+    [
+     17.306,
+     0.0
+    ],
+    [
+     18.081,
+     -16.0
+    ],
+    [
+     18.331,
+     0.0
+    ],
+    [
+     19.5,
+     0.0
+    ],
+    [
+     19.6,
+     -16.0
+    ],
+    [
+     21.282,
+     0.0
+    ],
+    [
+     21.382,
+     -11.0
+    ],
+    [
+     21.582,
+     -16.0
+    ],
+    [
+     21.832,
+     0.0
+    ],
+    [
+     24.159,
+     -11.0
+    ],
+    [
+     24.409,
+     0.0
+    ],
+    [
+     25.5,
+     0.0
+    ],
+    [
+     25.6,
+     -11.0
+    ],
+    [
+     28.69,
+     -11.0
+    ],
+    [
+     28.94,
+     0.0
+    ],
+    [
+     30.0,
+     0.0
+    ],
+    [
+     30.1,
+     -16.0
+    ],
+    [
+     31.321,
+     -16.0
+    ],
+    [
+     31.571,
+     0.0
+    ],
+    [
+     33.0,
+     0.0
+    ],
+    [
+     33.1,
+     -16.0
+    ],
+    [
+     34.321,
+     0.0
+    ],
+    [
+     34.421,
+     -16.0
+    ],
+    [
+     34.621,
+     -16.0
+    ],
+    [
+     34.871,
+     0.0
+    ],
+    [
+     35.812,
+     0.0
+    ],
+    [
+     35.912,
+     -11.0
+    ],
+    [
+     36.112,
+     -16.0
+    ],
+    [
+     36.362,
+     0.0
+    ],
+    [
+     37.461,
+     -11.0
+    ],
+    [
+     37.711,
+     0.0
+    ],
+    [
+     39.0,
+     0.0
+    ],
+    [
+     39.1,
+     -16.0
+    ],
+    [
+     40.093,
+     0.0
+    ],
+    [
+     40.193,
+     -16.0
+    ],
+    [
+     40.393,
+     -16.0
+    ],
+    [
+     40.643,
+     0.0
+    ],
+    [
+     41.152,
+     0.0
+    ],
+    [
+     41.252,
+     -11.0
+    ],
+    [
+     41.452,
+     -16.0
+    ],
+    [
+     41.702,
+     0.0
+    ],
+    [
+     43.034,
+     -11.0
+    ],
+    [
+     43.284,
+     0.0
+    ],
+    [
+     43.5,
+     0.0
+    ],
+    [
+     43.6,
+     -11.0
+    ],
+    [
+     46.445,
+     -11.0
+    ],
+    [
+     46.695,
+     0.0
+    ],
+    [
+     48.0,
+     0.0
+    ],
+    [
+     48.1,
+     -11.0
+    ],
+    [
+     49.841,
+     0.0
+    ],
+    [
+     49.941,
+     -16.0
+    ],
+    [
+     50.141,
+     -11.0
+    ],
+    [
+     50.391,
+     0.0
+    ],
+    [
+     52.316,
+     -16.0
+    ],
+    [
+     52.5,
+     0.0
+    ],
+    [
+     52.566,
+     0.0
+    ],
+    [
+     52.6,
+     -16.0
+    ],
+    [
+     54.62,
+     -16.0
+    ],
+    [
+     54.87,
+     0.0
+    ],
+    [
+     55.5,
+     0.0
+    ],
+    [
+     55.6,
+     -11.0
+    ],
+    [
+     57.751,
+     0.0
+    ],
+    [
+     57.851,
+     -16.0
+    ],
+    [
+     58.051,
+     -11.0
+    ],
+    [
+     58.301,
+     0.0
+    ],
+    [
+     58.762,
+     -16.0
+    ],
+    [
+     59.012,
+     0.0
+    ],
+    [
+     60.0,
+     0.0
+    ],
+    [
+     60.1,
+     -16.0
+    ],
+    [
+     62.014,
+     -16.0
+    ],
+    [
+     62.264,
+     0.0
+    ],
+    [
+     63.0,
+     0.0
+    ],
+    [
+     63.1,
+     -16.0
+    ],
+    [
+     65.503,
+     -16.0
+    ],
+    [
+     65.753,
+     0.0
+    ],
+    [
+     66.0,
+     0.0
+    ],
+    [
+     66.1,
+     -11.0
+    ],
+    [
+     69.844,
+     -11.0
+    ],
+    [
+     70.094,
+     0.0
+    ],
+    [
+     70.5,
+     0.0
+    ],
+    [
+     70.6,
+     -11.0
+    ],
+    [
+     73.559,
+     -11.0
+    ],
+    [
+     73.809,
+     0.0
+    ],
+    [
+     78.0,
+     0.0
+    ],
+    [
+     78.1,
+     -16.0
+    ],
+    [
+     78.873,
+     0.0
+    ],
+    [
+     78.973,
+     -16.0
+    ],
+    [
+     79.173,
+     -16.0
+    ],
+    [
+     79.423,
+     0.0
+    ],
+    [
+     79.797,
+     0.0
+    ],
+    [
+     79.897,
+     -16.0
+    ],
+    [
+     80.097,
+     -16.0
+    ],
+    [
+     80.347,
+     0.0
+    ],
+    [
+     81.425,
+     -16.0
+    ],
+    [
+     81.675,
+     0.0
+    ],
+    [
+     82.5,
+     0.0
+    ],
+    [
+     82.6,
+     -16.0
+    ],
+    [
+     84.039,
+     0.0
+    ],
+    [
+     84.139,
+     -16.0
+    ],
+    [
+     84.339,
+     -16.0
+    ],
+    [
+     84.589,
+     0.0
+    ],
+    [
+     85.258,
+     -16.0
+    ],
+    [
+     85.5,
+     0.0
+    ],
+    [
+     85.508,
+     0.0
+    ],
+    [
+     85.6,
+     -11.0
+    ],
+    [
+     88.763,
+     -11.0
+    ],
+    [
+     89.013,
+     0.0
+    ]
+   ]
+  },
+  "amb": {
+   "gain_db": 8.0,
+   "auto": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     0.1,
+     -6.0
+    ],
+    [
+     4.847,
+     -6.0
+    ],
+    [
+     5.097,
+     0.0
+    ],
+    [
+     6.0,
+     0.0
+    ],
+    [
+     6.1,
+     -6.0
+    ],
+    [
+     11.068,
+     -6.0
+    ],
+    [
+     11.318,
+     0.0
+    ],
+    [
+     12.0,
+     0.0
+    ],
+    [
+     12.1,
+     -6.0
+    ],
+    [
+     15.512,
+     0.0
+    ],
+    [
+     15.612,
+     -9.0
+    ],
+    [
+     15.812,
+     -6.0
+    ],
+    [
+     16.062,
+     0.0
+    ],
+    [
+     16.756,
+     0.0
+    ],
+    [
+     16.856,
+     -9.0
+    ],
+    [
+     17.056,
+     -9.0
+    ],
+    [
+     17.306,
+     0.0
+    ],
+    [
+     18.081,
+     -9.0
+    ],
+    [
+     18.331,
+     0.0
+    ],
+    [
+     19.5,
+     0.0
+    ],
+    [
+     19.6,
+     -9.0
+    ],
+    [
+     21.282,
+     0.0
+    ],
+    [
+     21.382,
+     -6.0
+    ],
+    [
+     21.582,
+     -9.0
+    ],
+    [
+     21.832,
+     0.0
+    ],
+    [
+     24.159,
+     -6.0
+    ],
+    [
+     24.409,
+     0.0
+    ],
+    [
+     25.5,
+     0.0
+    ],
+    [
+     25.6,
+     -6.0
+    ],
+    [
+     28.69,
+     -6.0
+    ],
+    [
+     28.94,
+     0.0
+    ],
+    [
+     30.0,
+     0.0
+    ],
+    [
+     30.1,
+     -9.0
+    ],
+    [
+     31.321,
+     -9.0
+    ],
+    [
+     31.571,
+     0.0
+    ],
+    [
+     33.0,
+     0.0
+    ],
+    [
+     33.1,
+     -9.0
+    ],
+    [
+     34.321,
+     0.0
+    ],
+    [
+     34.421,
+     -9.0
+    ],
+    [
+     34.621,
+     -9.0
+    ],
+    [
+     34.871,
+     0.0
+    ],
+    [
+     35.812,
+     0.0
+    ],
+    [
+     35.912,
+     -6.0
+    ],
+    [
+     36.112,
+     -9.0
+    ],
+    [
+     36.362,
+     0.0
+    ],
+    [
+     37.461,
+     -6.0
+    ],
+    [
+     37.711,
+     0.0
+    ],
+    [
+     39.0,
+     0.0
+    ],
+    [
+     39.1,
+     -9.0
+    ],
+    [
+     40.093,
+     0.0
+    ],
+    [
+     40.193,
+     -9.0
+    ],
+    [
+     40.393,
+     -9.0
+    ],
+    [
+     40.643,
+     0.0
+    ],
+    [
+     41.152,
+     0.0
+    ],
+    [
+     41.252,
+     -6.0
+    ],
+    [
+     41.452,
+     -9.0
+    ],
+    [
+     41.702,
+     0.0
+    ],
+    [
+     43.034,
+     -6.0
+    ],
+    [
+     43.284,
+     0.0
+    ],
+    [
+     43.5,
+     0.0
+    ],
+    [
+     43.6,
+     -6.0
+    ],
+    [
+     46.445,
+     -6.0
+    ],
+    [
+     46.695,
+     0.0
+    ],
+    [
+     48.0,
+     0.0
+    ],
+    [
+     48.1,
+     -6.0
+    ],
+    [
+     49.841,
+     0.0
+    ],
+    [
+     49.941,
+     -9.0
+    ],
+    [
+     50.141,
+     -6.0
+    ],
+    [
+     50.391,
+     0.0
+    ],
+    [
+     52.316,
+     -9.0
+    ],
+    [
+     52.5,
+     0.0
+    ],
+    [
+     52.566,
+     0.0
+    ],
+    [
+     52.6,
+     -9.0
+    ],
+    [
+     54.62,
+     -9.0
+    ],
+    [
+     54.87,
+     0.0
+    ],
+    [
+     55.5,
+     0.0
+    ],
+    [
+     55.6,
+     -6.0
+    ],
+    [
+     57.751,
+     0.0
+    ],
+    [
+     57.851,
+     -9.0
+    ],
+    [
+     58.051,
+     -6.0
+    ],
+    [
+     58.301,
+     0.0
+    ],
+    [
+     58.762,
+     -9.0
+    ],
+    [
+     59.012,
+     0.0
+    ],
+    [
+     60.0,
+     0.0
+    ],
+    [
+     60.1,
+     -9.0
+    ],
+    [
+     62.014,
+     -9.0
+    ],
+    [
+     62.264,
+     0.0
+    ],
+    [
+     63.0,
+     0.0
+    ],
+    [
+     63.1,
+     -9.0
+    ],
+    [
+     65.503,
+     -9.0
+    ],
+    [
+     65.753,
+     0.0
+    ],
+    [
+     66.0,
+     0.0
+    ],
+    [
+     66.1,
+     -6.0
+    ],
+    [
+     69.844,
+     -6.0
+    ],
+    [
+     70.094,
+     0.0
+    ],
+    [
+     70.5,
+     0.0
+    ],
+    [
+     70.6,
+     -6.0
+    ],
+    [
+     73.559,
+     -6.0
+    ],
+    [
+     73.809,
+     0.0
+    ],
+    [
+     78.0,
+     0.0
+    ],
+    [
+     78.1,
+     -9.0
+    ],
+    [
+     78.873,
+     0.0
+    ],
+    [
+     78.973,
+     -9.0
+    ],
+    [
+     79.173,
+     -9.0
+    ],
+    [
+     79.423,
+     0.0
+    ],
+    [
+     79.797,
+     0.0
+    ],
+    [
+     79.897,
+     -9.0
+    ],
+    [
+     80.097,
+     -9.0
+    ],
+    [
+     80.347,
+     0.0
+    ],
+    [
+     81.425,
+     -9.0
+    ],
+    [
+     81.675,
+     0.0
+    ],
+    [
+     82.5,
+     0.0
+    ],
+    [
+     82.6,
+     -9.0
+    ],
+    [
+     84.039,
+     0.0
+    ],
+    [
+     84.139,
+     -9.0
+    ],
+    [
+     84.339,
+     -9.0
+    ],
+    [
+     84.589,
+     0.0
+    ],
+    [
+     85.258,
+     -9.0
+    ],
+    [
+     85.5,
+     0.0
+    ],
+    [
+     85.508,
+     0.0
+    ],
+    [
+     85.6,
+     -6.0
+    ],
+    [
+     88.763,
+     -6.0
+    ],
+    [
+     89.013,
+     0.0
+    ]
+   ]
+  },
+  "sfx": {
+   "gain_db": 0.0
+  }
+ },
+ "master": {
+  "lufs": -14,
+  "ceiling": 0.77,
+  "no_glue": true
+ }
+}

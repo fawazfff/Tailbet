@@ -1,0 +1,8 @@
+audio/assets/*/
+!audio/assets/manifests/
+out/audio/*.wav
+out/audio/stems/
+out/audio-review/
+audio/assets/rejected/
+out/audio/cache/
+out/qa/*.wav

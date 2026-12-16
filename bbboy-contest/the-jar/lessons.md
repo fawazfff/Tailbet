@@ -40,3 +40,7 @@
 29. "Music cut dead" is done in post with a 15 ms fade to true silence, not by note lengths (reverb tails leak).
 30. Nobody passes through anybody or anything (user rule). jar3d/clearance.py checks every character against every other character and every solid prop with triangle-level BVH overlap; resolve() nudges to the nearest clear spot. Run on every still and every animated frame before rendering. First run found: Pip inside the cart, BB inside the bar counter, a guest's head in a chandelier, a guest inside a sofa.
 31. Lock sound first: voices recorded -> segment lengths = lines + air, rounded to half a bar (1.5 s) -> score re-timed on that table (out/timeline.json). Film is now 85.5 s + 6 s end card.
+32. Intelligibility is measured, not guessed: voice2/intelligibility.py runs Whisper on every line INSIDE the final mix. Formant-shifted kid voices blurred words; "Order up" never survived Kokoro -> "Noodles are ready!".
+33. Speech babble (market crowd) masks speech worst; music duck 11 dB under the narrator, 16 dB under kid voices (same range as the piano), dialogue auto-levelled 16-17 dB over the bed in each line's window.
+34. TTS cannot laugh (Whisper heard "bye bye bye"): laughs/giggles are real recordings.
+35. A crashed step that leaves old index files poisons everything after it: one script rebuilds the chain (audio/run_all.sh).

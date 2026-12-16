@@ -1,0 +1,6 @@
+Music:
+"The Jar (original score)" by Original score made for this film from CC0 instrument samples (VCSL, VSCO-2-CE) (https://github.com/sgossner/VCSL), licensed under CC0 1.0 (public domain dedication) (https://creativecommons.org/publicdomain/zero/1.0/)
+Edited for the film: trimmed to the picture, levels adjusted.
+
+More sounds (Mixkit free licence) by: Mixkit
+All sound effects and ambiences were trimmed, cut into single hits, layered, level-adjusted, equalised, panned and pitch-shifted by resampling for the film.

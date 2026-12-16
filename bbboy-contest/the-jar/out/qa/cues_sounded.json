@@ -1,0 +1,265 @@
+{
+"fps": 24,
+"total": 2304,
+"events": [
+{
+"f": 301.2,
+"kind": "flame",
+"id": "market:wok:flame",
+"weight": 1.0,
+"pan": -0.35
+},
+{
+"f": 343.2,
+"kind": "bowl",
+"id": "market:bowl:grandma",
+"weight": 0.8,
+"pan": 0.25
+},
+{
+"f": 622.8,
+"kind": "write",
+"id": "attic:label:0",
+"weight": 0.7,
+"pan": 0.1
+},
+{
+"f": 634.8,
+"kind": "write",
+"id": "attic:label:1",
+"weight": 0.7,
+"pan": 0.1
+},
+{
+"f": 679.2,
+"kind": "coin",
+"id": "attic:coin:first",
+"weight": 1.2,
+"pan": 0.15
+},
+{
+"f": 878.4,
+"kind": "coin",
+"id": "seasons:coin:rain",
+"weight": 0.8,
+"pan": 0.2
+},
+{
+"f": 1020.0,
+"kind": "coin",
+"id": "seasons:coin:summer",
+"weight": 0.8,
+"pan": 0.2
+},
+{
+"f": 1101.6,
+"kind": "coin",
+"id": "seasons:coin:winter",
+"weight": 1.0,
+"pan": 0.0
+},
+{
+"f": 1921.2,
+"kind": "coin",
+"id": "cart:tipjar:0",
+"weight": 0.7,
+"pan": 0.15
+},
+{
+"f": 1923.84,
+"kind": "coin",
+"id": "cart:tipjar:1",
+"weight": 0.75,
+"pan": 0.15
+},
+{
+"f": 1926.48,
+"kind": "coin",
+"id": "cart:tipjar:2",
+"weight": 0.7999999999999999,
+"pan": 0.15
+},
+{
+"f": 1929.12,
+"kind": "coin",
+"id": "cart:tipjar:3",
+"weight": 0.7,
+"pan": 0.15
+},
+{
+"f": 1931.76,
+"kind": "coin",
+"id": "cart:tipjar:4",
+"weight": 0.75,
+"pan": 0.15
+},
+{
+"f": 1934.4,
+"kind": "coin",
+"id": "cart:tipjar:5",
+"weight": 0.7999999999999999,
+"pan": 0.15
+},
+{
+"f": 1937.04,
+"kind": "coin",
+"id": "cart:tipjar:6",
+"weight": 0.7,
+"pan": 0.15
+},
+{
+"f": 1939.68,
+"kind": "coin",
+"id": "cart:tipjar:7",
+"weight": 0.75,
+"pan": 0.15
+},
+{
+"f": 1051.2,
+"kind": "snow",
+"id": "seasons:snow:0",
+"weight": 0.6,
+"pan": -0.2
+},
+{
+"f": 1064.4,
+"kind": "snow",
+"id": "seasons:snow:1",
+"weight": 0.6,
+"pan": -0.15
+},
+{
+"f": 1159.2,
+"kind": "step",
+"id": "entrance:step:0",
+"weight": 0.6,
+"pan": 0.1
+},
+{
+"f": 1169.28,
+"kind": "step",
+"id": "entrance:step:1",
+"weight": 0.6,
+"pan": 0.05
+},
+{
+"f": 1179.36,
+"kind": "step",
+"id": "entrance:step:2",
+"weight": 0.6,
+"pan": 0.0
+},
+{
+"f": 1189.44,
+"kind": "step",
+"id": "entrance:step:3",
+"weight": 0.6,
+"pan": -0.05000000000000002
+},
+{
+"f": 1199.52,
+"kind": "step",
+"id": "entrance:step:4",
+"weight": 0.6,
+"pan": -0.1
+},
+{
+"f": 1593.6,
+"kind": "step",
+"id": "lounge:step:0",
+"weight": 0.4,
+"pan": 0.3
+},
+{
+"f": 1610.4,
+"kind": "step",
+"id": "lounge:step:1",
+"weight": 0.4,
+"pan": 0.35
+},
+{
+"f": 1221.6,
+"kind": "door",
+"id": "entrance:revolving",
+"weight": 1.0,
+"pan": -0.1
+},
+{
+"f": 1834.8,
+"kind": "door",
+"id": "run:door:burst",
+"weight": 1.1,
+"pan": 0.3
+},
+{
+"f": 1328.4,
+"kind": "ding",
+"id": "elevator:ding",
+"weight": 1.0,
+"pan": 0.0
+},
+{
+"f": 1333.2,
+"kind": "doors",
+"id": "lounge:doors:open",
+"weight": 1.0,
+"pan": 0.0
+},
+{
+"f": 1394.4,
+"kind": "clink",
+"id": "lounge:glass:0",
+"weight": 0.6,
+"pan": -0.4
+},
+{
+"f": 1461.6,
+"kind": "clink",
+"id": "lounge:glass:1",
+"weight": 0.5,
+"pan": 0.45
+},
+{
+"f": 1495.2,
+"kind": "dish",
+"id": "lounge:dish:tiny",
+"weight": 0.8,
+"pan": 0.2
+},
+{
+"f": 1802.4,
+"kind": "cloth",
+"id": "run:bowtie",
+"weight": 0.9,
+"pan": 0.0
+},
+{
+"f": 1818.0,
+"kind": "whoosh",
+"id": "run:elevator:drop",
+"weight": 1.2,
+"pan": 0.0
+},
+{
+"f": 1908.0,
+"kind": "stool",
+"id": "cart:stool:sit",
+"weight": 0.8,
+"pan": -0.1
+},
+{
+"f": 1988.4,
+"kind": "slurp",
+"id": "cart:slurp:bb",
+"weight": 0.9,
+"pan": -0.15
+},
+{
+"f": 2022.0,
+"kind": "slurp",
+"id": "cart:slurp:pip",
+"weight": 0.8,
+"pan": 0.2
+}
+]
+}

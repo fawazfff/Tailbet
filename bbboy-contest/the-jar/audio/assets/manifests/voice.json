@@ -1,0 +1,18 @@
+[
+ {
+  "id": "mk-2265",
+  "category": "voice",
+  "file": "audio/assets/voice/mk-2265.wav",
+  "title": "Happy child laughing",
+  "author": "Mixkit",
+  "source": "mixkit",
+  "page_url": "https://mixkit.co/free-sound-effects/discover/laugh/",
+  "download_url": "https://assets.mixkit.co/active_storage/sfx/2265/2265.wav",
+  "license": "Mixkit Sound Effects Free License",
+  "license_url": "https://mixkit.co/license/#sfxFree",
+  "attribution": null,
+  "need": "laugh",
+  "rank": 1,
+  "notes": "picked by earshot rank (strong/plausible) for the need; realness gate passed or bell/uncertain noted"
+ }
+]

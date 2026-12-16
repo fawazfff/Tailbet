@@ -1,0 +1,534 @@
+[
+{
+"bus": "sfx",
+"start": 551160,
+"n": 115200,
+"gain": 0.6316509514949341,
+"pan": -0.35,
+"sample": "fx.flame",
+"rule": "fx.flame",
+"kind": "flame"
+},
+{
+"bus": "sfx",
+"start": 686208,
+"n": 62451,
+"gain": 0.48384319701161593,
+"pan": 0.25,
+"sample": "fx.bowl",
+"rule": "fx.bowl",
+"kind": "bowl"
+},
+{
+"bus": "sfx",
+"start": 1245552,
+"n": 19845,
+"gain": 0.2563590968928634,
+"pan": 0.1,
+"sample": "fx.write0",
+"rule": "fx.write",
+"kind": "write"
+},
+{
+"bus": "sfx",
+"start": 1269504,
+"n": 21221,
+"gain": 0.2806719915145807,
+"pan": 0.1,
+"sample": "fx.write0",
+"rule": "fx.write",
+"kind": "write"
+},
+{
+"bus": "sfx",
+"start": 1358112,
+"n": 47497,
+"gain": 0.7923740007718478,
+"pan": 0.15,
+"sample": "fx.coin",
+"rule": "fx.coin.solo",
+"kind": "coin"
+},
+{
+"bus": "sfx",
+"start": 1756512,
+"n": 47497,
+"gain": 0.5982481486336313,
+"pan": 0.2,
+"sample": "fx.coin",
+"rule": "fx.coin.solo",
+"kind": "coin"
+},
+{
+"bus": "sfx",
+"start": 2039712,
+"n": 47497,
+"gain": 0.6351634203313743,
+"pan": 0.2,
+"sample": "fx.coin",
+"rule": "fx.coin.solo",
+"kind": "coin"
+},
+{
+"bus": "sfx",
+"start": 2202912,
+"n": 47497,
+"gain": 0.7139175507487335,
+"pan": 0.0,
+"sample": "fx.coin",
+"rule": "fx.coin.solo",
+"kind": "coin"
+},
+{
+"bus": "sfx",
+"start": 3842016,
+"n": 46708,
+"gain": 0.442723950220443,
+"pan": 0.15,
+"sample": "fx.coin",
+"rule": "fx.coin.cascade",
+"kind": "coin"
+},
+{
+"bus": "sfx",
+"start": 3845808,
+"n": 54998,
+"gain": 0.4893554497245883,
+"pan": 0.15,
+"sample": "fx.coin2",
+"rule": "fx.coin.cascade",
+"kind": "coin"
+},
+{
+"bus": "sfx",
+"start": 3852672,
+"n": 44650,
+"gain": 0.6024200484585508,
+"pan": 0.15,
+"sample": "fx.coin",
+"rule": "fx.coin.cascade",
+"kind": "coin"
+},
+{
+"bus": "sfx",
+"start": 3856560,
+"n": 50172,
+"gain": 0.5896200180770993,
+"pan": 0.15,
+"sample": "fx.coin2",
+"rule": "fx.coin.cascade",
+"kind": "coin"
+},
+{
+"bus": "sfx",
+"start": 3863232,
+"n": 48355,
+"gain": 0.5790947017252156,
+"pan": 0.15,
+"sample": "fx.coin",
+"rule": "fx.coin.cascade",
+"kind": "coin"
+},
+{
+"bus": "sfx",
+"start": 3867024,
+"n": 52667,
+"gain": 0.5988580969301494,
+"pan": 0.15,
+"sample": "fx.coin2",
+"rule": "fx.coin.cascade",
+"kind": "coin"
+},
+{
+"bus": "sfx",
+"start": 3873648,
+"n": 49428,
+"gain": 0.600669372955336,
+"pan": 0.15,
+"sample": "fx.coin",
+"rule": "fx.coin.cascade",
+"kind": "coin"
+},
+{
+"bus": "sfx",
+"start": 3877536,
+"n": 54147,
+"gain": 0.6704270988252743,
+"pan": 0.15,
+"sample": "fx.coin2",
+"rule": "fx.coin.cascade",
+"kind": "coin"
+},
+{
+"bus": "sfx",
+"start": 2102400,
+"n": 21553,
+"gain": 0.3010027616020773,
+"pan": -0.2,
+"sample": "fx.snow#0",
+"rule": "fx.snow",
+"kind": "snow"
+},
+{
+"bus": "sfx",
+"start": 2128656,
+"n": 21553,
+"gain": 0.3268120506549662,
+"pan": -0.15,
+"sample": "fx.snow#1",
+"rule": "fx.snow",
+"kind": "snow"
+},
+{
+"bus": "sfx",
+"start": 2318400,
+"n": 12270,
+"gain": 0.4878620247769838,
+"pan": 0.1,
+"sample": "fx.steps#0",
+"rule": "fx.step.street",
+"kind": "step"
+},
+{
+"bus": "sfx",
+"start": 2338464,
+"n": 11517,
+"gain": 0.43636381059061097,
+"pan": 0.05,
+"sample": "fx.steps#1",
+"rule": "fx.step.street",
+"kind": "step"
+},
+{
+"bus": "sfx",
+"start": 2358576,
+"n": 10333,
+"gain": 0.5013520721881727,
+"pan": 0.0,
+"sample": "fx.steps#2",
+"rule": "fx.step.street",
+"kind": "step"
+},
+{
+"bus": "sfx",
+"start": 2378832,
+"n": 12270,
+"gain": 0.5190023918506982,
+"pan": -0.05000000000000002,
+"sample": "fx.steps#3",
+"rule": "fx.step.street",
+"kind": "step"
+},
+{
+"bus": "sfx",
+"start": 2398992,
+"n": 12270,
+"gain": 0.46247128979339636,
+"pan": -0.1,
+"sample": "fx.steps#4",
+"rule": "fx.step.street",
+"kind": "step"
+},
+{
+"bus": "sfx",
+"start": 3187056,
+"n": 15138,
+"gain": 0.12074457396469561,
+"pan": 0.3,
+"sample": "fx.heels#0",
+"rule": "fx.step.marble",
+"kind": "step"
+},
+{
+"bus": "sfx",
+"start": 3220464,
+"n": 15138,
+"gain": 0.11566661896749632,
+"pan": 0.35,
+"sample": "fx.heels#1",
+"rule": "fx.step.marble",
+"kind": "step"
+},
+{
+"bus": "sfx",
+"start": 2437680,
+"n": 133776,
+"gain": 0.4582373930320816,
+"pan": -0.1,
+"sample": "fx.door",
+"rule": "fx.door",
+"kind": "door"
+},
+{
+"bus": "sfx",
+"start": 3664080,
+"n": 133776,
+"gain": 0.8626516382873128,
+"pan": 0.3,
+"sample": "fx.door",
+"rule": "fx.door.burst",
+"kind": "door"
+},
+{
+"bus": "sfx",
+"start": 2656608,
+"n": 76216,
+"gain": 0.5393726150972823,
+"pan": 0.0,
+"sample": "fx.ding",
+"rule": "fx.ding",
+"kind": "ding"
+},
+{
+"bus": "sfx",
+"start": 2660736,
+"n": 83520,
+"gain": 0.43175124008948146,
+"pan": 0.0,
+"sample": "fx.lift_doors",
+"rule": "fx.doors",
+"kind": "doors"
+},
+{
+"bus": "sfx",
+"start": 2788416,
+"n": 57709,
+"gain": 0.24383924100905358,
+"pan": -0.4,
+"sample": "fx.clink",
+"rule": "fx.clink",
+"kind": "clink"
+},
+{
+"bus": "sfx",
+"start": 2922768,
+"n": 59194,
+"gain": 0.20548526379853507,
+"pan": 0.45,
+"sample": "fx.clink",
+"rule": "fx.clink",
+"kind": "clink"
+},
+{
+"bus": "sfx",
+"start": 2990160,
+"n": 80106,
+"gain": 0.3026971735402426,
+"pan": 0.2,
+"sample": "fx.dish",
+"rule": "fx.dish",
+"kind": "dish"
+},
+{
+"bus": "sfx",
+"start": 3604752,
+"n": 21600,
+"gain": 0.6988618177099118,
+"pan": 0.0,
+"sample": "fx.cloth",
+"rule": "fx.cloth",
+"kind": "cloth"
+},
+{
+"bus": "sfx",
+"start": 3601800,
+"n": 84323,
+"gain": 0.6803025510088483,
+"pan": 0.0,
+"sample": "fx.whoosh",
+"rule": "fx.whoosh",
+"kind": "whoosh"
+},
+{
+"bus": "sfx",
+"start": 3812208,
+"n": 31000,
+"gain": 0.29455797901561054,
+"pan": -0.1,
+"sample": "fx.stool",
+"rule": "fx.stool",
+"kind": "stool"
+},
+{
+"bus": "sfx",
+"start": 3968880,
+"n": 45254,
+"gain": 0.8003690705418234,
+"pan": -0.15,
+"sample": "fx.slurp",
+"rule": "fx.slurp",
+"kind": "slurp"
+},
+{
+"bus": "sfx",
+"start": 4036656,
+"n": 41907,
+"gain": 0.6711051289629743,
+"pan": 0.2,
+"sample": "fx.slurp",
+"rule": "fx.slurp",
+"kind": "slurp"
+},
+{
+"bus": "sfx",
+"start": 591264,
+"n": 153600,
+"gain": 0.5011872336272722,
+"pan": -0.35,
+"sample": "fx.wok",
+"kind": "place"
+},
+{
+"bus": "sfx",
+"start": 3685680,
+"n": 144000,
+"gain": 1.0,
+"pan": 0.0,
+"sample": "fx.run",
+"kind": "place"
+},
+{
+"bus": "amb",
+"start": 0,
+"n": 456000,
+"gain": 0.15848931924611134,
+"pan": 0.0,
+"name": "am.rain.open",
+"kind": "ambience"
+},
+{
+"bus": "amb",
+"start": 0,
+"n": 384000,
+"gain": 0.06309573444801933,
+"pan": 0.0,
+"name": "am.city.open",
+"kind": "ambience"
+},
+{
+"bus": "amb",
+"start": 360000,
+"n": 864000,
+"gain": 0.1,
+"pan": 0.0,
+"name": "am.market",
+"kind": "ambience"
+},
+{
+"bus": "amb",
+"start": 1224000,
+"n": 360000,
+"gain": 0.03162277660168379,
+"pan": 0.0,
+"name": "am.attic.rain",
+"kind": "ambience"
+},
+{
+"bus": "amb",
+"start": 1584000,
+"n": 288000,
+"gain": 0.15848931924611134,
+"pan": 0.0,
+"name": "am.umbrella",
+"kind": "ambience"
+},
+{
+"bus": "amb",
+"start": 1584000,
+"n": 288000,
+"gain": 0.0446683592150963,
+"pan": 0.0,
+"name": "am.market.rain",
+"kind": "ambience"
+},
+{
+"bus": "amb",
+"start": 1872000,
+"n": 216000,
+"gain": 0.11220184543019636,
+"pan": 0.0,
+"name": "am.summer",
+"kind": "ambience"
+},
+{
+"bus": "amb",
+"start": 2088000,
+"n": 216000,
+"gain": 0.1,
+"pan": 0.0,
+"name": "am.winter",
+"kind": "ambience"
+},
+{
+"bus": "amb",
+"start": 2304000,
+"n": 230399,
+"gain": 0.07943282347242814,
+"pan": 0.0,
+"name": "am.street",
+"kind": "ambience"
+},
+{
+"bus": "amb",
+"start": 2520000,
+"n": 153600,
+"gain": 0.06309573444801933,
+"pan": 0.0,
+"name": "am.lift",
+"kind": "ambience"
+},
+{
+"bus": "amb",
+"start": 2664000,
+"n": 468144,
+"gain": 0.11220184543019636,
+"pan": 0.0,
+"name": "am.lounge",
+"kind": "ambience"
+},
+{
+"bus": "amb",
+"start": 3408000,
+"n": 192000,
+"gain": 0.0199526231496888,
+"pan": 0.0,
+"name": "am.market.far",
+"kind": "ambience"
+},
+{
+"bus": "amb",
+"start": 3667200,
+"n": 76799,
+"gain": 0.12589254117941673,
+"pan": 0.0,
+"name": "am.street.run",
+"kind": "ambience"
+},
+{
+"bus": "amb",
+"start": 3744000,
+"n": 432000,
+"gain": 0.08912509381337455,
+"pan": 0.0,
+"name": "am.market.end",
+"kind": "ambience"
+},
+{
+"bus": "amb",
+"start": 4104000,
+"n": 489600,
+"gain": 0.12589254117941673,
+"pan": 0.0,
+"name": "am.rain.end",
+"kind": "ambience"
+},
+{
+"bus": "music",
+"start": 0,
+"n": 4610880,
+"gain": 1.0,
+"pan": 0.0,
+"label": "whole score, already cut to the timeline",
+"kind": "music"
+}
+]

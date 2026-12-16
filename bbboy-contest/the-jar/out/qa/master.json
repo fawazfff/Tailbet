@@ -1,0 +1,15 @@
+{
+ "lufs": -14.0,
+ "true_peak_db": -2.27,
+ "sample_peak_db": -2.28,
+ "lra": 11.02,
+ "momentary_max": -7.19,
+ "momentary_max_t": 48.8,
+ "tail_50ms_db": -78.6,
+ "last_480_zero": true,
+ "seconds": 96.0,
+ "limiter_max_gr_db": 0.01,
+ "output": "out/audio/soundtrack.wav",
+ "pass": true,
+ "fails": []
+}
