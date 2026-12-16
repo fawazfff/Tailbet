@@ -49,3 +49,16 @@
 38. Rain streaks must start ~3 m from the lens: one streak next to the camera became a white bar across BB's face.
 39. "BB faces camera" is a hard gate: facing angle < 75 deg (a side-on run at 90 deg showed his back).
 40. Low sun in a narrow street lights nothing: the sun must come from nearly overhead to read as summer.
+41. Bake every pose on every frame from your own eased tracks (anim.py Act): Rig.key keys ALL channels, so sparse keys for
+    one thing (a mouth) freeze everything else between keys. Rotation tracks interpolate the short way round.
+42. A walk must start where the character stands: with no earlier key, interpolation slid BB from his staged spot to the
+    walk start and spun him 180 deg (the facing gate caught it as "back to camera").
+43. Clearance over motion: check sampled frames; fix by offsetting the whole baked path with delta_location (no re-bake).
+    Prefilter with world bounding boxes before building meshes, or a lounge of metaball guests takes 25+ min per shot.
+44. Glass blocks light too: hide it from camera AND shadow rays, or the character behind it renders grey and flat.
+    A big bright ceiling right above a glossy black character becomes a grey sheen over him.
+45. 2.39:1 crops the top/bottom of 16:9 compositions: frame heads for the letterbox (look targets lower, cameras farther).
+46. Render cost decides the plan: 1280x536 at 8 samples + denoise is ~5-13 s/frame here (1920x804 at 16 = 70 s);
+    render the letterbox area only and scale up in assembly. Probe 4 frames per shot at 640 px before the full run.
+47. Never put a camera where a prop can sit between it and the hero (columns, lift posts, revolving-door wings):
+    ray-cast camera -> eyes in the probe pass and list every hit.
