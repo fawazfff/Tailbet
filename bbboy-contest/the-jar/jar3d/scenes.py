@@ -20,6 +20,7 @@ out, N = sys.argv[1], int(sys.argv[2])
 sc = fresh()
 sc.cycles.samples = int(os.environ.get("SAMPLES", 64))
 sc.render.resolution_x, sc.render.resolution_y = (1920, 1080) if not os.environ.get("DRAFT") else (960, 540)
+if os.environ.get("RES"): sc.render.resolution_x, sc.render.resolution_y = map(int, os.environ["RES"].split("x"))
 sc.view_settings.look = "AgX - Medium High Contrast"
 sc.cycles.max_bounces = 6; sc.cycles.volume_bounces = 0
 
@@ -161,15 +162,15 @@ elif N == 11:   # glass elevator, camera facing BB: grinning, city falling away
     light("bb_fill", "AREA", (-2.2, -1.6, 1.8), 600, color=(1.0, 0.86, 0.7), size=1.5, target=(-0.2, -0.1, 1.2))
     cam(CAM, (-0.2, -0.1, 1.15), lens=35, fstop=2.8)
 elif N in (12, 13, 14, 15):
-    P.sky_lounge(); CAM = {12: (6.6, -5.6, 1.7), 13: (6.4, -4.9, 1.5), 14: (6.4, -5.2, 1.4), 15: (-4.6, -4.4, 1.6)}[N]
-    BB = {12: (4.4, -3.4, 0), 13: (3.6, -1.6, 0), 14: (3.6, -1.6, 0), 15: (-7.0, 2.4, 0)}[N]
+    P.sky_lounge(); CAM = {12: (6.6, -5.6, 1.35), 13: (6.4, -4.9, 1.5), 14: (6.4, -5.2, 1.4), 15: (-4.6, -4.4, 1.6)}[N]
+    BB = {12: (3.6, -2.6, 0), 13: (4.0, -0.8, 0), 14: (4.0, -0.8, 0), 15: (-7.0, 2.4, 0)}[N]
     bbpose = {12: dict(hands="out", mouth="open", lids=0.0), 13: dict(hands="wave", mouth="open", lids=0.0),
               14: dict(hands="up", mouth="open", lids=0.0, lean=-8), 15: dict(hands="down", mouth="flat", lids=0.45)}[N]
     bb = bb_at(BB, CAM, {12: -15, 13: -10, 14: 0, 15: -40}[N], **bbpose); bow_tie(bb)
-    stare = N == 14
+    stare = N == 14; GUESTS = []
     def guest(fn, loc, away_extra, **pose):
         tgt = BB if stare else (2 * loc[0] - BB[0], 2 * loc[1] - BB[1])   # 13: turned away; 14: all stare at BB
-        return toon_at(fn, loc, tgt, 0 if stare else away_extra, **pose)
+        t = toon_at(fn, loc, tgt, 0 if stare else away_extra, **pose); GUESTS.append(t); return t
     guest(C.selfie_woman, (-0.6, 0.6, 0), 0, hands="phone", mouth="smug")
     guest(C.snob_man, (0.9, -0.8, 0), 0, hands="glass", mouth="smug", head=(0, -6), lids=0.35)
     guest(C.sequin_woman, (0.6, 0.6, 0), 0, hands="glass", mouth="flat" if stare else "smug", lids=0.3)
@@ -178,15 +179,14 @@ elif N in (12, 13, 14, 15):
     guest(C.pearl_lady, (-5.6, 1.2, 0) if N != 15 else (-2.6, 2.2, 0), 0, mouth="flat" if stare else "smug", head=(0, -8), lids=0.4)
     toon_at(C.bartender, (6.9, 0.9, 0), BB, hands="front", mouth="flat")
     if N == 13:
-        P.box("tiny_dish", (0.12, 0.12, 0.012), (BB[0] - 0.5, BB[1] + 0.4, 0.75), mat("dish_white", (0.95, 0.95, 0.93), rough=0.2, coat=1), bevel=0.004)
-    tgt = {12: (-1.0, 0.6, 1.5), 13: (1.6, -0.2, 1.3), 14: (2.0, -0.6, 1.3), 15: (-7.0, 2.4, 1.2)}[N]
+        P.box("tiny_dish", (0.12, 0.12, 0.012), (3.1, -1.2, 0.75), mat("dish_white", (0.95, 0.95, 0.93), rough=0.2, coat=1), bevel=0.004)
+    tgt = {12: (-1.0, 0.6, 1.25), 13: (2.2, 0.4, 1.3), 14: (2.6, 0.2, 1.3), 15: (-7.0, 2.4, 1.2)}[N]
     cam(CAM, tgt, lens={12: 20, 13: 22, 14: 26, 15: 35}[N], fstop=4)
-elif N == 16:   # long lens down: the tiny glowing cart far below
-    P.sky_lounge()
-    glow = mat("cart_glow", (1, 0.6, 0.25)); P.emit("cart_glow_e", (1.0, 0.55, 0.2), 30)
-    sph("far_cart", 5.0, (-420, 60, -259), (1, 1, 0.5), bpy.data.materials["cart_glow_e"], None)
-    light("far_cart_L", "POINT", (-420, 60, -250), 400000, color=(1.0, 0.6, 0.3), size=4)
-    cam((-7.75, 0.5, 1.6), (-420, 60, -259), lens=85, fstop=8)
+elif N == 16:   # POV from floor 88: far below, among the market lights, the one little light he knows
+    m, cart = market(); C_ = cart["root"]
+    pip = pip_behind(C_, -0.3, (2, -1, 0), hands="hold", mouth="smile")
+    light("cart_beacon", "POINT", W(C_, (0.0, -0.3, 2.4)), 2600, color=(1.0, 0.62, 0.3), size=0.6)
+    cam((14.0, -16.0, 75.0), W(C_, (0.0, -0.2, 1.0)), lens=60, fstop=16)
 elif N == 17:   # the run down the wet street, jar under his arm (side track)
     m, cart = market("rain"); CAM = (2.6, 6.6, 0.95)
     bb = bb_at((0.2, 10.5, 0), (1.2, 4, 0), 0, hands=((-0.6, -0.4, 1.2), (0.7, 0.3, 0.7)), mouth="open", lean=7,
@@ -198,7 +198,7 @@ elif N in (18, 19):  # reunion at the cart; side by side slurping
     st = cart["stools"]; bpy.context.view_layer.update()
     s0 = st[0].matrix_world.translation; s1 = st[-1].matrix_world.translation
     if N == 18:
-        pip = pip_behind(C_, -0.3, CAM, hands="up", mouth="open", brows=0.6)
+        pip = pip_behind(C_, -0.95, CAM, hands="up", mouth="open", brows=0.6)
         bb = bb_at((s1.x, s1.y, 0.0), CAM, -10, hands=((-0.35, -0.5, 0.8), (0.4, -0.5, 0.9)), mouth="smile", lids=0.0, crouch=0.1)
         hold_jar(bb, 1.0, 1)
     else:
@@ -207,12 +207,18 @@ elif N in (18, 19):  # reunion at the cart; side by side slurping
         for k, s in enumerate((s0, s1)):
             P.steam(f"slurp_steam{k}", (s.x, s.y + 0.2, 1.25), h=0.5, r=0.12)
     cam(CAM, W(C_, (0.2, -0.9, 1.1)), lens=28, fstop=3.5)
-elif N == 20:   # crane up from the warm cart past lanterns to the cold gold tower
-    market("rain"); zt, yt = tower_top()
-    cam((2.0, 0.5, 2.0), (-0.5, 40.0, 17.0), lens=20, fstop=8)   # mid-crane: warm cart below, cold tower above
+elif N == 20:   # crane up from the two friends at the cart, past the lanterns, to the cold gold tower
+    m, cart = market("snow"); C_ = cart["root"]; zt, yt = tower_top(); CAM = (2.4, 3.2, 1.5)
+    st = cart["stools"]; bpy.context.view_layer.update()
+    s0 = st[0].matrix_world.translation; s1 = st[-1].matrix_world.translation
+    pip = toon_at(C.pip, (s0.x, s0.y, 0), CAM, 20, hands="hold", mouth="smile", lids=0.4)
+    bb = bb_at((s1.x, s1.y, 0), CAM, -20, hands="hold", mouth="smile", lids=0.0, happy=True); scarf_bb(bb)
+    cam(CAM, W(C_, (0.0, -0.9, 1.1)), lens=24, fstop=5.6)
 
 bpy.context.view_layer.update()
 print("nudged:", clearance.resolve(), flush=True)
+if os.environ.get("ANIM"):
+    import anim; anim.run(N, globals()); raise SystemExit(0)
 hits = clearance.check(); print(clearance.report(hits), flush=True)
 # BB's face must point at the camera's side (never his back): angle between his facing and the camera < 100 deg
 bbr = bpy.data.objects.get("BB")

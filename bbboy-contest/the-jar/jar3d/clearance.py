@@ -48,11 +48,21 @@ def _bvh(objs, dg):
     return BVHTree.FromPolygons(verts, polys, epsilon=0.0), (lo, hi)
 
 
+def _quick_box(root):
+    lo, hi = Vector((1e9,) * 3), Vector((-1e9,) * 3); any_ = False
+    for o in _desc(root):
+        if o.type not in ("MESH", "CURVE", "META", "FONT") or o.hide_render: continue
+        for c in o.bound_box:
+            w = o.matrix_world @ Vector(c); lo = Vector(map(min, lo, w)); hi = Vector(map(max, hi, w)); any_ = True
+    return (lo, hi) if any_ else None
+
+
+_PROP_BOX = {}
 _PROP_CACHE = {}   # static props: one BVH per (frame, object); call clear_cache() if props move
 
 
 def clear_cache():
-    _PROP_CACHE.clear()
+    _PROP_CACHE.clear(); _PROP_BOX.clear()
 
 
 def _boxes_meet(a, b, pad=0.0):
@@ -67,11 +77,18 @@ def check(frames=None, names=("BB",), allow=(), min_tris=3, only=None):
     focus = {only} if only else None
     mine = {o.name for r in roots for o in _desc(r)}
     props = [o for o in bpy.data.objects if o.type == "MESH" and o.name not in mine and not o.hide_render
-             and not any(g in o.name.lower() for g in GROUND) and o.name not in allow]
+             and not any(g in o.name.lower() for g in GROUND) and o.name not in allow
+             and not any(isinstance(x, str) and x.endswith("*") and o.name.startswith(x[:-1]) for x in allow)]
     hits = []
     for f in frames:
         sc.frame_set(f); dg = bpy.context.evaluated_depsgraph_get()
-        A = [(r.name, *_bvh(_desc(r), dg)) for r in roots]
+        if focus:   # cheap world bounding boxes first: only build meshes for actors that could touch the focus one
+            bx = {r.name: _quick_box(r) for r in roots}
+            fb = bx.get(only)
+            near = [r for r in roots if r.name == only or (fb and bx[r.name] and _boxes_meet(fb, bx[r.name], 0.05))]
+        else:
+            near = roots
+        A = [(r.name, *_bvh(_desc(r), dg)) for r in near]
         A = [a for a in A if a[1]]
         for i in range(len(A)):
             for j in range(i + 1, len(A)):
@@ -81,6 +98,11 @@ def check(frames=None, names=("BB",), allow=(), min_tris=3, only=None):
                     n = len(A[i][1].overlap(A[j][1]))
                     if n >= min_tris: hits.append((f, A[i][0], A[j][0], n))
         for p in props:
+            if focus and A:
+                qb = _PROP_BOX.get(p.name)
+                if qb is None:
+                    qb = _quick_box(p) or ((Vector((1e9,) * 3)), Vector((1e9,) * 3)); _PROP_BOX[p.name] = qb
+                if not any(_boxes_meet(a[2], qb, 0.1) for a in A if a[0] in focus): continue
             pb, pbox = None, None
             for name, t, box in A:
                 if (name, p.name) in allow or (focus and name not in focus): continue
