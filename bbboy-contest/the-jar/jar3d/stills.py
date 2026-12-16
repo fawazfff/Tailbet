@@ -45,9 +45,9 @@ elif shot == "cart":
 elif shot == "attic":
     a = P.attic()
     from model import build_bb
-    bb = build_bb("BB"); bb.apply(loc=(0.6, 1.0, 0), rot_z=P.face((0.6, 1.0), (-0.6, -2.2)) + 40, hands="hold", mouth="smile", lids=0.2)
+    bb = build_bb("BB"); bb.apply(loc=(-0.25, 0.75, 0), rot_z=P.face((-0.25, 0.75), (-0.6, -2.2)) - 15, hands="hold", mouth="smile", lids=0.2)
     cam = Cam(lens=22, fstop=4)
-    cam.o.location = (-0.6, -2.2, 1.45); cam.t.location = (0.3, 1.6, 1.15)
+    cam.o.location = (-0.9, -2.2, 1.5); cam.t.location = (0.45, 1.4, 1.05)
 elif shot == "entrance":
     e = P.hotel_entrance()
     import cast2 as C
@@ -61,18 +61,28 @@ elif shot == "elevator":
     from model import build_bb
     bb = build_bb("BB"); bb.apply(loc=(-0.2, -0.1, 0), rot_z=P.face((-0.2, -0.1), (-6.5, -3.2)) + 25, hands="up", mouth="open", lids=0.0)
     cam = Cam(lens=24, fstop=5)
-    cam.o.location = (-6.5, -3.2, 2.6); cam.t.location = (0.0, 0.0, 1.0)
+    cam.o.location = (-6.5, -3.2, 3.3); cam.t.location = (0.0, 0.0, 0.9)
+    from sets import light
+    f = light("bb_fill", "AREA", (-3.2, -2.0, 2.2), 900, color=(1.0, 0.86, 0.7), size=2.0)
+    import mathutils
+    f.rotation_euler = (mathutils.Vector((0.0, 0.0, 1.0)) - f.location).to_track_quat("-Z", "Y").to_euler()
 elif shot == "lounge":
     lg = P.sky_lounge()
     import cast2 as C
     from model import build_bb
-    people([(C.selfie_woman, (-4.6, -1.2, 0), 70, dict(hands="phone", mouth="smug")), (C.snob_man, (-1.0, -1.6, 0), 200, dict(hands="glass", mouth="smug", head=(0, -6), lids=0.35, brows=0.6)),
-            (C.sequin_woman, (-0.2, -1.0, 0), 140, dict(hands="glass", mouth="smug", lids=0.3)), (C.phone_man, (-3.0, 1.6, 0), 30, dict(hands="phone", mouth="flat")),
-            (C.shades_man, (2.2, 2.0, 0), -20, dict(hands="cross", mouth="smug")), (C.pearl_lady, (-5.6, 2.2, 0), 120, dict(mouth="smug", head=(0, -8), lids=0.4, brows=0.7)),
-            (C.bartender, (7.0, 0.8, 0), 90, dict(hands="front"))])
-    bb = build_bb("BB"); bb.apply(loc=(3.2, -3.6, 0), rot_z=P.face((3.2, -3.6), (6.4, -5.4)) + 30, hands="hips", mouth="open", lids=0.0)
+    CAM = (6.6, -5.6)
+    def at(fn, loc, extra=0, **pose):
+        t = fn(); t.apply(loc=loc, rot_z=P.face(loc[:2], CAM) + extra, **pose); return t
+    at(C.selfie_woman, (-0.6, 0.6, 0), 70, hands="phone", mouth="smug")
+    at(C.snob_man, (1.4, -0.4, 0), -60, hands="glass", mouth="smug", head=(0, -6), lids=0.35, brows=0.6)
+    at(C.sequin_woman, (0.6, 0.1, 0), 55, hands="glass", mouth="smug", lids=0.3)
+    at(C.phone_man, (-2.0, -3.6, 0), 40, hands="phone", mouth="flat")
+    at(C.shades_man, (4.6, 2.2, 0), -30, hands="cross", mouth="smug")
+    at(C.pearl_lady, (-5.6, 1.2, 0), 20, mouth="smug", head=(0, -8), lids=0.4, brows=0.7)
+    at(C.bartender, (7.0, 0.8, 0), 0, hands="front")
+    bb = build_bb("BB"); bb.apply(loc=(4.4, -3.2, 0), rot_z=P.face((4.4, -3.2), CAM) - 20, hands="hips", mouth="open", lids=0.0)
     cam = Cam(lens=20, fstop=5.6)
-    cam.o.location = (6.6, -5.6, 1.6); cam.t.location = (-1.5, 1.5, 1.7)
+    cam.o.location = (6.6, -5.6, 1.7); cam.t.location = (-1.0, 0.6, 1.5)
 elif shot == "market_up":
     P.night_market()
     cam = Cam(lens=20)

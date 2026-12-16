@@ -388,22 +388,23 @@ def hotel_tower(loc=(0, 95, 0), crown=True, scale=1.0):
         gm = mat("tower_glass", (0.01, 0.012, 0.02), rough=0.08); nt, N, L, b = _nodes(gm)
         tc = N.new("ShaderNodeTexCoord"); bx = N.new("ShaderNodeTexBrick")
         bx.inputs["Scale"].default_value = 1.0; bx.inputs["Mortar Size"].default_value = 0.04; bx.offset = 0.0
-        bx.inputs["Brick Width"].default_value = 1.2; bx.inputs["Row Height"].default_value = 1.7
+        bx.inputs["Brick Width"].default_value = 0.6; bx.inputs["Row Height"].default_value = 1.1
         L(tc.outputs["Object"], bx.inputs["Vector"])
         bx.inputs["Color1"].default_value = (1, 0.7, 0.35, 1); bx.inputs["Color2"].default_value = (0, 0, 0, 1)
         nz = N.new("ShaderNodeTexWhiteNoise"); bb = N.new("ShaderNodeSeparateXYZ")
-        sn = N.new("ShaderNodeMath"); sn.operation = "SNAP"; sn.inputs[1].default_value = 1.7
+        sn = N.new("ShaderNodeMath"); sn.operation = "SNAP"; sn.inputs[1].default_value = 1.1
         L(tc.outputs["Object"], bb.inputs[0])
-        cx = N.new("ShaderNodeMath"); cx.operation = "SNAP"; cx.inputs[1].default_value = 1.2
+        cx = N.new("ShaderNodeMath"); cx.operation = "SNAP"; cx.inputs[1].default_value = 4.2
         L(bb.outputs["Z"], sn.inputs[0]); L(bb.outputs["X"], cx.inputs[0])
-        cy = N.new("ShaderNodeMath"); cy.operation = "SNAP"; cy.inputs[1].default_value = 1.2; L(bb.outputs["Y"], cy.inputs[0])
+        cy = N.new("ShaderNodeMath"); cy.operation = "SNAP"; cy.inputs[1].default_value = 4.2; L(bb.outputs["Y"], cy.inputs[0])
         cmb = N.new("ShaderNodeCombineXYZ"); L(cx.outputs[0], cmb.inputs[0]); L(cy.outputs[0], cmb.inputs[1]); L(sn.outputs[0], cmb.inputs[2])
         L(cmb.outputs[0], nz.inputs["Vector"])
-        th = N.new("ShaderNodeMath"); th.operation = "GREATER_THAN"; L(nz.outputs["Value"], th.inputs[0]); th.inputs[1].default_value = 0.84
+        th = N.new("ShaderNodeMath"); th.operation = "GREATER_THAN"; L(nz.outputs["Value"], th.inputs[0]); th.inputs[1].default_value = 0.45
         mm = N.new("ShaderNodeMath"); mm.operation = "MULTIPLY"; L(th.outputs[0], mm.inputs[0]); L(bx.outputs["Fac"], mm.inputs[1])
         inv = N.new("ShaderNodeMath"); inv.operation = "SUBTRACT"; inv.inputs[0].default_value = 1; L(bx.outputs["Fac"], inv.inputs[1])
-        lit = N.new("ShaderNodeMath"); lit.operation = "MULTIPLY"; L(th.outputs[0], lit.inputs[0]); L(inv.outputs[0], lit.inputs[1])
-        es = N.new("ShaderNodeMath"); es.operation = "MULTIPLY"; L(lit.outputs[0], es.inputs[0]); es.inputs[1].default_value = 0.45
+        lit0 = N.new("ShaderNodeMath"); lit0.operation = "MULTIPLY"; L(th.outputs[0], lit0.inputs[0]); L(inv.outputs[0], lit0.inputs[1])
+        lit = N.new("ShaderNodeMath"); lit.operation = "MULTIPLY"; L(lit0.outputs[0], lit.inputs[0]); L(nz.outputs["Value"], lit.inputs[1])
+        es = N.new("ShaderNodeMath"); es.operation = "MULTIPLY"; L(lit.outputs[0], es.inputs[0]); es.inputs[1].default_value = 0.5
         b.inputs["Emission Color"].default_value = (1.0, 0.72, 0.4, 1); L(es.outputs[0], b.inputs["Emission Strength"])
         b.inputs["Metallic"].default_value = 0.6
     box("hotel_body", (W, D, Ht), (0, 0, Ht / 2), gm, root, bevel=0.0)
@@ -446,8 +447,9 @@ def night_sky(strength=1.0):
     bg = N["Background"]
     tc = N.new("ShaderNodeTexCoord"); sep = N.new("ShaderNodeSeparateXYZ"); L(tc.outputs["Generated"], sep.inputs[0])
     ramp = N.new("ShaderNodeValToRGB"); L(sep.outputs["Z"], ramp.inputs[0])
-    ramp.color_ramp.elements[0].position = 0.0; ramp.color_ramp.elements[0].color = (0.1, 0.05, 0.06, 1)
-    ramp.color_ramp.elements[1].position = 0.18; ramp.color_ramp.elements[1].color = (0.006, 0.01, 0.03, 1)
+    ramp.color_ramp.elements[0].position = 0.0; ramp.color_ramp.elements[0].color = (0.035, 0.04, 0.085, 1)
+    mid = ramp.color_ramp.elements.new(0.07); mid.color = (0.025, 0.028, 0.065, 1)
+    ramp.color_ramp.elements[-1].position = 0.4; ramp.color_ramp.elements[-1].color = (0.004, 0.006, 0.02, 1)
     L(ramp.outputs[0], bg.inputs["Color"]); bg.inputs["Strength"].default_value = strength
     bpy.context.scene.world = w
     return bg
@@ -783,7 +785,7 @@ def attic(view_tower=True):
     cone("lamp_base", 0.08, 0.06, 0.03, (0, 0, 0.015), mat("lamp_green", (0.05, 0.3, 0.15), rough=0.3, coat=0.6), lamp)
     tube("lamp_arm", [(0, 0, 0.02), (-0.05, 0, 0.25), (-0.15, 0, 0.38)], 0.012, mat("brass", (1.0, 0.62, 0.22)), lamp)
     cone("lamp_shade", 0.12, 0.04, 0.12, (-0.18, 0, 0.36), mat("lamp_green", (0.05, 0.3, 0.15)), lamp, rot=(0, 25, 0))
-    l = light("desk_lampL", "POINT", (0, 0, 0), 25, color=(1.0, 0.7, 0.4), size=0.05); l.parent = lamp; l.location = (-0.2, 0, 0.3)
+    l = light("desk_lampL", "POINT", (0, 0, 0), 60, color=(1.0, 0.7, 0.4), size=0.05); l.parent = lamp; l.location = (-0.2, 0, 0.3)
     jar = coin_jar("jar", (-0.15, 0.0, 0.775), fill=0.3, parent=desk)
     for k in range(4):
         box(f"book{k}", (0.05, 0.22, 0.28), (-0.48 + k * 0.055, 0.15, 0.92), mat(f"book{k}", [(0.6, 0.1, 0.1), (0.1, 0.3, 0.6), (0.9, 0.7, 0.2), (0.15, 0.45, 0.2)][k], rough=0.6), desk, bevel=0.005)
@@ -795,7 +797,7 @@ def attic(view_tower=True):
         + catenary((W / 2 - 0.4, D / 2 - 0.4, 1.7), (-W / 2 + 0.4, D / 2 - 0.4, 1.7), 0.3, n=8)[1:]
     tube("fairy_wire", fpts, 0.004, mat("wire", (0.02, 0.02, 0.02)), root)
     bulbs_mesh("fairy", fpts, 0.03, neon("fairy_bulb", (1.0, 0.75, 0.4), 18), root)
-    light("attic_warm", "AREA", (0, -1.2, 2.5), 60, color=(1.0, 0.7, 0.4), size=2.5, target=(0, 0, 0))
+    light("attic_warm", "AREA", (0, -1.2, 2.5), 160, color=(1.0, 0.7, 0.4), size=2.5, target=(0, 0, 0))
     # view out of the window: moonlit sky and the glowing hotel far away
     if view_tower:
         hotel_tower((7, 260, -60), scale=1.0)
@@ -808,27 +810,45 @@ def attic(view_tower=True):
 
 # ------------------------------------------------------------------ city seen from high up (elevator / lounge windows)
 def city_below(z=-120, seed=21, span=500, n=260):
+    """City far below: many small blocks with lit roof edges and window bands, an orange street grid and
+    thousands of street lights (one mesh), so it reads as a real city seen from very high up."""
     rnd = random.Random(seed); root = empty("city_below")
     bm_ = mat("city_bld", (0.02, 0.022, 0.035), rough=0.4)
-    wins = [emit(f"city_win{k}", c, s) for k, (c, s) in enumerate([((1.0, 0.72, 0.4), 3.0), ((0.7, 0.85, 1.0), 2.0), ((1.0, 0.5, 0.2), 3.0)])]
+    wins = [emit(f"city_win{k}", c, s_) for k, (c, s_) in enumerate([((1.0, 0.72, 0.4), 2.5), ((0.7, 0.85, 1.0), 1.6), ((1.0, 0.5, 0.2), 2.5)])]
     box("city_ground", (span * 2, span * 2, 1), (0, 0, z - 0.5), mat("city_ground", (0.01, 0.012, 0.02), rough=0.8), root, bevel=0)
-    for i in range(n):
-        x, y = rnd.uniform(-span, span), rnd.uniform(-span, span)
-        if math.hypot(x, y) < 25: continue
-        w = rnd.uniform(8, 22); h = rnd.uniform(10, 90)
+    blk = 32.0
+    for i in range(n * 3):
+        gx, gy = rnd.randint(-int(span / blk), int(span / blk)), rnd.randint(-int(span / blk), int(span / blk))
+        x, y = gx * blk + rnd.uniform(-8, 8), gy * blk + rnd.uniform(-8, 8)
+        if math.hypot(x, y) < 30: continue
+        w = rnd.uniform(5, 12); h = rnd.uniform(6, 45) * (1.6 if rnd.random() < 0.08 else 1)
         box(f"cb{i}", (w, w, h), (x, y, z + h / 2), bm_, root, bevel=0)
-        box(f"cbt{i}", (w * 0.96, w * 0.96, 0.4), (x, y, z + h + 0.2), rnd.choice(wins), root, bevel=0)  # lit roof edge
-        for k in range(int(h / 9)):
-            if rnd.random() < 0.6:
-                for sx in (-1, 1):
-                    box(f"cbw{i}_{k}{sx}", (w * 1.01, w * 0.6, 1.0), (x, y, z + 4 + k * 9), rnd.choice(wins), root, bevel=0)
-    # streets: glowing orange grid lines
-    st = emit("city_street", (1.0, 0.55, 0.2), 4.0)
-    for k in range(-10, 11):
-        box(f"cst{k}", (span * 2, 1.2, 0.2), (0, k * 48, z + 0.1), st, root, bevel=0)
-        box(f"csx{k}", (1.2, span * 2, 0.2), (k * 48, 0, z + 0.1), st, root, bevel=0)
+        box(f"cbt{i}", (w * 0.96, w * 0.96, 0.3), (x, y, z + h + 0.15), rnd.choice(wins), root, bevel=0)
+        for k in range(int(h / 7)):
+            if rnd.random() < 0.45:
+                box(f"cbw{i}_{k}", (w * 1.01, w * 1.01, 0.7), (x, y, z + 3 + k * 7), rnd.choice(wins), root, bevel=0)
+    st = emit("city_street", (1.0, 0.55, 0.2), 1.2)
+    lim = int(span / blk)
+    for k in range(-lim, lim + 1):
+        box(f"cst{k}", (span * 2, 0.5, 0.2), (0, k * blk + blk / 2, z + 0.1), st, root, bevel=0)
+        box(f"csx{k}", (0.5, span * 2, 0.2), (k * blk + blk / 2, 0, z + 0.1), st, root, bevel=0)
+    for m in [bm_, st, bpy.data.materials["city_ground"]] + wins:
+        haze(m, (0.03, 0.036, 0.085), dist=700)
     return root
 
+
+def haze(m, col, dist=500, strength=1.0):
+    """Aerial perspective: blend the surface toward a glowing haze colour with camera distance."""
+    nt = m.node_tree; N = nt.nodes; L = nt.links.new
+    if "haze_mix" in N: return
+    out = N["Material Output"]; src = out.inputs["Surface"].links[0].from_socket
+    cd = N.new("ShaderNodeCameraData")
+    k = N.new("ShaderNodeMath"); k.operation = "DIVIDE"; L(cd.outputs["View Distance"], k.inputs[0]); k.inputs[1].default_value = -dist
+    ex = N.new("ShaderNodeMath"); ex.operation = "EXPONENT"; L(k.outputs[0], ex.inputs[0])
+    f = N.new("ShaderNodeMath"); f.operation = "SUBTRACT"; f.inputs[0].default_value = 1.0; L(ex.outputs[0], f.inputs[1])
+    em = N.new("ShaderNodeEmission"); em.inputs["Color"].default_value = (*col, 1); em.inputs["Strength"].default_value = strength
+    mx = N.new("ShaderNodeMixShader"); mx.name = "haze_mix"
+    L(f.outputs[0], mx.inputs[0]); L(src, mx.inputs[1]); L(em.outputs[0], mx.inputs[2]); L(mx.outputs[0], out.inputs["Surface"])
 
 # ------------------------------------------------------------------ hotel entrance (ground level)
 def hotel_entrance():
@@ -1076,22 +1096,26 @@ def sky_lounge(seed=5):
 
 
 def sofa(name, loc, m, parent, seats=3):
-    """Tufted velvet sofa: plinth with gold feet, plump seat cushions, rolled back and arms (each a soft blob)."""
+    """Upholstered velvet sofa / armchair: rounded plinth, seat cushions, tall back with tufting buttons,
+    rolled arms, gold feet. Faces local -Y."""
     root = empty(name, loc, parent)
-    w = 0.75 * seats
-    box(name + "_plinth", (w + 0.5, 0.85, 0.22), (0, 0, 0.2), m, root, bevel=0.06, segs=4)
+    w = 0.72 * seats
+    g = gold_mat()
+    box(name + "_plinth", (w + 0.42, 0.9, 0.24), (0, 0, 0.24), m, root, bevel=0.07, segs=4)
     for k in range(seats):
         x = -w / 2 + w * (k + 0.5) / seats
-        blob(name + f"_cush{k}", [E((x, -0.05, 0.4), 0.36, (w / seats / 0.75, 1.05, 0.38))], m, root, res=0.025, sub=0)
-        blob(name + f"_back{k}", [E((x, 0.32, 0.72), 0.36, (w / seats / 0.75, 0.42, 0.95), rot=(-10, 0, 0))], m, root, res=0.025, sub=0)
+        box(name + f"_cush{k}", (w / seats - 0.03, 0.78, 0.17), (x, -0.04, 0.44), m, root, bevel=0.07, segs=4)
+    box(name + "_back", (w + 0.42, 0.22, 0.62), (0, 0.36, 0.7), m, root, bevel=0.09, segs=4, rot=(-8, 0, 0))
+    for k in range(seats * 2):
+        for r_ in range(2):
+            x = -w / 2 + (k + 0.5) * w / (seats * 2)
+            uvsphere(name + f"_tuft{k}{r_}", 0.018, (x, 0.235 - r_ * 0.035, 0.62 + r_ * 0.2), (1, 0.6, 1), m, root, seg=8, rings=6)
     for sx in (-1, 1):
-        blob(name + f"_arm{sx}", [E((sx * (w / 2 + 0.17), 0.0, 0.5), 0.2, (0.85, 2.0, 1.25))], m, root, res=0.025, sub=0)
-    g = gold_mat()
+        box(name + f"_arm{sx}", (0.2, 0.9, 0.36), (sx * (w / 2 + 0.11), 0, 0.5), m, root, bevel=0.09, segs=4)
     for sx in (-1, 1):
         for sy in (-1, 1):
-            cone(name + "_foot", 0.035, 0.02, 0.1, (sx * (w / 2 + 0.15), sy * 0.33, 0.05), g, root, segs=12)
+            cone(name + "_foot", 0.035, 0.022, 0.12, (sx * (w / 2 + 0.15), sy * 0.36, 0.06), g, root, segs=12)
     return root
-
 
 def face(loc, target):
     """rot_z (deg) that turns a character standing at loc (facing -Y at rot 0) toward target."""

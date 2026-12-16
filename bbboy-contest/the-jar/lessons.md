@@ -31,3 +31,10 @@
 22. Never use Subdivision modifiers on many objects in Cycles 5.x: its OpenSubdiv path took 13 GB+ and got OOM-killed. Polygonize metaballs finer instead; boxes use a light bevel, no subsurf.
 23. Hide AREA lights from camera (visible_camera=False) — an area light outside a window read as a white blown-out window.
 24. AgX turns bright saturated emitters (red lanterns) white: keep emission low (≈0.7) and the base colour dark, and let point lights do the lighting.
+
+## Places round 2 + sound options
+25. World sky ramp position 0 is the horizon/below-horizon colour: a warm brown there turns every downward camera brown. Night = deep blue below the horizon.
+26. Distance haze colour must match the sky at the horizon, or the far city reads as a different planet.
+27. A dark character behind glass needs its own fill light from the camera side (hidden from camera).
+28. Score at 80 BPM: one bar = 3 s = one story segment, so every visual arrival can sit on a downbeat.
+29. "Music cut dead" is done in post with a 15 ms fade to true silence, not by note lengths (reverb tails leak).
