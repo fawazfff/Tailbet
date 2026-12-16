@@ -88,6 +88,12 @@ elif shot == "market_up":
     cam = Cam(lens=20)
     cam.o.location = (0.0, -4, 1.2); cam.t.location = (0, 30, 12)
 bpy.context.view_layer.update()
+import os, clearance
+print("nudged:", clearance.resolve(), flush=True)
+_hits = clearance.check()
+print(clearance.report(_hits), flush=True)
+if os.environ.get("CHECK"):
+    raise SystemExit(0)
 for o in bpy.data.objects:
     if o.type == "LIGHT" and o.data.type == "AREA": o.visible_camera = False
 sc.render.filepath = out

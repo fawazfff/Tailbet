@@ -38,3 +38,5 @@
 27. A dark character behind glass needs its own fill light from the camera side (hidden from camera).
 28. Score at 80 BPM: one bar = 3 s = one story segment, so every visual arrival can sit on a downbeat.
 29. "Music cut dead" is done in post with a 15 ms fade to true silence, not by note lengths (reverb tails leak).
+30. Nobody passes through anybody or anything (user rule). jar3d/clearance.py checks every character against every other character and every solid prop with triangle-level BVH overlap; resolve() nudges to the nearest clear spot. Run on every still and every animated frame before rendering. First run found: Pip inside the cart, BB inside the bar counter, a guest's head in a chandelier, a guest inside a sofa.
+31. Lock sound first: voices recorded -> segment lengths = lines + air, rounded to half a bar (1.5 s) -> score re-timed on that table (out/timeline.json). Film is now 85.5 s + 6 s end card.
