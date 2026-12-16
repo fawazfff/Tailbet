@@ -79,6 +79,7 @@ def market(mood="night"):
     if mood == "summer":
         w = bpy.context.scene.world.node_tree.nodes
         light("summer_sun", "SUN", (1.5, 6, 30), 6.0, color=(1.0, 0.85, 0.6), target=(0, 8, 0))
+        light("summer_sky", "AREA", (0.5, 8, 9), 9000, color=(1.0, 0.9, 0.72), size=14, target=(0, 8, 0))   # bright daylight bounce in the street
         nt = bpy.context.scene.world.node_tree
         for n in list(nt.nodes):
             if n.type == "BACKGROUND":
@@ -208,7 +209,7 @@ elif N in (18, 19):  # reunion at the cart; side by side slurping
     cam(CAM, W(C_, (0.2, -0.9, 1.1)), lens=28, fstop=3.5)
 elif N == 20:   # crane up from the warm cart past lanterns to the cold gold tower
     market("rain"); zt, yt = tower_top()
-    cam((2.2, 1.5, 4.2), (-0.6, 40.0, 16.0), lens=20, fstop=8)   # mid-crane: warm cart below, cold tower above
+    cam((2.0, 0.5, 2.0), (-0.5, 40.0, 17.0), lens=20, fstop=8)   # mid-crane: warm cart below, cold tower above
 
 bpy.context.view_layer.update()
 print("nudged:", clearance.resolve(), flush=True)
