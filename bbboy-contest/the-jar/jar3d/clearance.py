@@ -48,6 +48,13 @@ def _bvh(objs, dg):
     return BVHTree.FromPolygons(verts, polys, epsilon=0.0), (lo, hi)
 
 
+_PROP_CACHE = {}   # static props: one BVH per (frame, object); call clear_cache() if props move
+
+
+def clear_cache():
+    _PROP_CACHE.clear()
+
+
 def _boxes_meet(a, b, pad=0.0):
     return all(a[0][i] - pad <= b[1][i] and b[0][i] - pad <= a[1][i] for i in range(3))
 
@@ -78,7 +85,9 @@ def check(frames=None, names=("BB",), allow=(), min_tris=3, only=None):
             for name, t, box in A:
                 if (name, p.name) in allow or (focus and name not in focus): continue
                 if pbox is None:
-                    pb, pbox = _bvh([p], dg)
+                    key = (f, p.name)
+                    if key not in _PROP_CACHE: _PROP_CACHE[key] = _bvh([p], dg)
+                    pb, pbox = _PROP_CACHE[key]
                     if pb is None: break
                 if _boxes_meet(box, pbox):
                     n = len(t.overlap(pb))

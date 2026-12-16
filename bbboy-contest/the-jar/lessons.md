@@ -44,3 +44,8 @@
 33. Speech babble (market crowd) masks speech worst; music duck 11 dB under the narrator, 16 dB under kid voices (same range as the piano), dialogue auto-levelled 16-17 dB over the bed in each line's window.
 34. TTS cannot laugh (Whisper heard "bye bye bye"): laughs/giggles are real recordings.
 35. A crashed step that leaves old index files poisons everything after it: one script rebuilds the chain (audio/run_all.sh).
+36. Read matrix_world only after view_layer.update(): a stool read before the update put Pip at (0,0,0), 200 m down the street.
+37. A kid behind a cart counter is invisible: Pip stands on a wooden step. Check every character is actually IN the frame, not just "placed".
+38. Rain streaks must start ~3 m from the lens: one streak next to the camera became a white bar across BB's face.
+39. "BB faces camera" is a hard gate: facing angle < 75 deg (a side-on run at 90 deg showed his back).
+40. Low sun in a narrow street lights nothing: the sun must come from nearly overhead to read as summer.
